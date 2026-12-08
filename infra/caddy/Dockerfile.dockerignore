@@ -1,0 +1,9 @@
+# Build context is the repository root; send only what the web image needs.
+# (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile.)
+*
+!frontend/
+!infra/caddy/Caddyfile
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

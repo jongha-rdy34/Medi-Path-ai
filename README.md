@@ -30,6 +30,8 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile core up --b
 - 백엔드 상태: http://localhost:8000/api/health
 - ml-service 상태: http://localhost:8001/health
 
+배포(GCP 서울 VM, HTTPS): `docs/deploy.md`
+
 ## 문서
 - `SPEC.md`: 무엇을 만드는지, 모듈 경계, 안전 원칙
 - `tasks/plan.md`, `tasks/todo.md`: 일정과 태스크

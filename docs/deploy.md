@@ -1,0 +1,209 @@
+# 배포 가이드: GCP Compute Engine (서울) 한 대에 올리기
+
+처음 GCP를 쓰는 사람도 위에서부터 따라 하면 되도록 썼습니다. 회색 상자의 명령은 **그대로 복사해서 실행**합니다. `<...>`로 표시한 곳만 자기 값으로 바꿉니다.
+
+- 구성: VM 1대(`e2-standard-2`, Ubuntu 24.04 LTS, 디스크 30GB, 리전 `asia-northeast3` 서울) 위에서 docker compose로 5개 컨테이너를 띄웁니다.
+  - `web`(Caddy): 80·443만 외부에 열고, 빌드된 화면을 보여 주며 `/api/*`를 백엔드로 넘깁니다. HTTPS 인증서를 자동으로 받습니다.
+  - `backend`(Django + gunicorn), `ml-service`(FastAPI), `postgres`: 외부에 열지 않습니다.
+  - `trainer`: 분류 모델을 한 번 학습해 `models` 볼륨에 저장합니다(필요할 때만 실행).
+- 파일: `infra/docker-compose.prod.yml`, `infra/caddy/Caddyfile`, `infra/caddy/Dockerfile`, 점검 `infra/scripts/server-check.sh`
+- 도메인: 무료 DuckDNS(`<이름>.duckdns.org`)
+
+## 0. 준비물
+
+| 항목 | 어디서 | 비고 |
+|---|---|---|
+| GCP VM과 외부 IP | GCP 콘솔 → Compute Engine | 아래 1단계 |
+| DuckDNS 도메인과 토큰 | https://www.duckdns.org (GitHub·Google 로그인) | `<이름>.duckdns.org` 하나 만들기 |
+| Gemini API 키 | https://aistudio.google.com/apikey | `GEMINI_API_KEY` |
+| 공공데이터포털 키(Decoding) | `docs/api-keys.md` | `DATA_GO_KR_SERVICE_KEY` |
+| Kakao REST·JavaScript 키 | https://developers.kakao.com → 내 애플리케이션 → 앱 키 | `KAKAO_REST_API_KEY`, `VITE_KAKAO_MAP_JS_KEY` |
+
+## 1. VM 만들기 (GCP 콘솔)
+
+1. Compute Engine → VM 인스턴스 → **인스턴스 만들기**
+2. 이름 `medipath`, 리전 `asia-northeast3 (서울)`, 머신 `e2-standard-2`
+3. 부팅 디스크: **Ubuntu 24.04 LTS (x86/64)**, 크기 **30GB**
+4. 방화벽: **HTTP 트래픽 허용**, **HTTPS 트래픽 허용** 둘 다 체크
+5. 만들기 → 목록의 **외부 IP**를 적어 둡니다.
+6. (권장) VPC 네트워크 → IP 주소 → 이 VM의 외부 IP를 **고정 주소로 승격**합니다. 승격하지 않으면 VM을 껐다 켤 때 IP가 바뀌어 DuckDNS를 다시 맞춰야 합니다. 고정 IP 요금은 GCP 가격표를 확인하세요.
+7. DuckDNS에서 `<이름>` 도메인의 **current ip**에 외부 IP를 넣고 update ip를 누릅니다.
+
+VM 접속: 목록의 **SSH** 버튼(브라우저 창)을 누릅니다. 아래 명령은 모두 그 창에서 실행합니다.
+
+## 2. 서버 초기화: Docker 설치
+
+Docker 공식 문서(docs.docker.com/engine/install/ubuntu)의 apt 저장소 방식입니다.
+
+```bash
+sudo apt-get update && sudo apt-get install -y ca-certificates curl git
+```
+
+```bash
+sudo install -m 0755 -d /etc/apt/keyrings && sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc && sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+```bash
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+```bash
+sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+SSH 창을 닫고 다시 연 뒤 확인합니다(`docker` 앞에 sudo가 필요 없어야 합니다).
+
+```bash
+docker compose version
+```
+
+## 3. 저장소와 `.env`
+
+```bash
+git clone https://github.com/jongha-rdy34/Medi-Path-ai.git ~/medipath && cd ~/medipath
+```
+
+```bash
+cp .env.example .env && chmod 600 .env
+```
+
+비밀값 두 개는 서버에서 만들어 넣습니다(출력되는 값을 `.env`에 붙여 넣기).
+
+```bash
+python3 -c "import secrets; print('DJANGO_SECRET_KEY=' + secrets.token_urlsafe(50)); print('POSTGRES_PASSWORD=' + secrets.token_urlsafe(24))"
+```
+
+```bash
+nano .env
+```
+
+`.env`에서 바꿀 줄(나머지는 그대로 둡니다):
+
+| 키 | 값 |
+|---|---|
+| `DOMAIN` | `<이름>.duckdns.org` (https 없이) |
+| `DJANGO_SECRET_KEY` | 위에서 만든 값 |
+| `POSTGRES_PASSWORD` | 위에서 만든 값 |
+| `GEMINI_API_KEY` | Gemini 키 |
+| `DATA_GO_KR_SERVICE_KEY` | 공공데이터포털 일반 인증키(Decoding) |
+| `KAKAO_REST_API_KEY` | Kakao REST API 키(서버 전용) |
+| `VITE_KAKAO_MAP_JS_KEY` | Kakao JavaScript 키(화면 지도용, 빌드할 때 화면에 들어감) |
+
+`DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `POSTGRES_HOST`는 운영 compose가 덮어쓰므로 고치지 않아도 됩니다. 저장은 `Ctrl+O` → Enter → `Ctrl+X`.
+
+## 4. 모델 학습 (처음 한 번)
+
+Kaggle 데이터를 받아 기본 모델(`dropout-2026.11.0`)을 학습하고 `models` 볼륨에 저장합니다. 시드가 고정이라 다시 해도 같은 모델이 나옵니다. 몇 분 걸립니다.
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train run --rm trainer
+```
+
+공개 데이터라 보통 인증이 필요 없습니다. Kaggle이 인증을 요구하면 둘 중 하나를 한 뒤 다시 실행합니다.
+- `.env`의 `KAGGLE_API_TOKEN=`에 토큰 넣기(https://www.kaggle.com/settings/api)
+- 또는 `kaggle.json`을 서버의 `~/.kaggle/kaggle.json`에 두고 권한을 600으로: `mkdir -p ~/.kaggle && chmod 700 ~/.kaggle && nano ~/.kaggle/kaggle.json && chmod 600 ~/.kaggle/kaggle.json`
+
+모델은 볼륨에 남으므로 **재배포 때 다시 학습하지 않습니다.** 학습 코드나 데이터가 바뀌었을 때만 위 명령을 다시 실행합니다.
+
+## 5. 실행과 확인
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+```
+
+처음에는 이미지 빌드에 5~10분 걸립니다. 1~2분 뒤 확인합니다.
+
+```bash
+curl https://$(grep ^DOMAIN= .env | cut -d= -f2)/api/health
+```
+
+`{"status": "ok"}`가 나오면 성공입니다. 전체 점검(키 존재, 컨테이너, health, 외부 API 1회씩):
+
+```bash
+bash infra/scripts/server-check.sh
+```
+
+브라우저(휴대폰 LTE 포함)에서 `https://<이름>.duckdns.org` 를 열어 시연 대본(`docs/demo/scenarios.md`)대로 확인합니다.
+
+## 6. Kakao 콘솔에 배포 도메인 등록
+
+지도는 등록된 도메인에서만 뜹니다.
+
+1. https://developers.kakao.com → 내 애플리케이션 → 앱 선택 → **플랫폼 → Web → 사이트 도메인**
+2. `https://<이름>.duckdns.org` 를 **정확히** 추가합니다(https 포함, 끝에 `/` 없음, 포트 없음).
+3. 저장 후 몇 분 뒤 화면을 새로 고칩니다.
+
+## 7. 업데이트 (새 코드 배포)
+
+```bash
+cd ~/medipath && git pull && docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+```
+
+DB 데이터(`postgres-data`), 모델(`models`), 인증서(`caddy-data`)는 볼륨에 남습니다. `VITE_KAKAO_MAP_JS_KEY`를 바꿨다면 화면을 다시 빌드해야 하므로 같은 명령을 실행합니다.
+
+## 8. 운영: 로그, 재시작, 백업
+
+| 할 일 | 명령 |
+|---|---|
+| 상태 | `docker compose --env-file .env -f infra/docker-compose.prod.yml ps` |
+| 로그(전체, 최근 100줄) | `docker compose --env-file .env -f infra/docker-compose.prod.yml logs --tail 100` |
+| 로그(한 서비스, 따라가기) | `docker compose --env-file .env -f infra/docker-compose.prod.yml logs -f backend` |
+| 한 서비스 재시작 | `docker compose --env-file .env -f infra/docker-compose.prod.yml restart backend` |
+| 전체 중지(데이터 유지) | `docker compose --env-file .env -f infra/docker-compose.prod.yml down` |
+
+로그에는 원문 증상과 좌표가 남지 않습니다(SPEC 6절. Caddy는 접근 로그를 켜지 않았습니다).
+
+DB 백업(홈 폴더에 날짜별 파일):
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > ~/medipath-db-$(date +%F).sql
+```
+
+복원(주의: 같은 DB에 덮어씀):
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < ~/medipath-db-<날짜>.sql
+```
+
+## 9. 비용 절약: 서버 중지·시작
+
+쓰지 않는 기간에는 GCP 콘솔 → VM 인스턴스 → 이 VM → **중지**합니다. 중지하면 머신 요금은 멈추고 디스크(30GB) 요금만 남습니다. 다시 쓸 때 **시작**을 누르면 컨테이너는 `restart: unless-stopped`라 자동으로 다시 뜹니다.
+
+- 외부 IP를 고정 주소로 승격하지 않았다면 시작할 때 IP가 바뀝니다. DuckDNS의 IP를 새 값으로 바꾸거나 서버에서 다음을 실행합니다(토큰은 DuckDNS 첫 화면).
+
+```bash
+curl "https://www.duckdns.org/update?domains=<이름>&token=<토큰>&ip="
+```
+
+- 발표(12/24) 전날 시작해 두고, 위 5단계의 점검을 한 번 더 돌립니다.
+
+## 10. 문제 해결
+
+| 증상 | 확인할 것 |
+|---|---|
+| `https://도메인`이 열리지 않음(443) | VM에 **HTTPS 트래픽 허용**이 켜져 있는지(VM 수정 → 방화벽). `docker compose ... ps`에서 `web`이 running인지. `curl -I http://<외부IP>`가 응답하는지 |
+| 인증서 오류(인증서 발급 실패) | DuckDNS의 IP가 VM 외부 IP와 같은지. **80번 포트**도 열려 있어야 합니다(HTTP 트래픽 허용). `logs web`에서 `acme` 오류를 확인. 여러 번 실패하면 발급 한도에 걸리니 원인을 고친 뒤 1시간쯤 기다려 `restart web` |
+| 화면은 뜨는데 `/api`가 502 | `logs backend`, `logs ml-service`. 처음에는 DB·모델 준비로 1~2분 걸립니다. 모델 파일이 없으면 4단계를 실행 |
+| 결과에서 "증상 분석이 잠시 어렵습니다" | `GEMINI_API_KEY` 확인, Gemini 무료 한도(하루 500회, 분당 15회). `logs ml-service`의 `llm_unavailable cause=...` |
+| 지도가 안 뜸("지도를 불러오지 못했어요") | 6단계 Kakao 도메인 등록(https 포함 정확한 주소). `VITE_KAKAO_MAP_JS_KEY`를 넣고 7단계로 다시 빌드했는지. 목록은 지도 없이도 보입니다 |
+| 병원 목록 오류 | `bash infra/scripts/check-public-apis.sh` 로 공공데이터 키 확인(일반 인증키 **Decoding**). `KAKAO_REST_API_KEY` 확인(좌표 → 지역 변환) |
+| 디스크 부족 | `docker system df`, 오래된 이미지 정리 `docker image prune -f` |
+
+## 11. 한 번에 보기 (서버에서 할 명령 순서)
+
+```text
+1. GCP: VM 만들기(서울, e2-standard-2, Ubuntu 24.04, 30GB, HTTP·HTTPS 허용) → 외부 IP 고정 → DuckDNS에 IP 등록
+2. SSH → Docker 설치(2단계 명령 5개) → 다시 접속
+3. git clone https://github.com/jongha-rdy34/Medi-Path-ai.git ~/medipath && cd ~/medipath
+4. cp .env.example .env && chmod 600 .env → 비밀값 생성 → nano .env (DOMAIN과 키 7개)
+5. docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train run --rm trainer
+6. docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+7. bash infra/scripts/server-check.sh
+8. Kakao 콘솔에 https://<이름>.duckdns.org 등록
+9. 휴대폰 LTE로 https://<이름>.duckdns.org 접속, 시연 대본대로 확인
+10. 업데이트: git pull && 6번 명령 / 쉴 때: VM 중지
+```

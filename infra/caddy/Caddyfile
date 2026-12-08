@@ -1,0 +1,35 @@
+# MediPath production entry point (T31). Caddy serves the built frontend, forwards /api/* to the
+# Django backend and gets HTTPS certificates automatically for {$DOMAIN}.
+#
+#   DOMAIN=medipath.duckdns.org  -> public certificate (Let's Encrypt / ZeroSSL, ports 80 and 443 open)
+#   DOMAIN=localhost             -> Caddy's internal CA (local check only; the browser warns)
+#
+# Docs (caddyserver/website, src/docs/markdown):
+#   automatic HTTPS: automatic-https.md · reverse_proxy: caddyfile/directives/reverse_proxy.md
+#   SPA fallback: caddyfile/directives/try_files.md · env placeholders: caddyfile/concepts.md
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Django API (the backend port is never published; Caddy reaches it on the compose network).
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# Built Vue app. Unknown paths fall back to index.html (client-side routing).
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# No access log on purpose: request URLs carry the user's coordinates
+	# (/api/hospitals?lat=...&lng=...), which must never be stored (SPEC 6).
+}

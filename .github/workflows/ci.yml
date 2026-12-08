@@ -190,6 +190,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: cp .env.example .env
+      - name: Production compose syntax (T31; deployment itself is manual, docs/deploy.md)
+        run: docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train config -q
       - name: Start core profile and wait for healthchecks
         run: docker compose --env-file .env -f infra/docker-compose.yml --profile core up --build -d --wait --wait-timeout 300
       - name: Health endpoints return 200 (T02 acceptance)
