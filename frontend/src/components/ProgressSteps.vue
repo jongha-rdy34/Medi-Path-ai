@@ -3,7 +3,7 @@
 // The backend answers in one request, so steps advance on a timer (stores/triage.ts).
 import type { Step } from '../stores/triage'
 
-defineProps<{ step: Step }>()
+defineProps<{ step: Step; slow?: boolean }>()
 
 const steps: { id: Step; label: string }[] = [
   { id: 'extract', label: '증상 정리 중' },
@@ -13,14 +13,22 @@ const steps: { id: Step; label: string }[] = [
 </script>
 
 <template>
-  <ol class="progress" aria-live="polite" data-test="progress">
-    <li v-for="s in steps" :key="s.id" :aria-current="s.id === step ? 'step' : undefined" :class="{ active: s.id === step }">
-      {{ s.label }}
-    </li>
-  </ol>
+  <div aria-live="polite" data-test="progress">
+    <ol class="progress">
+      <li v-for="s in steps" :key="s.id" :aria-current="s.id === step ? 'step' : undefined" :class="{ active: s.id === step }">
+        {{ s.label }}
+      </li>
+    </ol>
+    <p v-if="slow" class="slow-note" data-test="slow-note">응답이 평소보다 늦어지고 있어요. 잠시만 기다려 주세요.</p>
+  </div>
 </template>
 
 <style scoped>
+.slow-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #777;
+}
 .progress {
   list-style: none;
   display: flex;

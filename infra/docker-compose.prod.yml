@@ -76,6 +76,8 @@ services:
       GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.1-flash-lite}
       LLM_CANDIDATE_K: ${LLM_CANDIDATE_K:-30}
       LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-8}
+      LLM_EXTRACT_TIMEOUT_S: ${LLM_EXTRACT_TIMEOUT_S:-15}
+      LLM_EXTRACT_BUDGET_S: ${LLM_EXTRACT_BUDGET_S:-25}
     volumes:
       - models:/app/models:ro # written by the trainer service
       - ../data/mappings:/app/data/mappings:ro

@@ -2,7 +2,7 @@ import { delay } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import { setupServer } from 'msw/node'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createHandlers } from '../../mocks/handlers'
 import examples from '../../mocks/examples.json'
@@ -67,6 +67,32 @@ describe('triage store', () => {
     expect(store.step).toBe('extract')
     await pending
     expect(store.step).toBe('done')
+  })
+
+  it('says the answer is slower than usual after 10 seconds, and clears it when done', async () => {
+    let answer!: () => void
+    const answered = new Promise<void>((resolve) => (answer = resolve))
+    server.use(
+      http.post('*/api/triage/sessions/:id/messages', async () => {
+        await answered
+        return HttpResponse.json(examples.message.resultReady)
+      }),
+      http.get('*/api/triage/sessions/:id/result', () => HttpResponse.json(examples.result.normal)),
+    )
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const store = useTriageStore()
+      const pending = store.send('열이 나요')
+      await vi.advanceTimersByTimeAsync(9_000)
+      expect(store.slow).toBe(false)
+      await vi.advanceTimersByTimeAsync(1_500)
+      expect(store.slow).toBe(true)
+      answer()
+      await pending
+      expect(store.slow).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('offers a retry when the service is temporarily unavailable', async () => {

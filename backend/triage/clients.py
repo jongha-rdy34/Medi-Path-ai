@@ -120,9 +120,10 @@ def build():
     from triage.http_clients import HttpLLMClient, HttpMLClient, HttpSafetyClient
 
     url = settings.ML_SERVICE_URL
-    # LLM calls get a longer timeout: primary + fallback model with retries (ADR 0001).
+    # LLM calls get a longer timeout than ml-service's extraction budget (primary + fallback,
+    # LLM_EXTRACT_BUDGET_S = 25 s), so the backend never gives up before ml-service does.
     return (
-        HttpLLMClient(url, timeout=30.0),
+        HttpLLMClient(url, timeout=settings.ML_LLM_TIMEOUT_S),
         HttpMLClient(url, timeout=5.0),
         HttpSafetyClient(url, timeout=5.0),
     )

@@ -51,6 +51,8 @@ def load_llm():
         retry_sleep=1.0,
         candidate_k=int(os.environ.get("LLM_CANDIDATE_K", "30")),
         timeout_s=float(os.environ.get("LLM_TIMEOUT_S", "8")),
+        extract_timeout_s=float(os.environ.get("LLM_EXTRACT_TIMEOUT_S", "15")),
+        extract_budget_s=float(os.environ.get("LLM_EXTRACT_BUDGET_S", "25")),
     )
 
 

@@ -10,6 +10,9 @@ export type Step = 'idle' | 'extract' | 'analyze' | 'done'
 
 // After this long without an answer, the progress moves from 'extract' to 'analyze'.
 const ANALYZE_AFTER_MS = 1500
+// Symptom extraction may take up to 25 s on a slow Gemini (LLM_EXTRACT_BUDGET_S). After this,
+// the progress shows a calm note so the wait does not look stuck.
+const SLOW_AFTER_MS = 10_000
 
 export interface ChatLine {
   from: 'user' | 'assistant'
@@ -27,6 +30,7 @@ export const useTriageStore = defineStore('triage', () => {
   const busy = ref(false)
   const error = ref<string | null>(null)
   const step = ref<Step>('idle')
+  const slow = ref(false)
   // Last sent text, kept in memory only so a failed send can be retried.
   const lastText = ref<string | null>(null)
   const canRetry = computed(() => error.value !== null && lastText.value !== null)
@@ -41,6 +45,10 @@ export const useTriageStore = defineStore('triage', () => {
     const timer = setTimeout(() => {
       if (busy.value) step.value = 'analyze'
     }, ANALYZE_AFTER_MS)
+    slow.value = false
+    const slowTimer = setTimeout(() => {
+      if (busy.value) slow.value = true
+    }, SLOW_AFTER_MS)
     if (!isRetry) chat.value.push({ from: 'user', text: trimmed })
     try {
       if (!sessionId.value) sessionId.value = (await api.createSession()).session_id
@@ -62,6 +70,8 @@ export const useTriageStore = defineStore('triage', () => {
       step.value = 'idle'
     } finally {
       clearTimeout(timer)
+      clearTimeout(slowTimer)
+      slow.value = false
       busy.value = false
     }
   }
@@ -94,6 +104,7 @@ export const useTriageStore = defineStore('triage', () => {
     busy,
     error,
     step,
+    slow,
     canRetry,
     send,
     retry,
