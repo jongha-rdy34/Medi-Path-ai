@@ -194,6 +194,13 @@ def likelihood(probability: float) -> str:
     return "low"
 
 
+def drop_negligible(shown: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    """Keep the first item; drop later ones that are "low" and below MIN_DISPLAY_PROB.
+    Screen only: departments use the full ranking (department_scores)."""
+    floor = settings.MIN_DISPLAY_PROB
+    return shown[:1] + [(d, p) for d, p in shown[1:] if not (p < floor and likelihood(p) == "low")]
+
+
 def screen_top3(
     ranked: list[tuple[str, float]], weight: float | None = None
 ) -> list[tuple[str, float]]:
@@ -214,11 +221,14 @@ def build_result(session: TriageSession) -> dict:
     ids = [s["symptom_id"] for s in session.symptoms]
     version, ranked = clients.ml_client.predict(ids, top_k=ML_TOP_K)
     known = mappings.diseases()
-    visible = screen_top3(ranked)
+    rare = mappings.rare_diseases()
+    top3 = screen_top3(ranked)
     # Only the rare-disease weight counts as an adjustment: both orders already hide
     # sensitive diseases, so hiding is never revealed.
-    order_adjusted = [d for d, _ in visible] != [d for d, _ in screen_top3(ranked, weight=1.0)]
-    rare = mappings.rare_diseases()
+    order_adjusted = [d for d, _ in top3] != [d for d, _ in screen_top3(ranked, weight=1.0)]
+    visible = drop_negligible(top3)
+    # No notice when the reordered rare disease is no longer on screen.
+    order_adjusted = order_adjusted and any(d in rare for d, _ in visible)
     predictions = [
         {
             "disease_id": d,
