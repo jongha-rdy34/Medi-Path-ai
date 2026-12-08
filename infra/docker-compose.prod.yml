@@ -1,0 +1,124 @@
+# MediPath production compose (T31, one VM). Guide: docs/deploy.md
+#
+#   docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train run --rm trainer   # once
+#   docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+#
+# Only Caddy publishes ports (80, 443). backend:8000, ml-service:8001 and postgres:5432 stay on
+# the compose network. Values come from the repository-root .env (docs/deploy.md "2. .env").
+# Interpolation: docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
+
+name: medipath
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *restart
+    build:
+      context: ..
+      dockerfile: infra/caddy/Dockerfile
+      args:
+        VITE_KAKAO_MAP_JS_KEY: ${VITE_KAKAO_MAP_JS_KEY:-}
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env (e.g. medi-path.duckdns.org)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data # certificates: keep across rebuilds (Let's Encrypt rate limits)
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    <<: *restart
+    build: ../backend
+    env_file: ../.env
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: ${DOMAIN}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      ML_SERVICE_URL: http://ml-service:8001
+      MAPPINGS_DIR: /app/data/mappings
+    volumes:
+      - ../data/mappings:/app/data/mappings:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    healthcheck:
+      # Host header must be an allowed host (DJANGO_ALLOWED_HOSTS is the domain only).
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/health', headers={'Host': os.environ['DJANGO_ALLOWED_HOSTS']}))"
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+  ml-service:
+    <<: *restart
+    build: ../ml-service
+    environment:
+      MODEL_DIR: /app/models
+      MODEL_VERSION: ${MODEL_VERSION:-dropout-2026.11.0}
+      MAPPINGS_DIR: /app/data/mappings
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.1-flash-lite}
+      LLM_CANDIDATE_K: ${LLM_CANDIDATE_K:-30}
+      LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-8}
+    volumes:
+      - models:/app/models:ro # written by the trainer service
+      - ../data/mappings:/app/data/mappings:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+  postgres:
+    <<: *restart
+    image: postgres:17.11-alpine
+    env_file: ../.env
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-off: download the Kaggle data and train the default model into the `models` volume.
+  # Same seed -> same model (ml-service/README.md), so it only needs to run again when the
+  # training code or data changes. Kaggle credentials are optional for these public datasets.
+  trainer:
+    profiles: [train]
+    build: ../ml-service
+    working_dir: /app
+    environment:
+      KAGGLE_API_TOKEN: ${KAGGLE_API_TOKEN:-}
+    volumes:
+      - models:/app/models
+      - ../data:/data # triage.train reads /data/raw and /data/mappings (repo layout)
+      - ${KAGGLE_CONFIG_DIR:-~/.kaggle}:/root/.kaggle:ro
+    command:
+      - sh
+      - -c
+      - "pip install --no-cache-dir -r /data/requirements.txt && python /data/scripts/download.py && python -m triage.train"
+
+volumes:
+  postgres-data:
+  models:
+  caddy-data:
+  caddy-config:

@@ -29,6 +29,14 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
+# Behind Caddy (T31, infra/docker-compose.prod.yml): Caddy terminates TLS and forwards
+# X-Forwarded-Proto. Docs: docs.djangoproject.com/en/5.2/ref/settings/#csrf-trusted-origins and
+# #secure-proxy-ssl-header (only safe because the backend port is never exposed directly).
+CSRF_TRUSTED_ORIGINS = [
+    o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
+]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 
 # Application definition
 

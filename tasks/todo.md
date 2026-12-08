@@ -163,9 +163,9 @@ PR 4개를 이 순서로 올립니다.
 - **의존**: T13, T14, T15, T20, T21, T22
 
 ### T31 [A] 클라우드 배포 + 가이드 · M — **대기: 클라우드 결정 보류(2026-11-16). 배포 서버에서 모델 학습 단계 필요(`python -m triage.train`)**
-- [ ] 클라우드 후보(GCP 크레딧, AWS 프리티어, Oracle Free ARM)를 비교해 결정 → `docs/adr/0002-hosting.md`
-- [ ] VM에 docker compose `core` 프로필을 올리고, Caddy로 HTTPS, 도메인 연결
-- [ ] `docs/deploy.md`: 처음 쓰는 사람도 따라 할 수 있는 단계별 가이드(VM 생성, 방화벽, 도커 설치, 배포, 업데이트)
+- [x] 클라우드 후보(GCP 크레딧, AWS 프리티어, Oracle Free ARM)를 비교해 결정 → `docs/adr/0002-hosting.md` · _사용자 결정(2026-12-08): GCP Compute Engine 서울(asia-northeast3), e2-standard-2, Ubuntu 24.04, 30GB_
+- [ ] VM에 docker compose `core` 프로필을 올리고, Caddy로 HTTPS, 도메인 연결 · _준비 완료: `infra/docker-compose.prod.yml`(Caddy 80·443만 공개, 빌드된 화면, 자동 HTTPS, DuckDNS), 로컬 `localhost`로 확인. 서버 적용은 사람이 가이드대로_
+- [x] `docs/deploy.md`: 처음 쓰는 사람도 따라 할 수 있는 단계별 가이드(VM 생성, 방화벽, 도커 설치, 배포, 업데이트) · _모델 학습, 백업, 비용 절약, Kakao 도메인 등록, 문제 해결 표 포함. 점검 `infra/scripts/server-check.sh`_
 - [ ] (선택) GitHub Actions로 `main` 머지 시 자동 배포
 - **검증**: 휴대폰 LTE에서 공개 URL로 접속해 전체 흐름이 동작
 - **의존**: T02, T30
