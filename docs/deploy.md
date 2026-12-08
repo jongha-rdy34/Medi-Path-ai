@@ -7,19 +7,21 @@
   - `backend`(Django + gunicorn), `ml-service`(FastAPI), `postgres`: 외부에 열지 않습니다.
   - `trainer`: 분류 모델을 한 번 학습해 `models` 볼륨에 저장합니다(필요할 때만 실행).
 - 파일: `infra/docker-compose.prod.yml`, `infra/caddy/Caddyfile`, `infra/caddy/Dockerfile`, 점검 `infra/scripts/server-check.sh`
-- 도메인: 무료 DuckDNS(`<이름>.duckdns.org`)
+- 도메인: 무료 DuckDNS. 이 프로젝트는 **`medi-path.duckdns.org`**(고정 외부 IP `34.64.50.79`에 연결됨, 2026-12-08). 다른 이름을 쓰면 아래 `medi-path`를 바꿉니다.
 
 ## 0. 준비물
 
 | 항목 | 어디서 | 비고 |
 |---|---|---|
 | GCP VM과 외부 IP | GCP 콘솔 → Compute Engine | 아래 1단계 |
-| DuckDNS 도메인과 토큰 | https://www.duckdns.org (GitHub·Google 로그인) | `<이름>.duckdns.org` 하나 만들기 |
+| DuckDNS 도메인과 토큰 | https://www.duckdns.org (GitHub·Google 로그인) | `medi-path.duckdns.org`(만들어져 있음) |
 | Gemini API 키 | https://aistudio.google.com/apikey | `GEMINI_API_KEY` |
 | 공공데이터포털 키(Decoding) | `docs/api-keys.md` | `DATA_GO_KR_SERVICE_KEY` |
 | Kakao REST·JavaScript 키 | https://developers.kakao.com → 내 애플리케이션 → 앱 키 | `KAKAO_REST_API_KEY`, `VITE_KAKAO_MAP_JS_KEY` |
 
 ## 1. VM 만들기 (GCP 콘솔)
+
+> 이 프로젝트의 VM은 2026-12-08에 만들어졌습니다(서울, Ubuntu 24.04.5 LTS, 고정 외부 IP `34.64.50.79`, HTTP·HTTPS 허용, `medi-path.duckdns.org` 연결). 그 경우 1단계는 건너뛰고 2단계부터 합니다.
 
 1. Compute Engine → VM 인스턴스 → **인스턴스 만들기**
 2. 이름 `medipath`, 리전 `asia-northeast3 (서울)`, 머신 `e2-standard-2`
@@ -27,7 +29,7 @@
 4. 방화벽: **HTTP 트래픽 허용**, **HTTPS 트래픽 허용** 둘 다 체크
 5. 만들기 → 목록의 **외부 IP**를 적어 둡니다.
 6. (권장) VPC 네트워크 → IP 주소 → 이 VM의 외부 IP를 **고정 주소로 승격**합니다. 승격하지 않으면 VM을 껐다 켤 때 IP가 바뀌어 DuckDNS를 다시 맞춰야 합니다. 고정 IP 요금은 GCP 가격표를 확인하세요.
-7. DuckDNS에서 `<이름>` 도메인의 **current ip**에 외부 IP를 넣고 update ip를 누릅니다.
+7. DuckDNS에서 `medi-path` 도메인의 **current ip**에 외부 IP를 넣고 update ip를 누릅니다.
 
 VM 접속: 목록의 **SSH** 버튼(브라우저 창)을 누릅니다. 아래 명령은 모두 그 창에서 실행합니다.
 
@@ -85,7 +87,7 @@ nano .env
 
 | 키 | 값 |
 |---|---|
-| `DOMAIN` | `<이름>.duckdns.org` (https 없이) |
+| `DOMAIN` | `medi-path.duckdns.org` (https 없이) |
 | `DJANGO_SECRET_KEY` | 위에서 만든 값 |
 | `POSTGRES_PASSWORD` | 위에서 만든 값 |
 | `GEMINI_API_KEY` | Gemini 키 |
@@ -127,14 +129,14 @@ curl https://$(grep ^DOMAIN= .env | cut -d= -f2)/api/health
 bash infra/scripts/server-check.sh
 ```
 
-브라우저(휴대폰 LTE 포함)에서 `https://<이름>.duckdns.org` 를 열어 시연 대본(`docs/demo/scenarios.md`)대로 확인합니다.
+브라우저(휴대폰 LTE 포함)에서 `https://medi-path.duckdns.org` 를 열어 시연 대본(`docs/demo/scenarios.md`)대로 확인합니다.
 
 ## 6. Kakao 콘솔에 배포 도메인 등록
 
-지도는 등록된 도메인에서만 뜹니다.
+지도는 등록된 도메인에서만 뜹니다. 이 프로젝트에서는 팀원이 맡았습니다(GitHub Issue #25: 도메인 등록과 배포용 Kakao 키 전달).
 
 1. https://developers.kakao.com → 내 애플리케이션 → 앱 선택 → **플랫폼 → Web → 사이트 도메인**
-2. `https://<이름>.duckdns.org` 를 **정확히** 추가합니다(https 포함, 끝에 `/` 없음, 포트 없음).
+2. `https://medi-path.duckdns.org` 를 **정확히** 추가합니다(https 포함, 끝에 `/` 없음, 포트 없음).
 3. 저장 후 몇 분 뒤 화면을 새로 고칩니다.
 
 ## 7. 업데이트 (새 코드 배포)
@@ -176,7 +178,7 @@ docker compose --env-file .env -f infra/docker-compose.prod.yml exec -T postgres
 - 외부 IP를 고정 주소로 승격하지 않았다면 시작할 때 IP가 바뀝니다. DuckDNS의 IP를 새 값으로 바꾸거나 서버에서 다음을 실행합니다(토큰은 DuckDNS 첫 화면).
 
 ```bash
-curl "https://www.duckdns.org/update?domains=<이름>&token=<토큰>&ip="
+curl "https://www.duckdns.org/update?domains=medi-path&token=<토큰>&ip="
 ```
 
 - 발표(12/24) 전날 시작해 두고, 위 5단계의 점검을 한 번 더 돌립니다.
@@ -196,14 +198,14 @@ curl "https://www.duckdns.org/update?domains=<이름>&token=<토큰>&ip="
 ## 11. 한 번에 보기 (서버에서 할 명령 순서)
 
 ```text
-1. GCP: VM 만들기(서울, e2-standard-2, Ubuntu 24.04, 30GB, HTTP·HTTPS 허용) → 외부 IP 고정 → DuckDNS에 IP 등록
+1. GCP: VM 만들기(서울, e2-standard-2, Ubuntu 24.04, 30GB, HTTP·HTTPS 허용) → 외부 IP 고정 → DuckDNS에 IP 등록 (이 프로젝트는 완료: 34.64.50.79 → medi-path.duckdns.org)
 2. SSH → Docker 설치(2단계 명령 5개) → 다시 접속
 3. git clone https://github.com/jongha-rdy34/Medi-Path-ai.git ~/medipath && cd ~/medipath
 4. cp .env.example .env && chmod 600 .env → 비밀값 생성 → nano .env (DOMAIN과 키 7개)
 5. docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train run --rm trainer
 6. docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
 7. bash infra/scripts/server-check.sh
-8. Kakao 콘솔에 https://<이름>.duckdns.org 등록
-9. 휴대폰 LTE로 https://<이름>.duckdns.org 접속, 시연 대본대로 확인
+8. Kakao 콘솔에 https://medi-path.duckdns.org 등록(팀원, Issue #25)
+9. 휴대폰 LTE로 https://medi-path.duckdns.org 접속, 시연 대본대로 확인
 10. 업데이트: git pull && 6번 명령 / 쉴 때: VM 중지
 ```
