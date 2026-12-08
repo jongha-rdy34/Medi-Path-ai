@@ -37,6 +37,10 @@ class StubLLMClient:
         "가려": "itching",
         "발진": "skin_rash",
         "반점": "dischromic_patches",
+        # Main demo since 2026-12-08: knee and hip pain on walking.
+        "무릎": "knee_pain",
+        "고관절": "hip_joint_pain",
+        "걸을": "painful_walking",
     }
 
     def extract_symptoms(self, text: str) -> Extracted:
@@ -81,6 +85,9 @@ class StubMLClient:
         s = set(symptom_ids)
         if "chest_pain" in s:
             ranked = [("heart_attack", 0.56), ("pneumonia", 0.14), ("gerd", 0.08)]
+        elif s & {"knee_pain", "hip_joint_pain", "painful_walking"}:
+            # Shape of dropout-2026.11.0 for the knee demo (docs/perf/demo-stability.md).
+            ranked = [("osteoarthritis", 0.962), ("arthritis", 0.013), ("migraine", 0.004)]
         elif s & {"itching", "skin_rash", "dischromic_patches"}:
             # Same order as dropout-2026.11.0 for the demo sentence (docs/perf/demo-stability.md).
             ranked = [("fungal_infection", 0.93), ("drug_reaction", 0.03), ("chicken_pox", 0.02)]
