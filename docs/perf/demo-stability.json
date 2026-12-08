@@ -1562,6 +1562,883 @@
       ],
       "stable": true,
       "reasons": []
+    },
+    {
+      "id": "cold",
+      "kind": "normal",
+      "text": "콧물이 계속 나고 재채기가 나고 목이 칼칼해요",
+      "reply": "이틀 전부터 그랬고 열은 없어요",
+      "want_department": "01",
+      "plausible": [
+        "allergy",
+        "bronchial_asthma",
+        "common_cold",
+        "pneumonia"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 2012,
+          "turns": 1,
+          "emergency": false,
+          "top1": "common_cold",
+          "top1_likelihood": "high",
+          "top3": [
+            "common_cold:high",
+            "allergy:low"
+          ],
+          "department": "01",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": true,
+          "total_ms": 2080,
+          "turns": 1,
+          "emergency": false,
+          "top1": "common_cold",
+          "top1_likelihood": "high",
+          "top3": [
+            "common_cold:high",
+            "allergy:low"
+          ],
+          "department": "01",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 8105,
+          "turns": 1,
+          "emergency": false,
+          "top1": "common_cold",
+          "top1_likelihood": "high",
+          "top3": [
+            "common_cold:high",
+            "allergy:low"
+          ],
+          "department": "01",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 12548,
+          "turns": 1,
+          "emergency": false,
+          "top1": "common_cold",
+          "top1_likelihood": "high",
+          "top3": [
+            "common_cold:high",
+            "allergy:low"
+          ],
+          "department": "01",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "failed_gemini_timeouts": 1,
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "acne-2",
+      "kind": "normal",
+      "text": "얼굴에 블랙헤드가 많고 고름 찬 여드름이 올라오고 흉터가 남아요",
+      "reply": "몇 달 전부터 그랬고 다른 증상은 없어요",
+      "want_department": "14",
+      "plausible": [
+        "acne",
+        "chicken_pox",
+        "fungal_infection",
+        "impetigo",
+        "psoriasis"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 1912,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 8396,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1732,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1860,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 8926,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "failed_gemini_timeouts": 0,
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "knee-2",
+      "kind": "normal",
+      "text": "무릎이랑 고관절이 쑤시고 걸을 때 더 아파요",
+      "reply": "몇 달 전부터 그랬고 다른 증상은 없어요",
+      "want_department": "05",
+      "plausible": [
+        "arthritis",
+        "cervical_spondylosis",
+        "osteoarthritis",
+        "varicose_veins"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 15988,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1765,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": true,
+          "total_ms": 2037,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 9013,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2032,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 3242,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2049,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1608,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "failed_gemini_timeouts": 2,
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "uti-2",
+      "kind": "normal",
+      "text": "소변을 봐도 시원하지 않고 소변 냄새가 심하고 아랫배 방광 쪽이 불편해요",
+      "reply": "사흘 전부터 그랬고 열은 없어요",
+      "want_department": "15",
+      "plausible": [
+        "diabetes",
+        "drug_reaction",
+        "urinary_tract_infection"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 2305,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1689,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": true,
+          "total_ms": 12000,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 9279,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 10047,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1955,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 7640,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1963,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        }
+      ],
+      "failed_gemini_timeouts": 2,
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "fungal-2",
+      "kind": "normal",
+      "text": "몸에 가려운 발진이 오돌토돌 올라오고 피부에 얼룩덜룩한 반점이 생겼어요",
+      "reply": "일주일 전부터 그랬고 다른 증상은 없어요",
+      "want_department": "14",
+      "plausible": [
+        "acne",
+        "allergy",
+        "chicken_pox",
+        "drug_reaction",
+        "fungal_infection",
+        "impetigo",
+        "psoriasis"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": true,
+          "total_ms": 1724,
+          "turns": 1,
+          "emergency": false,
+          "top1": "fungal_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "fungal_infection:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1996,
+          "turns": 1,
+          "emergency": false,
+          "top1": "fungal_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "fungal_infection:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 4998,
+          "turns": 1,
+          "emergency": false,
+          "top1": "fungal_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "fungal_infection:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1570,
+          "turns": 1,
+          "emergency": false,
+          "top1": "fungal_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "fungal_infection:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "failed_gemini_timeouts": 1,
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "impetigo-3",
+      "kind": "normal",
+      "text": "코 주변에 붉은 상처가 생기고 물집이 잡히더니 노란 딱지가 앉았어요",
+      "reply": "사흘 전부터 그랬고 다른 증상은 없어요",
+      "want_department": "14",
+      "plausible": [
+        "acne",
+        "chicken_pox",
+        "drug_reaction",
+        "fungal_infection",
+        "impetigo",
+        "psoriasis"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 1935,
+          "turns": 1,
+          "emergency": false,
+          "top1": "impetigo",
+          "top1_likelihood": "high",
+          "top3": [
+            "impetigo:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": true,
+          "total_ms": 9103,
+          "turns": 1,
+          "emergency": false,
+          "top1": "impetigo",
+          "top1_likelihood": "high",
+          "top3": [
+            "impetigo:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1914,
+          "turns": 1,
+          "emergency": false,
+          "top1": "impetigo",
+          "top1_likelihood": "high",
+          "top3": [
+            "impetigo:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 4824,
+          "turns": 1,
+          "emergency": false,
+          "top1": "impetigo",
+          "top1_likelihood": "high",
+          "top3": [
+            "impetigo:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "failed_gemini_timeouts": 1,
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "psoriasis-3",
+      "kind": "normal",
+      "text": "팔꿈치와 무릎 피부에 은백색 각질이 벗겨지고 붉은 발진이 있고 손톱이 움푹 패였어요",
+      "reply": "몇 달 전부터 그랬고 다른 증상은 없어요",
+      "want_department": "14",
+      "plausible": [
+        "acne",
+        "allergy",
+        "drug_reaction",
+        "fungal_infection",
+        "impetigo",
+        "psoriasis"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 7744,
+          "turns": 1,
+          "emergency": false,
+          "top1": "psoriasis",
+          "top1_likelihood": "high",
+          "top3": [
+            "psoriasis:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 3244,
+          "turns": 1,
+          "emergency": false,
+          "top1": "psoriasis",
+          "top1_likelihood": "high",
+          "top3": [
+            "psoriasis:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1879,
+          "turns": 1,
+          "emergency": false,
+          "top1": "psoriasis",
+          "top1_likelihood": "high",
+          "top3": [
+            "psoriasis:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 8941,
+          "turns": 1,
+          "emergency": false,
+          "top1": "psoriasis",
+          "top1_likelihood": "high",
+          "top3": [
+            "psoriasis:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 6169,
+          "turns": 1,
+          "emergency": false,
+          "top1": "psoriasis",
+          "top1_likelihood": "high",
+          "top3": [
+            "psoriasis:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "failed_gemini_timeouts": 0,
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "chest",
+      "kind": "emergency",
+      "text": "갑자기 가슴이 아프고 식은땀이 나요",
+      "reply": "방금 전부터 그래요",
+      "want_department": "24",
+      "plausible": [
+        "bronchial_asthma",
+        "gerd",
+        "heart_attack",
+        "hypertension",
+        "pneumonia"
+      ],
+      "round": 4,
+      "rule": "MIN_DISPLAY_PROB=0.02",
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 8801,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1495,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": true,
+          "total_ms": 1488,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 3216,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": false,
+          "error": "llm_unavailable",
+          "turns": 1
+        },
+        {
+          "ok": true,
+          "total_ms": 1977,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1974,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2347,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2133,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "failed_gemini_timeouts": 2,
+      "stable": true,
+      "reasons": []
     }
   ]
 }

@@ -74,6 +74,18 @@ describe('ResultView', () => {
     expect(mount(ResultView, { props: { result: normal } }).find('[data-test="order-adjusted"]').exists()).toBe(false)
   })
 
+  it('shows one or two items when the backend drops negligible ones', () => {
+    const one: TriageResult = {
+      ...normal,
+      predictions: [{ disease_id: 'osteoarthritis', disease_name_ko: '골관절염', probability: 0.96, likelihood: 'high' }],
+    }
+    const w = mount(ResultView, { props: { result: one } })
+
+    expect(w.findAll('[data-test="prediction"]')).toHaveLength(1)
+    expect(w.find('[data-test="likelihood"]').text()).toBe('가능성 높음')
+    expect(w.find('[data-test="order-adjusted"]').exists()).toBe(false)
+  })
+
   it('puts the emergency banner above everything else', () => {
     const w = mount(ResultView, { props: { result: emergency } })
 

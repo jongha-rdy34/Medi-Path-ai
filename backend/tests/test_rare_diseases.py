@@ -67,7 +67,8 @@ def test_probabilities_are_the_model_values(monkeypatch, spy, settings):
 
 def test_rare_disease_left_on_screen_carries_a_note(monkeypatch, spy, settings):
     # 0.888 vs 0.011: no weight in 0.2-0.5 moves malaria down, so the note has to do the work.
-    settings.RARE_DISEASE_WEIGHT = 0.3
+    # Floor off: this test is about notes (common_cold 0.0111 would leave the screen at 0.02).
+    settings.RARE_DISEASE_WEIGHT, settings.MIN_DISPLAY_PROB = 0.3, 0.0
 
     result = result_for(monkeypatch, HIGH_FEVER_HEADACHE_MUSCLE_PAIN)
 

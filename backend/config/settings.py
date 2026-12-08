@@ -145,6 +145,10 @@ RARE_DISEASE_WEIGHT = float(os.environ.get("RARE_DISEASE_WEIGHT", "0.5"))
 # Thresholds from docs/perf/likelihood-labels.md.
 LIKELIHOOD_HIGH = float(os.environ.get("LIKELIHOOD_HIGH", "0.7"))
 LIKELIHOOD_MEDIUM = float(os.environ.get("LIKELIHOOD_MEDIUM", "0.2"))
+# Items that are "low" and below this model probability leave the screen (the first one always
+# stays). Ranks 2-3 near zero are otherwise filled by unrelated diseases. 2026-12-08,
+# docs/perf/display-floor.md.
+MIN_DISPLAY_PROB = float(os.environ.get("MIN_DISPLAY_PROB", "0.02"))
 
 # ml-service (contracts/ml-service.openapi.yaml). "stub" only for tests (config/test_settings.py).
 ML_SERVICE_URL = os.environ.get("ML_SERVICE_URL", "http://localhost:8001")

@@ -1,0 +1,236 @@
+{
+  "model": "dropout-2026.11.0",
+  "rare_weight": 0.5,
+  "floors": {
+    "0.0": {
+      "short_test": {
+        "cases": 289,
+        "items_1_2_3": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "dropped_items": 0,
+        "truth_kept": "278/278",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "dropped_items": 0,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.1-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "dropped_items": 0,
+        "truth_kept": "51/51",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite-k30": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "dropped_items": 0,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      }
+    },
+    "0.005": {
+      "short_test": {
+        "cases": 289,
+        "items_1_2_3": [
+          0.118,
+          0.073,
+          0.81
+        ],
+        "dropped_items": 89,
+        "truth_kept": "278/278",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.481,
+          0.115,
+          0.404
+        ],
+        "dropped_items": 56,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.1-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.481,
+          0.096,
+          0.423
+        ],
+        "dropped_items": 55,
+        "truth_kept": "51/51",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite-k30": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.462,
+          0.115,
+          0.423
+        ],
+        "dropped_items": 54,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      }
+    },
+    "0.01": {
+      "short_test": {
+        "cases": 289,
+        "items_1_2_3": [
+          0.204,
+          0.08,
+          0.716
+        ],
+        "dropped_items": 141,
+        "truth_kept": "278/278",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.538,
+          0.192,
+          0.269
+        ],
+        "dropped_items": 66,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.1-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.538,
+          0.173,
+          0.288
+        ],
+        "dropped_items": 65,
+        "truth_kept": "51/51",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite-k30": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.5,
+          0.154,
+          0.346
+        ],
+        "dropped_items": 60,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      }
+    },
+    "0.02": {
+      "short_test": {
+        "cases": 289,
+        "items_1_2_3": [
+          0.246,
+          0.138,
+          0.616
+        ],
+        "dropped_items": 182,
+        "truth_kept": "278/278",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.615,
+          0.231,
+          0.154
+        ],
+        "dropped_items": 76,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.1-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.615,
+          0.173,
+          0.212
+        ],
+        "dropped_items": 73,
+        "truth_kept": "51/51",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite-k30": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.577,
+          0.173,
+          0.25
+        ],
+        "dropped_items": 69,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      }
+    },
+    "0.05": {
+      "short_test": {
+        "cases": 289,
+        "items_1_2_3": [
+          0.46,
+          0.239,
+          0.301
+        ],
+        "dropped_items": 335,
+        "truth_kept": "276/278",
+        "truth_lost": 2
+      },
+      "e2e:gemini-3.5-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.788,
+          0.135,
+          0.077
+        ],
+        "dropped_items": 89,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.1-flash-lite": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.788,
+          0.135,
+          0.077
+        ],
+        "dropped_items": 89,
+        "truth_kept": "51/51",
+        "truth_lost": 0
+      },
+      "e2e:gemini-3.5-flash-lite-k30": {
+        "cases": 52,
+        "items_1_2_3": [
+          0.769,
+          0.096,
+          0.135
+        ],
+        "dropped_items": 85,
+        "truth_kept": "52/52",
+        "truth_lost": 0
+      }
+    }
+  }
+}
