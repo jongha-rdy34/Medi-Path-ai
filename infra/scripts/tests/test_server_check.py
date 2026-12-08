@@ -77,6 +77,10 @@ FAKE_DOCKER = textwrap.dedent(
       exit 0
     fi
     if [[ "$args" == *" exec -T ml-service "* ]]; then exit 0; fi
+    if [[ "$args" == *" exec -T web "* && "$args" == *"grep -rqE"* ]]; then
+      [[ "$FAKE_BUNDLE_HAS_NAME" == "1" ]] && exit 0
+      exit 1
+    fi
     if [[ "$args" == *" exec -T web "* ]]; then
       given="$(cat)"
       [[ -n "$FAKE_BUILT_KEY" && "$given" == "$FAKE_BUILT_KEY" ]] && exit 0
@@ -110,7 +114,9 @@ class ServerCheckTest(unittest.TestCase):
         Scenario.nmc_fail = Scenario.hira_slow = False
         Scenario.sdk_code, Scenario.sdk_referer = 200, None
 
-    def run_script(self, script, *args, keys=None, built_key=KEYS["VITE_KAKAO_MAP_JS_KEY"]):
+    def run_script(
+        self, script, *args, keys=None, built_key=KEYS["VITE_KAKAO_MAP_JS_KEY"], bundle_name=False
+    ):
         env_file = Path(self.tmp.name) / "test.env"
         env_file.write_text("".join(f"{k}={v}\n" for k, v in (keys or KEYS).items()))
         env = {
@@ -125,6 +131,7 @@ class ServerCheckTest(unittest.TestCase):
             "NMC_ER_BEDS_URL": f"{self.base}/er",
             "PUBLIC_API_TIMEOUT": "1",
             "FAKE_BUILT_KEY": built_key,
+            "FAKE_BUNDLE_HAS_NAME": "1" if bundle_name else "0",
             "NO_PROXY": "127.0.0.1",
             "no_proxy": "127.0.0.1",
         }
@@ -137,9 +144,10 @@ class ServerCheckTest(unittest.TestCase):
             timeout=60,
         )
         out = res.stdout + res.stderr
-        for name, value in KEYS.items():
-            if name != "DOMAIN":
-                self.assertNotIn(value, out, f"{name} value leaked into the output")
+        for name, value in {**KEYS, **(keys or {})}.items():
+            secret = value.strip().strip('"').strip("'")
+            if name != "DOMAIN" and len(secret) > 3 and secret != "change-me":  # public placeholder
+                self.assertNotIn(secret, out, f"{name} value leaked into the output")
         return res.returncode, out
 
     def test_all_good(self):
@@ -205,6 +213,77 @@ class ServerCheckTest(unittest.TestCase):
 
         self.assertEqual(rc, 0, out)
         self.assertIn("(--local: 외부 API 점검 생략)", out)
+
+
+class EnvValueTest(ServerCheckTest):
+    """.env values: format problems are reported without printing the value (2026-12-08)."""
+
+    def check_with(self, **changes):
+        keys = {**KEYS, **changes}
+        return self.run_script("server-check.sh", "--local", keys=keys)
+
+    def test_variable_name_inside_the_value(self):
+        # What happened on the server: the line was VITE_KAKAO_MAP_JS_KEY=VITE_KAKAO_MAP_JS_KEY=<key>
+        rc, out = self.check_with(VITE_KAKAO_MAP_JS_KEY="VITE_KAKAO_MAP_JS_KEY=abcd1234ef")
+
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL  VITE_KAKAO_MAP_JS_KEY 값이 변수 이름으로 시작함", out)
+        self.assertIn("up -d --build", out)
+
+    def test_name_prefix_alone_is_caught(self):
+        rc, out = self.check_with(GEMINI_API_KEY="GEMINI_xyz987654")
+
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL  GEMINI_API_KEY 값이 변수 이름으로 시작함", out)
+
+    def test_quotes_and_spaces(self):
+        rc, out = self.check_with(
+            KAKAO_REST_API_KEY='"rest-key-777"', DJANGO_SECRET_KEY="secret-888 "
+        )
+
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL  KAKAO_REST_API_KEY 값에 따옴표가 있음", out)
+        self.assertIn("FAIL  DJANGO_SECRET_KEY 값 앞뒤에 공백이 있음", out)
+
+    def test_example_value_left_in_place(self):
+        rc, out = self.check_with(POSTGRES_PASSWORD="change-me")
+
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL  POSTGRES_PASSWORD 예시 값(change-me)이 그대로 있음", out)
+
+    def test_extra_equals_sign(self):
+        rc, out = self.check_with(KAKAO_REST_API_KEY="abc=def123")
+
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL  KAKAO_REST_API_KEY 값 안에 =가 또 있음", out)
+
+    def test_public_data_key_may_end_with_base64_padding(self):
+        # data.go.kr "Decoding" keys are base64 and can end with == (not an error).
+        rc, out = self.check_with(DATA_GO_KR_SERVICE_KEY="AbC+dEf/GhIjKlMn==")
+
+        self.assertEqual(rc, 0, out)
+        self.assertIn("OK    DATA_GO_KR_SERVICE_KEY 형식 정상", out)
+
+    def test_domain_without_scheme_or_slash(self):
+        rc, out = self.check_with(DOMAIN="https://medi-path.example.test/")
+
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL  DOMAIN은 https:// 와 끝의 / 없이", out)
+
+    def test_variable_name_inside_the_built_bundle(self):
+        rc, out = self.run_script("server-check.sh", "--local", bundle_name=True)
+
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL  빌드된 화면의 지도 키 자리에 변수 이름(VITE_…)이 들어가 있음", out)
+        self.assertIn("up -d --build", out)
+
+    # The inherited scenario tests run again here; skip them to keep this class focused.
+    test_all_good = test_slow_optional_api_is_only_a_warning = None
+    test_required_public_api_failure_fails = test_map_sdk_rejected_points_to_the_console_domain = (
+        None
+    )
+    test_key_missing_from_the_build_suggests_a_rebuild = test_key_missing_from_env = None
+    test_local_mode_skips_external_calls = None
 
 
 if __name__ == "__main__":

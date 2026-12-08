@@ -95,6 +95,13 @@ nano .env
 | `KAKAO_REST_API_KEY` | Kakao REST API 키(서버 전용) |
 | `VITE_KAKAO_MAP_JS_KEY` | Kakao JavaScript 키(화면 지도용, 빌드할 때 화면에 들어감) |
 
+한 줄에 `이름=값` 하나만, 따옴표·공백 없이 씁니다(값은 아래 예처럼 가짜로 표시).
+
+- 올바른 예: `VITE_KAKAO_MAP_JS_KEY=0a1b2c3d4e5f...`
+- 잘못된 예: `VITE_KAKAO_MAP_JS_KEY=VITE_KAKAO_MAP_JS_KEY=0a1b2c3d...`(이름이 값에 또 들어감), `GEMINI_API_KEY="AIza..."`(따옴표), `KAKAO_REST_API_KEY= abc...`(공백)
+
+`bash infra/scripts/server-check.sh` 가 이런 형식 오류를 값은 보여 주지 않고 찾아 줍니다. `VITE_`로 시작하는 키는 화면에 빌드되어 들어가므로, 고친 뒤 반드시 다시 빌드합니다(7단계 명령).
+
 `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `POSTGRES_HOST`는 운영 compose가 덮어쓰므로 고치지 않아도 됩니다. 저장은 `Ctrl+O` → Enter → `Ctrl+X`.
 
 ## 4. 모델 학습 (처음 한 번)
@@ -191,6 +198,7 @@ curl "https://www.duckdns.org/update?domains=medi-path&token=<토큰>&ip="
 | 인증서 오류(인증서 발급 실패) | DuckDNS의 IP가 VM 외부 IP와 같은지. **80번 포트**도 열려 있어야 합니다(HTTP 트래픽 허용). `logs web`에서 `acme` 오류를 확인. 여러 번 실패하면 발급 한도에 걸리니 원인을 고친 뒤 1시간쯤 기다려 `restart web` |
 | 화면은 뜨는데 `/api`가 502 | `logs backend`, `logs ml-service`. 처음에는 DB·모델 준비로 1~2분 걸립니다. 모델 파일이 없으면 4단계를 실행 |
 | 결과에서 "증상 분석이 잠시 어렵습니다" | `GEMINI_API_KEY` 확인, Gemini 무료 한도(하루 500회, 분당 15회). `logs ml-service`의 `llm_unavailable cause=...` |
+| 브라우저 개발자 도구에서 지도 요청이 `sdk.js?appkey=VITE_…` 로 보임 | `.env` 값 오류: `VITE_KAKAO_MAP_JS_KEY=VITE_KAKAO_MAP_JS_KEY=…`처럼 이름이 값에 들어감. `nano .env`로 `VITE_KAKAO_MAP_JS_KEY=<JavaScript 키>` 한 줄로 고친 뒤 `docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build`. `server-check.sh`가 "값이 변수 이름으로 시작함", "빌드된 화면의 지도 키 자리에 변수 이름" 으로 알려 줌(2026-12-08 실제 사례) |
 | 지도가 안 뜸("지도를 불러오지 못했어요") | `bash infra/scripts/server-check.sh`의 "4. 지도" 줄을 위에서부터 봅니다. ① `VITE_KAKAO_MAP_JS_KEY가 .env에 없음` → `.env`에 Kakao **JavaScript** 키를 넣고 7단계로 다시 빌드 ② `빌드된 화면에 지도 키가 없음` → 키를 넣기 전에 빌드한 것: `docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build` ③ `Kakao 지도 SDK HTTP 401/403` → 6단계 Kakao 콘솔의 Web 사이트 도메인에 `https://medi-path.duckdns.org` 가 정확히 있는지, 같은 앱의 JavaScript 키인지 확인(Issue #25) ④ 모두 OK인데도 안 뜨면 휴대폰 브라우저 대신 PC 브라우저 개발자 도구 콘솔의 오류 문구를 확인합니다. 목록은 지도 없이도 보입니다 |
 | 병원 목록 오류 | `bash infra/scripts/check-public-apis.sh` 로 공공데이터 키 확인(일반 인증키 **Decoding**). **필수**는 국립중앙의료원 병·의원 하나이고, 심평원 병원정보·응급실 병상은 **선택(T60 이후)**이라 실패해도 `WARN`만 납니다(심평원은 응답이 20초를 넘기는 일이 있음). `KAKAO_REST_API_KEY` 확인(좌표 → 지역 변환) |
 | 디스크 부족 | `docker system df`, 오래된 이미지 정리 `docker image prune -f` |
