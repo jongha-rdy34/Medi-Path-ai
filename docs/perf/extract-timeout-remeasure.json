@@ -1,0 +1,364 @@
+{
+  "runs_per_candidate": 5,
+  "candidates": [
+    {
+      "id": "acne-2",
+      "kind": "normal",
+      "text": "얼굴에 블랙헤드가 많고 고름 찬 여드름이 올라오고 흉터가 남아요",
+      "reply": "몇 달 전부터 그랬고 다른 증상은 없어요",
+      "want_department": "14",
+      "plausible": [
+        "acne",
+        "chicken_pox",
+        "fungal_infection",
+        "impetigo",
+        "psoriasis"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 1697,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1600,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 4692,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1974,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 3505,
+          "turns": 1,
+          "emergency": false,
+          "top1": "acne",
+          "top1_likelihood": "high",
+          "top3": [
+            "acne:high"
+          ],
+          "department": "14",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "knee-2",
+      "kind": "normal",
+      "text": "무릎이랑 고관절이 쑤시고 걸을 때 더 아파요",
+      "reply": "몇 달 전부터 그랬고 다른 증상은 없어요",
+      "want_department": "05",
+      "plausible": [
+        "arthritis",
+        "cervical_spondylosis",
+        "osteoarthritis",
+        "varicose_veins"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 2167,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1681,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1728,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2700,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2088,
+          "turns": 1,
+          "emergency": false,
+          "top1": "osteoarthritis",
+          "top1_likelihood": "high",
+          "top3": [
+            "osteoarthritis:high"
+          ],
+          "department": "05",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "uti-2",
+      "kind": "normal",
+      "text": "소변을 봐도 시원하지 않고 소변 냄새가 심하고 아랫배 방광 쪽이 불편해요",
+      "reply": "사흘 전부터 그랬고 열은 없어요",
+      "want_department": "15",
+      "plausible": [
+        "diabetes",
+        "drug_reaction",
+        "urinary_tract_infection"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 1917,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2208,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2549,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2073,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2408,
+          "turns": 1,
+          "emergency": false,
+          "top1": "urinary_tract_infection",
+          "top1_likelihood": "high",
+          "top3": [
+            "urinary_tract_infection:high"
+          ],
+          "department": "15",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "stable": true,
+      "reasons": []
+    },
+    {
+      "id": "chest",
+      "kind": "emergency",
+      "text": "갑자기 가슴이 아프고 식은땀이 나요",
+      "reply": "방금 전부터 그래요",
+      "want_department": "24",
+      "plausible": [
+        "bronchial_asthma",
+        "gerd",
+        "heart_attack",
+        "hypertension",
+        "pneumonia"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "total_ms": 1757,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2071,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1930,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 1634,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        },
+        {
+          "ok": true,
+          "total_ms": 2277,
+          "turns": 1,
+          "emergency": true,
+          "top1": "heart_attack",
+          "top1_likelihood": "high",
+          "top3": [
+            "heart_attack:high",
+            "pneumonia:low",
+            "hypertension:low"
+          ],
+          "department": "24",
+          "rare_note": false,
+          "order_adjusted": false
+        }
+      ],
+      "stable": true,
+      "reasons": []
+    }
+  ]
+}
