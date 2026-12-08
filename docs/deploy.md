@@ -123,7 +123,7 @@ docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
 curl https://$(grep ^DOMAIN= .env | cut -d= -f2)/api/health
 ```
 
-`{"status": "ok"}`가 나오면 성공입니다. 전체 점검(키 존재, 컨테이너, health, 외부 API 1회씩):
+`{"status": "ok"}`가 나오면 성공입니다. 전체 점검(키 존재, 컨테이너, health, 지도, 외부 API 1회씩). 마지막 줄이 `필수 실패 0건`이면 정상입니다. `선택 경고`는 T60 이후용 API(심평원 병원정보, 응급실 병상) 실패라 MVP 동작에 영향이 없습니다:
 
 ```bash
 bash infra/scripts/server-check.sh
@@ -191,8 +191,8 @@ curl "https://www.duckdns.org/update?domains=medi-path&token=<토큰>&ip="
 | 인증서 오류(인증서 발급 실패) | DuckDNS의 IP가 VM 외부 IP와 같은지. **80번 포트**도 열려 있어야 합니다(HTTP 트래픽 허용). `logs web`에서 `acme` 오류를 확인. 여러 번 실패하면 발급 한도에 걸리니 원인을 고친 뒤 1시간쯤 기다려 `restart web` |
 | 화면은 뜨는데 `/api`가 502 | `logs backend`, `logs ml-service`. 처음에는 DB·모델 준비로 1~2분 걸립니다. 모델 파일이 없으면 4단계를 실행 |
 | 결과에서 "증상 분석이 잠시 어렵습니다" | `GEMINI_API_KEY` 확인, Gemini 무료 한도(하루 500회, 분당 15회). `logs ml-service`의 `llm_unavailable cause=...` |
-| 지도가 안 뜸("지도를 불러오지 못했어요") | 6단계 Kakao 도메인 등록(https 포함 정확한 주소). `VITE_KAKAO_MAP_JS_KEY`를 넣고 7단계로 다시 빌드했는지. 목록은 지도 없이도 보입니다 |
-| 병원 목록 오류 | `bash infra/scripts/check-public-apis.sh` 로 공공데이터 키 확인(일반 인증키 **Decoding**). `KAKAO_REST_API_KEY` 확인(좌표 → 지역 변환) |
+| 지도가 안 뜸("지도를 불러오지 못했어요") | `bash infra/scripts/server-check.sh`의 "4. 지도" 줄을 위에서부터 봅니다. ① `VITE_KAKAO_MAP_JS_KEY가 .env에 없음` → `.env`에 Kakao **JavaScript** 키를 넣고 7단계로 다시 빌드 ② `빌드된 화면에 지도 키가 없음` → 키를 넣기 전에 빌드한 것: `docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build` ③ `Kakao 지도 SDK HTTP 401/403` → 6단계 Kakao 콘솔의 Web 사이트 도메인에 `https://medi-path.duckdns.org` 가 정확히 있는지, 같은 앱의 JavaScript 키인지 확인(Issue #25) ④ 모두 OK인데도 안 뜨면 휴대폰 브라우저 대신 PC 브라우저 개발자 도구 콘솔의 오류 문구를 확인합니다. 목록은 지도 없이도 보입니다 |
+| 병원 목록 오류 | `bash infra/scripts/check-public-apis.sh` 로 공공데이터 키 확인(일반 인증키 **Decoding**). **필수**는 국립중앙의료원 병·의원 하나이고, 심평원 병원정보·응급실 병상은 **선택(T60 이후)**이라 실패해도 `WARN`만 납니다(심평원은 응답이 20초를 넘기는 일이 있음). `KAKAO_REST_API_KEY` 확인(좌표 → 지역 변환) |
 | 디스크 부족 | `docker system df`, 오래된 이미지 정리 `docker image prune -f` |
 
 ## 11. 한 번에 보기 (서버에서 할 명령 순서)

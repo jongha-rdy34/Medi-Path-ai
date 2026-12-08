@@ -190,6 +190,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: cp .env.example .env
+      - name: Server check scripts (shellcheck + tests against a fake server)
+        run: |
+          shellcheck infra/scripts/*.sh
+          python3 -m unittest discover -s infra/scripts/tests
       - name: Production compose syntax (T31; deployment itself is manual, docs/deploy.md)
         run: docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train config -q
       - name: Start core profile and wait for healthchecks
