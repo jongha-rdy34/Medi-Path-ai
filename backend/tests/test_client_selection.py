@@ -18,3 +18,13 @@ def test_stubs_are_used_in_tests():
 
     assert isinstance(llm, clients.StubLLMClient) and isinstance(ml, clients.StubMLClient)
     assert isinstance(safety, clients.StubSafetyClient)
+
+
+def test_llm_http_timeout_outlasts_the_extraction_budget(settings):
+    # ml-service may spend up to LLM_EXTRACT_BUDGET_S (25 s) on one extraction (primary +
+    # fallback model). The backend must wait longer than that, or it gives up first.
+    settings.TRIAGE_CLIENTS = "http"
+    llm, _, _ = clients.build()
+
+    assert llm.timeout == settings.ML_LLM_TIMEOUT_S == 35.0
+    assert llm.timeout > 25.0

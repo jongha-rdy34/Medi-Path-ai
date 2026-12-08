@@ -152,4 +152,6 @@ MIN_DISPLAY_PROB = float(os.environ.get("MIN_DISPLAY_PROB", "0.02"))
 
 # ml-service (contracts/ml-service.openapi.yaml). "stub" only for tests (config/test_settings.py).
 ML_SERVICE_URL = os.environ.get("ML_SERVICE_URL", "http://localhost:8001")
+# HTTP timeout for ml-service /llm/* calls; must exceed LLM_EXTRACT_BUDGET_S (25 s) there.
+ML_LLM_TIMEOUT_S = float(os.environ.get("ML_LLM_TIMEOUT_S", "35"))
 TRIAGE_CLIENTS = os.environ.get("TRIAGE_CLIENTS", "http")

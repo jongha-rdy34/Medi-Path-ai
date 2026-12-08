@@ -39,7 +39,8 @@ DEFAULT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite"
 log = logging.getLogger(__name__)
 
-SERVER_DEADLINE_MIN_S = 10  # Gemini API minimum for X-Server-Timeout
+SERVER_DEADLINE_MIN_S = 10
+MIN_ATTEMPT_S = 3.0  # do not start a model call with less time than this left in a budget  # Gemini API minimum for X-Server-Timeout
 RETRYABLE = (429, 500, 502, 503, 504)  # quota and temporary server errors
 
 
@@ -97,6 +98,8 @@ class GeminiProvider:
         fallback_model: str | None = None,
         candidate_k: int | None = None,
         timeout_s: float | None = None,
+        extract_timeout_s: float | None = None,
+        extract_budget_s: float | None = None,
     ):
         self.client = client or genai.Client()
         self.model = model or os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
@@ -115,32 +118,43 @@ class GeminiProvider:
         self.retry_sleep = retry_sleep
         # Per-call time limit (None = SDK default). On timeout the next model is tried at once.
         self.timeout_s = timeout_s
+        # Symptom extraction is the one call the result cannot do without, so it gets a longer
+        # limit per model call and an overall budget for primary + fallback (2026-12-08).
+        self.extract_timeout_s = extract_timeout_s
+        self.extract_budget_s = extract_budget_s
+        self.clock = time.monotonic
 
     def _generate(
         self,
         contents: str,
         config: types.GenerateContentConfig,
         fallback_on_timeout: bool = True,
+        timeout_s: float | None = None,
+        budget_s: float | None = None,
     ):
         """Returns the response. Sets self.last_latency_s (successful attempt only)
-        and self.last_model (the model that answered)."""
+        and self.last_model (the model that answered).
+
+        timeout_s: limit per model call (default self.timeout_s). budget_s: limit for all
+        attempts together; each call gets min(timeout_s, what is left), and the next model is
+        tried only if at least MIN_ATTEMPT_S is left."""
         models = [self.model] + ([self.fallback_model] if self.fallback_model else [])
-        if self.timeout_s:
-            # Client-side limit only. The SDK would also send X-Server-Timeout = the same value,
-            # and Gemini rejects deadlines under 10 s (400), so the server deadline stays >= 10 s.
-            # google-genai 3.1.0 _api_client.populate_server_timeout_header keeps a preset header.
-            server_deadline = str(max(SERVER_DEADLINE_MIN_S, math.ceil(self.timeout_s)))
-            config = config.model_copy(
-                update={
-                    "http_options": types.HttpOptions(
-                        timeout=int(self.timeout_s * 1000),
-                        headers={"X-Server-Timeout": server_deadline},
-                    )
-                }
-            )
+        limit = timeout_s if timeout_s is not None else self.timeout_s
+        deadline = self.clock() + budget_s if budget_s else None
         for i, model in enumerate(models):
+            call_limit = limit
+            if deadline is not None:
+                remaining = deadline - self.clock()
+                if remaining < MIN_ATTEMPT_S:
+                    raise LlmTimeout()
+                call_limit = min(limit, remaining) if limit else remaining
             try:
-                return self._generate_with(model, contents, config, has_next=i < len(models) - 1)
+                return self._generate_with(
+                    model,
+                    contents,
+                    self._with_limit(config, call_limit),
+                    has_next=i < len(models) - 1,
+                )
             except LlmTimeout as exc:
                 if i == len(models) - 1 or not fallback_on_timeout:
                     raise
@@ -149,9 +163,27 @@ class GeminiProvider:
                 if exc.code not in RETRYABLE or i == len(models) - 1:
                     raise
                 cause = exc.code
+            if deadline is not None and deadline - self.clock() < MIN_ATTEMPT_S:
+                raise LlmTimeout()  # no time left in the budget for the fallback model
             # Cause only, never the prompt (SPEC section 6).
             log.warning("llm_fallback from=%s to=%s cause=%s", model, models[i + 1], cause)
         raise RuntimeError("unreachable")
+
+    @staticmethod
+    def _with_limit(config: types.GenerateContentConfig, limit_s: float | None):
+        if not limit_s:
+            return config
+        # Client-side limit only. The SDK would also send X-Server-Timeout = the same value,
+        # and Gemini rejects deadlines under 10 s (400), so the server deadline stays >= 10 s.
+        # google-genai 3.1.0 _api_client.populate_server_timeout_header keeps a preset header.
+        server_deadline = str(max(SERVER_DEADLINE_MIN_S, math.ceil(limit_s)))
+        return config.model_copy(
+            update={
+                "http_options": types.HttpOptions(
+                    timeout=int(limit_s * 1000), headers={"X-Server-Timeout": server_deadline}
+                )
+            }
+        )
 
     def _generate_with(
         self,
@@ -216,7 +248,9 @@ class GeminiProvider:
             response_json_schema=self._extract_schema(),
             temperature=0,
         )
-        response = self._generate(text, config)
+        response = self._generate(
+            text, config, timeout_s=self.extract_timeout_s, budget_s=self.extract_budget_s
+        )
         latency = self.last_latency_s  # excludes retry waits
         usage = getattr(response, "usage_metadata", None)
         tokens = {
