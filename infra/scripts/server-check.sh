@@ -30,13 +30,45 @@ next() { printf '        → %s\n' "$1"; }
 # .env에서 값을 읽습니다(파일을 실행하지 않음).
 env_value() { grep -E "^$1=" "$ENV_FILE" 2>/dev/null | tail -n 1 | cut -d= -f2-; }
 
+# Format check for one .env value. Prints only the key name and the kind of problem, never the
+# value. (2026-12-08: the server had VITE_KAKAO_MAP_JS_KEY=VITE_KAKAO_MAP_JS_KEY=<key>, so the page
+# requested sdk.js?appkey=VITE_KAKAO_... and the map failed.) No key-length/charset rule for Kakao
+# keys: its documented format could not be confirmed, so none is assumed.
+check_value() {
+  local key="$1" value="$2" problem=""
+  if [[ -z "$value" ]]; then
+    problem="비어 있음"
+  elif [[ "$value" == "change-me" || "$value" == *"<"*">"* ]]; then
+    problem="예시 값(change-me)이 그대로 있음"
+  elif [[ "$value" == \"* || "$value" == *\" || "$value" == \'* || "$value" == *\' ]]; then
+    problem="값에 따옴표가 있음"
+  elif [[ "$value" =~ ^[[:space:]] || "$value" =~ [[:space:]]$ ]]; then
+    problem="값 앞뒤에 공백이 있음"
+  elif [[ "$value" == "$key"* || "$value" =~ ^(VITE|KAKAO|DATA_GO_KR|GEMINI|DJANGO|POSTGRES)_ ]]; then
+    problem="값이 변수 이름으로 시작함(이름=값이 두 번 들어간 듯)"
+  elif [[ "$key" == "DOMAIN" && ( "$value" == *"://"* || "$value" == */ ) ]]; then
+    problem="DOMAIN은 https:// 와 끝의 / 없이 이름만(예: medi-path.duckdns.org)"
+  elif [[ "$key" != "DATA_GO_KR_SERVICE_KEY" && "$value" == *"="* ]]; then
+    # data.go.kr "Decoding" keys are base64 and may end with "=="; every other key has no "=".
+    problem="값 안에 =가 또 있음"
+  fi
+  if [[ -z "$problem" ]]; then
+    ok "$key 형식 정상"
+    return
+  fi
+  if [[ "$problem" == DOMAIN* ]]; then bad "$problem"; else bad "$key $problem"; fi
+  next "nano .env 에서 ${key}=값 한 줄로 고치기(따옴표·공백·변수 이름 없이)"
+  if [[ "$key" == VITE_* ]]; then
+    next "VITE_ 키는 화면에 빌드되어 들어가므로 고친 뒤 다시 빌드: docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build"
+  fi
+}
+
 echo "1. .env 키 (값은 출력하지 않음)"
 if [[ ! -f "$ENV_FILE" ]]; then
   bad ".env가 없습니다: cp .env.example .env 후 값을 채우세요"
 else
   for key in DOMAIN DJANGO_SECRET_KEY POSTGRES_PASSWORD GEMINI_API_KEY DATA_GO_KR_SERVICE_KEY KAKAO_REST_API_KEY VITE_KAKAO_MAP_JS_KEY; do
-    value="$(env_value "$key")"
-    if [[ -z "$value" || "$value" == "change-me" ]]; then bad "$key 비어 있음(또는 change-me)"; else ok "$key 있음"; fi
+    check_value "$key" "$(env_value "$key")"
   done
 fi
 DOMAIN="$(env_value DOMAIN)"
@@ -84,6 +116,12 @@ else
   # shellcheck disable=SC2016 # expands inside the container, on purpose
   if printf '%s' "$map_key" | "${COMPOSE[@]}" exec -T web sh -c 'k="$(cat)"; grep -rqF -- "$k" /srv' >/dev/null 2>&1; then
     ok "빌드된 화면(web /srv)에 지도 키가 들어가 있음"
+    # A key-name literal such as "VITE_KAKAO_MAP_JS_KEY=..." or "VITE_KAKAO_MAP_JS_KEY" baked in
+    # as the key (the app's own error text "VITE_KAKAO_MAP_JS_KEY가 ..." does not match).
+    if "${COMPOSE[@]}" exec -T web sh -c "grep -rqE '[\"'\''](VITE|KAKAO)_[A-Z0-9_]+(=|[\"'\''])' /srv" >/dev/null 2>&1; then
+      bad "빌드된 화면의 지도 키 자리에 변수 이름(VITE_…)이 들어가 있음(브라우저 요청이 appkey=VITE_… 로 보임)"
+      next ".env 값을 고친 뒤 다시 빌드: docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build"
+    fi
   else
     bad "빌드된 화면에 지도 키가 없음(키를 넣기 전에 빌드했거나 다른 키로 빌드함)"
     next "다시 빌드: docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build"
