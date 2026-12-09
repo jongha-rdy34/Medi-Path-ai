@@ -47,3 +47,7 @@ Thumbs.db
 
 # LLM eval response cache (T13)
 ml-service/llm/eval/.cache/
+
+# AI Hub (2026-12-09): data and tables built from it stay out of the repo (terms of use)
+data/aihub/out/
+data/aihub/raw/
