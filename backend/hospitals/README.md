@@ -79,3 +79,8 @@ Windows PowerShell에서도 같은 명령입니다(`..\.env`도 됩니다).
 - NMC의 진료과(`QD`) 조건은 "그 진료과목을 등록한 기관"이라 다른 과 의원이 섞여 나옵니다. 그래서 **의원·병원은 이름에 진료과가 들어간 곳만** 보여 줍니다(`departments.name_matches`, 동의어 포함, 종합병원은 예외). **내과(01) 검색에는 가정의학과 의원도 포함**합니다(동네 가정의학과가 내과 진료를 많이 봄, #16 리뷰). 서초구 내과 290건 → 72건(내과 의원 70 + 종합병원 2). 이름에 과를 쓰지 않는 의원(예: "OO의원")은 빠집니다.
 - `departments.csv`에 `nmc_code` 열이 생기기 전까지는 내과(`01` → `D001`)만 진료과 조건이 걸리고, 다른 과는 진료과 조건 없이 검색됩니다(`filter_applied: false`).
 - 캐시는 Django 기본(프로세스별 메모리)입니다.
+
+## 응급실 실시간 병상 (T60, 진행 중)
+- `emergency.py`: 국립중앙의료원 응급의료기관 정보 조회 서비스(활용가이드 6.0). 실시간 가용병상(`getEmrrmRltmUsefulSckbdInfoInqire`, STAGE1·STAGE2 필수, **좌표 없음**)과 응급의료기관 목록(`getEgytListInfoInqire`, 좌표 있음)을 `hpid`로 붙입니다. 병상 행이 없는 응급실은 병상 수를 `None`(모름)으로 두고 0으로 바꾸지 않습니다. `hvec` 음수(과밀)는 그대로 둡니다.
+- 실제 API 확인(사람이 로컬에서): `python manage.py emergency_live_check --env-file ../.env [--record]`. 두 단어 시군구·세종·바뀐 도 이름에서 STAGE2가 무엇을 받는지, `hvidate`가 얼마나 최신인지 출력합니다.
+- 아직 없는 것: 수집(Kafka producer/consumer), 저장 테이블, `GET /api/emergency-rooms`, 화면. 위치·테이블은 Issue #30 답을 기다립니다.
