@@ -1,0 +1,9 @@
+# T50 노트북(notebooks/aihub_02_train_bert_department.ipynb) 로컬 실행용. 이 버전으로 노트북 전체를 검증했습니다.
+# PyTorch(CUDA)는 먼저 https://pytorch.org/get-started/locally/ 에서 자기 CUDA에 맞춰 설치하세요(예: torch==2.15.0).
+transformers==5.27.0
+tokenizers==0.23.3
+safetensors==0.8.0
+scikit-learn==1.9.1
+numpy==2.5.5
+matplotlib==3.11.2
+ipykernel==7.4.0

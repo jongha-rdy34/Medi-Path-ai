@@ -1,6 +1,6 @@
 # T50: 증상 설명 문장 → 진료과 (KLUE-RoBERTa) 비교 실험
 
-> 상태: **학습 대기.** 노트북·평가 스크립트·현재 서비스 기준값은 준비됐습니다. 사용자가 Colab에서 `notebooks/aihub_02_train_bert_department.ipynb`를 실행해 마지막 셀의 요약(JSON)을 주면 `(대기)` 칸을 채웁니다.
+> 상태: **학습 대기.** 노트북·평가 스크립트·현재 서비스 기준값은 준비됐습니다. **@ley-21이 로컬(RTX 3080 Ti)에서** `notebooks/aihub_02_train_bert_department.ipynb`를 실행해(#30 결정, Colab도 가능) 마지막 셀의 요약(JSON)을 주면 `(대기)` 칸을 채웁니다. 실행 안내는 노트북 첫머리에 있습니다.
 > 서비스에는 연결하지 않았습니다. 이 문서는 "문장에서 바로 진료과를 고르는 모델"이 지금 경로를 대신하거나 보탤 만한지 판단하기 위한 자료입니다.
 
 ## 1. 무엇을 비교하나
@@ -14,6 +14,7 @@
 
 ## 2. 데이터 준비 (`data/aihub/build_symptom_texts.py`)
 
+- 입력: AI Hub 답변 Validation 분할 파일 `VL.zip.part0`(나머지 조각 자동 탐색, 압축 풀지 않음, `data/aihub/_input.py`). `.zip`이나 푼 폴더도 됩니다.
 - 의도(`intention`)가 `증상`인 답변만, 입력 = `intro + body`(`conclusion` 제외).
 - 질환 이름을 `[질환]`으로 가림: 한글·영문명, 띄어쓰기 변형("심근 경색"), 끝의 `증/병` 뺀 형태("심근경색"), 괄호 속 이름("치핵(치질)"). 테스트(`data/tests/test_aihub_symptom_texts.py`)와 노트북 3-1단계에서 남은 이름이 0개인지 검사합니다.
 - 라벨: `department` 목록 중 `data/mappings/aihub_department_to_hira.csv`로 HIRA 코드가 되는 **첫 진료과**. 매핑 안 되는 진료과만 있는 답변은 버리고 개수를 셉니다.
@@ -29,13 +30,13 @@
 
 ## 3. 학습 설정
 
-`klue/roberta-base`, 최대 길이 256, 배치 16, lr 2e-5, 3 에폭, warmup 6%, fp16(Colab T4), 시드 42, 가중 교차 엔트로피(클래스 빈도^-0.5). dev macro-F1이 가장 높은 에폭을 저장.
+`klue/roberta-base`, 최대 길이 256, 배치 32(3080 Ti 12 GB 기준 권장, 메모리 부족이면 16), lr 2e-5, 3 에폭, warmup 6%, fp16, 시드 42, 가중 교차 엔트로피(클래스 빈도^-0.5). dev macro-F1이 가장 높은 에폭을 저장.
 
 | 에폭 | train loss | dev 정확도 | dev macro-F1 |
 |---|---|---|---|
 | 1~3 | (대기) | (대기) | (대기) |
 
-학습 곡선·혼동 행렬 그림: Drive `medipath_aihub/t50/learning_curve.png`, `confusion_matrix.png`(저장소에는 올리지 않음, 필요하면 집계 그림만 추가).
+학습 곡선·혼동 행렬 그림: `OUT_DIR`의 `learning_curve.png`, `confusion_matrix.png`(저장소에는 올리지 않음, 필요하면 집계 그림만 추가).
 
 ## 4. 결과
 
@@ -70,7 +71,7 @@
 ### (d) CPU 지연 시간·모델 크기
 | 항목 | 값 |
 |---|---|
-| p50 / p95 (CPU, 스레드 1, 한 문장씩, Colab CPU) | (대기) |
+| p50 / p95 (CPU, 스레드 1, 한 문장씩, 실행한 PC의 CPU) | (대기) |
 | 모델 폴더 크기 | (대기) (roberta-base 기준 약 440 MB 예상) |
 | 참고: 현재 경로 | Gemini 추출이 대부분(`docs/perf/extract-timeout.md`), dropout 모델은 1 ms 미만 |
 
