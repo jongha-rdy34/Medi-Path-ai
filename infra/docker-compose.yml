@@ -11,7 +11,7 @@
 #
 # 프로필
 #   core     : 상시 공개용(frontend, backend, ml-service, postgres). 병원 검색은 Kakao 로컬 API(T21)라 ES가 필요 없습니다.
-#   pipeline : Elasticsearch(심평원 병원·응급실 병상, T60). Kafka/Flink/Spark/Airflow는 T53, T60~T62에서 추가합니다.
+#   pipeline : Airflow + PySpark 재학습(T53, 로컬 시연 전용, docs/pipeline.md), Elasticsearch(자리만, 향후 계획). Kafka는 T60.
 #
 # 참고
 #   - 프로필: https://github.com/compose-spec/compose-spec/blob/main/15-profiles.md
@@ -135,10 +135,51 @@ services:
       timeout: 10s
       retries: 12
 
-  # --- pipeline 프로필: 위 elasticsearch 외 서비스는 자리만 확보 ---------------
-  # kafka, flink-jobmanager, flink-taskmanager, spark, airflow 서비스를 여기에 추가하고
-  # 각 서비스에 `profiles: [pipeline]`을 붙입니다. (T53, T60, T61, T62)
+  # T53 재학습: Airflow 3.4 standalone(SQLite 메타 DB, LocalExecutor) + 같은 컨테이너 안의 PySpark 로컬 모드.
+  # 로컬 시연 전용(배포 compose에는 없음). 안내: docs/pipeline.md
+  #   docker compose --env-file .env -f infra/docker-compose.yml --profile pipeline up --build airflow
+  # standalone: https://github.com/apache/airflow/blob/3.4.0/airflow-core/docs/start.rst
+  # 로그인 끄기(로컬 전용): https://github.com/apache/airflow/blob/3.4.0/airflow-core/docs/core-concepts/auth-manager/simple/index.rst
+  airflow:
+    profiles: [pipeline]
+    build:
+      context: ../pipeline
+      dockerfile: airflow/Dockerfile
+    image: medipath-airflow:3.4.0
+    command: standalone
+    # Linux에서 결과 파일 권한이 맞도록 .env에 AIRFLOW_UID=$(id -u)를 둡니다(Windows·macOS는 그대로).
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/medipath/pipeline/airflow/dags
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      MEDIPATH_REPO: /opt/medipath
+      RAW_DIR: /opt/medipath/data/raw
+      MODELS_DIR: /opt/medipath/ml-service/models
+      PIPELINE_OUT: /opt/medipath/pipeline/out
+      MODEL_VERSION: ${MODEL_VERSION:-dropout-2026.11.0}
+      # 비워 두면 수동 실행만. 예: "0 3 * * 1"(매주 월 03:00 UTC)
+      RETRAIN_SCHEDULE: ${RETRAIN_SCHEDULE:-}
+      PROMOTE_TOLERANCE: ${PROMOTE_TOLERANCE:-0.0}
+      PROMOTE_MIN_SHORT: ${PROMOTE_MIN_SHORT:-0.90}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../pipeline:/opt/medipath/pipeline
+      - ../data:/opt/medipath/data
+      - ../ml-service/triage:/opt/medipath/ml-service/triage:ro
+      - ../ml-service/models:/opt/medipath/ml-service/models
+      - airflow-home:/opt/airflow
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  # --- pipeline 프로필: 아래 서비스는 자리만 확보 -------------------------------
+  # kafka(T60, @ley-21)를 여기에 추가하고 `profiles: [pipeline]`을 붙입니다.
 
 volumes:
   postgres-data:
   es-data:
+  airflow-home:
