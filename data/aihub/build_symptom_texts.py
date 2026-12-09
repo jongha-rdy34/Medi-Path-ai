@@ -11,7 +11,9 @@
 The examples contain AI Hub text, so they are written only to the Colab/Drive path given on the
 command line, never into the repository:
 
-    python data/aihub/build_symptom_texts.py <answers_dir> --out /content/drive/MyDrive/medipath_aihub/t50
+    python data/aihub/build_symptom_texts.py <VL.zip.part0 | .zip | folder> --out <folder outside the repo>
+    # Windows PowerShell
+    python data/aihub/build_symptom_texts.py "D:\\aihub\\VL.zip.part0" --out "D:\\aihub\\t50"
 """
 
 from __future__ import annotations
@@ -24,7 +26,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from build_dept_table import iter_json_files, normalize_department
+from _input import AihubInputError, iter_json_docs
+from build_dept_table import normalize_department
 
 MASK = "[질환]"
 SUFFIXES = ("증", "병")
@@ -60,19 +63,19 @@ def mask_disease(text: str, kor: str, eng: str) -> str:
     return text
 
 
-def build_examples(root: Path, hira: dict[str, str], include_conclusion: bool = False):
+def build_examples(source: Path, hira: dict[str, str], include_conclusion: bool = False):
     examples = []
     stats = Counter()
-    for path in iter_json_files(Path(root)):
+    for _, raw in iter_json_docs(source):
         try:
-            doc = json.loads(path.read_text(encoding="utf-8-sig"))
+            doc = json.loads(raw.decode("utf-8-sig"))
             kor = (doc["disease_name"].get("kor") or "").strip()
             eng = (doc["disease_name"].get("eng") or "").strip()
             answer = doc.get("answer") or {}
             departments = doc.get("department") or []
             if isinstance(departments, str):
                 departments = [departments]
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        except (ValueError, KeyError, TypeError, AttributeError):
             stats["skipped"] += 1
             continue
         if (doc.get("intention") or "").strip() != "증상":
@@ -146,7 +149,7 @@ def main() -> int:
     from compare_kaggle import load_hira_map
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("answers_dir", type=Path)
+    ap.add_argument("source", type=Path, help="VL.zip.part0 (other parts found), .zip or folder")
     ap.add_argument("--out", type=Path, required=True, help="Drive folder (never the repository)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--val-share", type=float, default=0.2)
@@ -157,7 +160,11 @@ def main() -> int:
     if args.out.resolve().is_relative_to(repo):
         print("--out must be outside the repository (AI Hub text)", file=sys.stderr)
         return 2
-    examples, stats = build_examples(args.answers_dir, load_hira_map(), args.with_conclusion)
+    try:
+        examples, stats = build_examples(args.source, load_hira_map(), args.with_conclusion)
+    except AihubInputError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     train, val, info = group_split(examples, args.seed, args.val_share, args.min_diseases)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, rows in (("train", train), ("val", val)):

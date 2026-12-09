@@ -86,3 +86,28 @@ def test_labels_with_too_few_diseases_are_dropped_and_reported():
 
     assert all(e["label"] == "01" for e in train + val)
     assert info["dropped_labels"] == {"12": {"diseases": 1, "examples": 5}}
+
+
+def test_examples_from_split_zip_parts_match_the_folder(tmp_path):
+    import zipfile
+
+    hira = {"순환기내과": "01", "피부과": "14"}
+    docs = [
+        answer("고혈압", "Hypertension", ["순환기내과"], intro="고혈압은", body="두통이 있습니다"),
+        answer("여드름", "Acne", ["피부과"], body="여드름이 납니다"),
+        answer("여드름", "Acne", ["피부과"], intention="치료"),
+    ]
+    folder = tmp_path / "folder"
+    folder.mkdir()
+    whole = tmp_path / "VL.zip"
+    with zipfile.ZipFile(whole, "w", zipfile.ZIP_DEFLATED) as zf:
+        for i, d in enumerate(docs):
+            text = json.dumps(d, ensure_ascii=False)
+            (folder / f"{i}.json").write_text(text, encoding="utf-8")
+            zf.writestr(f"VL/{i}.json", text)
+    data = whole.read_bytes()
+    size = -(-len(data) // 3)
+    for i in range(3):
+        (tmp_path / f"VL.zip.part{i}").write_bytes(data[i * size : (i + 1) * size])
+
+    assert build_examples(tmp_path / "VL.zip.part0", hira) == build_examples(folder, hira)
