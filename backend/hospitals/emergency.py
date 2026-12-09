@@ -69,7 +69,11 @@ def _kst(value: str | None) -> str | None:
 
 
 def fetch_beds(sido: str, sigungu: str) -> list[dict]:
-    """Realtime available beds for every ER in one 시도/시군구."""
+    """Realtime available beds for every ER in one 시도/시군구.
+
+    Live check 2026-12-09: an empty STAGE2 returns the whole 시도 (서울 49, 경기 72 rows,
+    ~120 ms), although the guide marks it required. 세종 only works that way.
+    """
     rows = _all_pages(BEDS_URL, {"serviceKey": nmc._key(), "STAGE1": sido, "STAGE2": sigungu})
     return [
         {
@@ -111,6 +115,9 @@ def fetch_er_list(sido: str, sigungu: str | None) -> list[dict]:
 
 def fetch_region(sido: str, sigungu: str) -> list[dict]:
     """ERs with coordinates, each with its realtime beds if the beds API has a row for it.
+
+    sigungu "" = whole 시도. A two-word 시군구 ("수원시 장안구") gets 0 rows from the list API:
+    pass the city ("수원시"), as service.nmc_sigungu does for clinics.
 
     ERs missing from the beds API keep None counts (unknown), never 0.
     """

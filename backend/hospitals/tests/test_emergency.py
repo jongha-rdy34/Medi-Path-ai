@@ -97,3 +97,41 @@ def test_without_key_raises(er_http, monkeypatch):
     monkeypatch.delenv("DATA_GO_KR_SERVICE_KEY")
     with pytest.raises(SourceUnavailable):
         emergency.fetch_region("서울특별시", "강남구")
+
+
+# --- recorded real responses (2026-12-09 emergency_live_check --record) ---
+def _recorded(monkeypatch, region: str):
+    def route(url, params, headers=None, timeout=None):
+        op = "beds" if url == emergency.BEDS_URL else "list"
+        return fixture(f"recorded/er_{op}_{region}_p1.xml")
+
+    monkeypatch.setattr(http, "get", route)
+    monkeypatch.setenv("DATA_GO_KR_SERVICE_KEY", "test-nmc-key")
+
+
+def test_recorded_gangnam_keeps_ers_without_beds_and_overcrowding(monkeypatch):
+    _recorded(monkeypatch, "서울특별시_강남구")
+    rooms = emergency.fetch_region("서울특별시", "강남구")
+
+    assert len(rooms) == 5
+    with_beds = [r for r in rooms if r["updated_at"]]
+    assert len(with_beds) == 2
+    assert min(r["er_beds_available"] for r in with_beds) < 0  # 과밀 (hvec=-39)
+    assert all(r["er_beds_available"] is None for r in rooms if not r["updated_at"])
+    assert all(r["lat"] and r["lng"] and r["level"] for r in rooms)
+
+
+def test_recorded_whole_sido_with_empty_stage2(monkeypatch):
+    """서울 전체를 STAGE2 빈 값으로 한 번에: 수집이 시도 17번이면 됩니다."""
+    _recorded(monkeypatch, "서울특별시_none")
+    rooms = emergency.fetch_region("서울특별시", "")
+
+    assert len(rooms) == 75
+    assert sum(1 for r in rooms if r["updated_at"]) == 49
+    assert all(r["updated_at"].endswith("+09:00") for r in rooms if r["updated_at"])
+
+
+def test_recorded_two_word_sigungu_list_is_empty(monkeypatch):
+    """목록 API는 '수원시 장안구'에 0건: 호출하는 쪽이 앞 단어(시)로 바꿔야 합니다."""
+    _recorded(monkeypatch, "경기도_수원시_장안구")
+    assert emergency.fetch_region("경기도", "수원시 장안구") == []
