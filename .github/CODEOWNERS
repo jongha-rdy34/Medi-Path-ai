@@ -32,6 +32,12 @@
 /AGENTS.md                      @jongha-rdy34 @ley-21
 /tasks/                         @jongha-rdy34 @ley-21
 
+# 위임(2026-12-09, #30 결정): 응급실 병상 producer(T60), T50 학습·평가 파일
+/pipeline/kafka/                @A_GITHUB_ID @ley-21
+/data/aihub/build_symptom_texts.py @B_GITHUB_ID @ley-21
+/notebooks/aihub_02_*           @B_GITHUB_ID @ley-21
+/ml-service/triage/bert_eval.py @B_GITHUB_ID @ley-21
+
 # hospital-search 전용 폴더(@ley-21, T21). 위 /backend/, /frontend/ 규칙보다 뒤에 있어야 우선합니다.
 /prototypes/                    @ley-21
 /backend/hospitals/             @ley-21

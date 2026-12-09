@@ -23,6 +23,12 @@
 
 - **팀원 전용 폴더(@ley-21)**: `prototypes/kakao-hospital-search/`, `backend/hospitals/`, `frontend/src/features/hospitals/`.
   **엔지니어링 agent와 hospital-search agent는 서로의 전용 폴더를 수정하지 않습니다.** 필요한 변경은 GitHub Issue로 요청합니다.
+- **위임(2026-12-09, [#30 결정](https://github.com/jongha-rdy34/Medi-Path-ai/issues/30#issuecomment-7540695354))**
+  | 범위 | 누가 고칠 수 있나 | 조건 |
+  |---|---|---|
+  | `pipeline/kafka/` (응급실 병상 producer, T60) | **@ley-21** | 이번 작업에 한함. 소비자·저장·`GET /api/emergency-rooms`는 `backend/hospitals/` |
+  | `data/aihub/build_symptom_texts.py`, `notebooks/aihub_02_*`, `ml-service/triage/bert_eval.py` (T50) | 엔지니어링 agent와 **@ley-21** 모두 | T50 범위만. 같은 폴더의 다른 파일은 기존 담당대로 |
+  | 응급실 병상 **새 DB 테이블** 추가, `contracts/openapi.yaml`에 `/api/emergency-rooms` **추가** | @ley-21 | 승인됨. 기존 테이블·계약 항목은 바꾸지 않음. 계약 PR은 @jongha-rdy34 리뷰 |
 - **연결 지점**
   | 파일 | 담당 |
   |---|---|
