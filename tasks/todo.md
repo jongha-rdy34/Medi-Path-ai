@@ -201,9 +201,13 @@ PR 4개를 이 순서로 올립니다.
 - **의존**: T50, T31
 
 ### T53 [사용자] Spark 배치 + Airflow 재학습 DAG · M · 12/14–12/17
-- [ ] `pipeline/spark/build_training_set.py`: 원본 데이터 → 학습셋(세부는 별도 지시)
-- [ ] `pipeline/airflow/dags/retrain_weekly.py`: Spark → 학습 → 평가 → 기준 초과 시 모델 교체
-- **검증**: `pipeline` 프로필에서 DAG를 수동 실행해 성공, 새 모델 버전 파일이 생성됨
+(2026-12-09 엔지니어링 agent가 구현. 브랜치 `feat/data-pipeline/T53-airflow-retrain`. 안내 `docs/pipeline.md`)
+- [x] `pipeline/retrain/spark_trainset.py`: Kaggle `Training.csv` → 학습·평가셋(PySpark local). 기존 Python 경로와 행·sha256 일치를 테스트와 실행마다 확인
+- [x] `pipeline/airflow/dags/retrain_triage.py`: ingest → build_trainset(Spark) → train → evaluate → promote(조건부) → report. 수동 실행이 기본, 주간은 `RETRAIN_SCHEDULE`
+- [x] 승격은 **후보 기록만**(`ml-service/models/registry.json`). 운영 `MODEL_VERSION` 변경은 사람이 함(`docs/pipeline.md` 5절)
+- [x] compose `pipeline` 프로필에 Airflow 3.4.0 standalone(배포 compose에는 없음), CI `pipeline`·`pipeline-image` 잡
+- [x] compose에서 DAG 1회 실행 성공, 캡처·메모리 `docs/perf/t53-retrain.md`
+- **검증**: `pipeline` 프로필에서 DAG를 수동 실행해 성공, 새 모델 버전 파일이 생성됨 → `dropout-2026.12.09-983f70` 생성, 6개 태스크 성공(40.5초), 최대 메모리 2.27 GiB
 - **의존**: T14 (이전 의존 T61은 제외됨)
 
 ### T60 [@ley-21] 응급실 실시간 병상 · M · **선택, 12/15 중단 기준**

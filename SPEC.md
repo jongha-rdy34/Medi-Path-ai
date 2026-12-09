@@ -183,8 +183,8 @@ api-contract, platform, data-foundation
 |---|---|
 | Kafka | `er-beds`(응급실 병상, 1~5분 폴링), `symptom-events`(익명 증상 이벤트) 토픽 |
 | Flink | 응급실 병상 스트림을 ES에 반영하고, 지역×증상 10분 윈도로 집계합니다(유행 신호 대시보드). |
-| Spark | 쌓인 로그와 데이터셋으로 배치 EDA, 학습셋 재생성, 피처를 집계합니다. |
-| Airflow | DAG ① 병원 정보 일일 갱신, ② 주간 재학습(Spark → 학습 → 평가 → 기준을 넘으면 교체) |
+| Spark | **구현(T53)**: PySpark local 모드로 Kaggle 데이터에서 학습·평가셋을 다시 만듭니다(CSV → 증상 ID → 라벨 조인 → 중복 제거 → 시드 고정 분할·증강). 단계별 행·시간을 남기고, 기존 Python 경로와 행·해시가 같은지 확인합니다. |
+| Airflow | **구현(T53)**: DAG `retrain_triage` = 데이터 확인 → Spark 학습셋 → 학습 → 현재 모델과 같은 평가셋 비교 → 승격 후보 기록 → 보고서. 수동 실행이 기본이고 주간 실행은 설정으로 켭니다. **운영 모델은 자동으로 바꾸지 않고** 사람이 `MODEL_VERSION`을 바꿉니다. 로컬 시연 전용(`docs/pipeline.md`). 병원 정보 일일 갱신 DAG는 향후 계획 |
 | Elasticsearch | 심평원 병원 geo 검색, 응급실 가용 병상, 증상 트렌드 집계 (4~5주차) |
 
 ---
