@@ -87,6 +87,25 @@ AI Hub(https://aihub.or.kr)는 회원가입 → 데이터셋 상세 페이지에
 
 받은 데이터도 `data/raw/aihub_<이름>/`에 두고 커밋하지 않습니다. 받은 뒤 이 절에 실제 데이터셋 이름, 버전, 필드, 이용 조건을 적어 주세요.
 
+### 확보한 데이터: 「초거대 AI 헬스케어 질의응답 데이터」 답변 Validation (2026-12-09)
+
+`VL.zip.part0, VL.zip.part1, …` 분할 파일 안에 작은 JSON 약 24만 개가 있습니다. **압축을 풀지 마세요**(Windows에서는 Defender 검사 때문에 매우 느립니다). 스크립트가 분할 파일을 디스크에 합치지 않고 번호 순서(part10은 part9 다음)대로 이어 읽으며, zip 안의 JSON을 하나씩 처리합니다(`data/aihub/_input.py`). **첫 조각만 주면** 같은 폴더의 나머지 조각을 자동으로 찾습니다. 입력은 폴더, `.zip`, `.zip.partN` 모두 됩니다.
+
+```powershell
+# Windows PowerShell (저장소 루트에서)
+python data/aihub/build_dept_table.py "D:\aihub\VL.zip.part0" --out data/aihub/out
+python data/aihub/compare_kaggle.py data/aihub/out/aihub_disease_department_counts.csv --out data/aihub/out
+```
+
+```bash
+# macOS / Linux / Colab
+python data/aihub/build_dept_table.py /path/to/VL.zip.part0 --out data/aihub/out
+```
+
+- 조각이 빠졌으면 `missing part(s) of VL.zip: VL.zip.part3`처럼, 조각이 깨졌거나 순서가 섞였으면 `VL.zip (N parts): damaged, incomplete or misordered zip`으로 멈춥니다. 다시 받으세요.
+- 출력(`data/aihub/out/`)은 질환명·진료과·횟수뿐이고 gitignore 대상입니다. 답변 원문은 화면과 파일 어디에도 쓰지 않습니다.
+- 5만 개 JSON(분할 7개) 기준 약 3.4초, 메모리 약 50 MB(합성 데이터, 이 저장소 환경).
+
 ## 4. 매핑 테이블 (`data/mappings/`, T11)
 
 | 파일 | 열 | 내용 |
