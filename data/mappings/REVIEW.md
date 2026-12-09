@@ -55,6 +55,26 @@ python data/scripts/check_mappings.py   # source_url이 빈 질환은 경고로 
 - NMC에만 있음: D034 구강악안면외과(우리 표에 없음, 치과 계열이라 MVP 범위 밖)
 - [ ] 위 대응을 확인해 주세요. `python data/scripts/check_mappings.py`가 형식·중복·코드표 존재를 검사합니다.
 
+## 0-3. AI Hub 대조 → GPT 교차 검증 → 사람 최종 판단 (2026-12-09)
+
+AI Hub 「초거대 AI 헬스케어 질의응답 데이터」 답변의 진료과 분포로 우리 매핑(`disease_department.csv`)을 대조합니다. **데이터와 원문은 저장소에 두지 않고**(Colab·Drive), 집계만 봅니다.
+
+절차
+1. [ ] Colab에서 `notebooks/aihub_01_download_and_tables.ipynb` 실행 → `aihub_mapping_check.md`, `gpt_crosscheck_table.md`, `unmapped_aihub_departments.csv` 생성
+2. [ ] `unmapped_aihub_departments.csv`에 나온 세분 진료과를 `aihub_department_to_hira.csv`에 추가(애매하면 `review=check`)하고 다시 실행
+3. [ ] `aihub_mapping_check.md`(41개 질환 집계 요약)를 `docs/perf/aihub-mapping-check.md`에 붙여 커밋
+4. [ ] 불일치(N)·대안 일치(alt)·AI Hub 최다 비율 0.6 미만·매칭 없음 항목을 GPT로 교차 검증(`docs/review/gpt-crosscheck-prompt.md`)
+5. [ ] 아래 표에 GPT 의견을 옮기고, 사람이 최종 진료과를 정한 뒤 `disease_department.csv`를 고침(근거 URL 포함)
+
+주의: AI Hub 라벨에도 잡음이 있습니다(샘플에 "HIV 감염 → 피부과"). AI Hub 최다 진료과가 곧 정답은 아닙니다.
+
+| 질환 | 우리 진료과 | AI Hub 최다(비율) | GPT 의견(진료과·확신도) | 최종 |
+|---|---|---|---|---|
+| `drug_reaction` 약물 이상반응 | 14 피부과(대안 01, 24) | (실행 후) | | [ ] |
+| (실행 후 불일치·애매 항목 추가) | | | | [ ] |
+
+`aihub_department_to_hira.csv`에서 `review=check`인 대응(알레르기내과, 혈관외과, 소아외과, 구강악안면외과)도 이때 확정합니다.
+
 ## 1. 판단이 갈리는 항목 (먼저 보세요)
 
 | 질환 ID | 초안 1순위 | 대안 | 검토할 점 |
