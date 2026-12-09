@@ -13,6 +13,7 @@ Uses the key DATA_GO_KR_SERVICE_KEY (never printed or saved). About 20 calls in 
 from __future__ import annotations
 
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import ClassVar
@@ -31,6 +32,10 @@ REGIONS = [
     ("세종특별자치시", ""),
     ("강원특별자치도", "춘천시"),
     ("강원도", "춘천시"),
+    # 2026-12-09: 세종 worked with an empty STAGE2. Does a whole 시도 work the same way?
+    # If yes, collecting the country is 17 calls per round instead of ~250.
+    ("서울특별시", ""),
+    ("경기도", ""),
 ]
 RECORD_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "recorded"
 
@@ -73,8 +78,10 @@ class Command(BaseCommand):
     def _check(self, sido, sigungu):
         self.stdout.write(f"\n{sido!r} / {sigungu!r}")
         try:
+            t0 = time.perf_counter()
             beds = emergency.fetch_beds(sido, sigungu)
-            self.stdout.write(f"  beds: {len(beds)}건")
+            ms = (time.perf_counter() - t0) * 1000
+            self.stdout.write(f"  beds: {len(beds)}건 ({ms:.0f} ms)")
         except http.SourceUnavailable as e:
             self.stdout.write(f"  beds: FAILED ({e.reason})")
             beds = []
