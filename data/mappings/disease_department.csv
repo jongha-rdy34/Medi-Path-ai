@@ -1,9 +1,9 @@
 disease_id,kaggle_label,disease_name_ko,department_code,alt_department_codes,reason_ko,source_url,review_status
-fungal_infection,Fungal infection,진균 감염(피부 곰팡이),14,,피부·손발톱의 곰팡이 감염은 피부과에서 진료합니다.,,draft
-allergy,Allergy,알레르기,13,01|14,"재채기·콧물 같은 코 증상이 중심이면 이비인후과, 전신 증상이면 내과(알레르기)에서 진료합니다.",,draft
-gerd,GERD,위식도역류질환,01,,신물·속쓰림 같은 소화기 증상은 내과(소화기)에서 진료합니다.,,draft
-chronic_cholestasis,Chronic cholestasis,만성 담즙정체,01,,간·담도 질환은 내과(소화기)에서 진료합니다.,,draft
-drug_reaction,Drug Reaction,약물 이상반응,14,01,"약을 먹은 뒤 생긴 발진은 피부과, 전신 증상이 있으면 내과에서 진료합니다.",,draft
+fungal_infection,Fungal infection,진균 감염(피부 곰팡이),14,,피부·손발톱의 곰팡이 감염은 피부과에서 진료합니다.,,reviewed
+allergy,Allergy,알레르기,13,01|14|24,"재채기·콧물 같은 코 증상이 중심이면 이비인후과, 전신 증상이면 내과(알레르기)에서 진료합니다. 호흡 곤란 증상이 있다면 응급 상황입니다(아나필락시스)",,reviewed
+gerd,GERD,위식도역류질환,01,,신물·속쓰림 같은 소화기 증상은 내과(소화기)에서 진료합니다.,,reviewed
+chronic_cholestasis,Chronic cholestasis,만성 담즙정체,01,,간·담도 질환은 내과(소화기)에서 진료합니다.,,reviewed
+drug_reaction,Drug Reaction,약물 이상반응,14,01|24,"약을 먹은 뒤 생긴 발진은 피부과, 전신 증상이 있으면 내과에서 진료합니다. 호흡 곤란 증상이 있다면 응급 상황입니다(아나필락시스)",,reviewed
 peptic_ulcer,Peptic ulcer diseae,소화성 궤양,01,,위·십이지장 궤양은 내과(소화기)에서 진료합니다.,,draft
 aids,AIDS,후천성면역결핍증,01,,감염 질환은 내과(감염)에서 진료합니다.,,draft
 diabetes,Diabetes,당뇨병,01,23,혈당 관리는 내과(내분비)에서 진료합니다.,,draft
