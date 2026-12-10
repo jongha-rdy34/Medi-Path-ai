@@ -74,6 +74,7 @@ EXTRACT_INSTRUCTION = """너는 증상 안내 서비스의 증상 구조화 도�
 QUESTIONS_INSTRUCTION = """너는 증상 안내 서비스의 추가 질문 도우미다. 진단을 하지 않는다.
 이미 파악한 증상을 보고, 가능성 있는 질환을 가리는 데 도움이 되는 짧은 한국어 질문을 최대 3개 만든다.
 발생 시점, 부위, 정도, 동반 증상을 묻는다. 선택지가 자연스러우면 choices를 붙인다.
+함께 있는 증상처럼 여러 개를 함께 고를 수 있는 질문만 multi를 true로 한다. 나머지는 하나만 고르는 질문이다.
 성 접촉, 주사·수혈 경로, 가족력, 이름·주소·연락처는 절대 묻지 않는다."""
 
 EXPLAIN_INSTRUCTION = """너는 증상 안내 서비스의 설명 도우미다. "진단"이라는 말을 쓰지 않는다.
@@ -291,6 +292,7 @@ class GeminiProvider:
                                 "question_id": {"type": "string"},
                                 "text": {"type": "string"},
                                 "choices": {"type": "array", "items": {"type": "string"}},
+                                "multi": {"type": "boolean"},
                             },
                             "required": ["question_id", "text"],
                         },
