@@ -66,6 +66,21 @@ describe('triage store', () => {
     expect(store.chat.filter((l) => l.from === 'assistant')).toHaveLength(1)
   })
 
+  it('goes straight to the hospitals of a picked department, without any triage call', async () => {
+    const store = useTriageStore()
+
+    store.pickDepartment('12')
+
+    expect(store.stage).toBe('department')
+    expect(store.department).toEqual({ code: '12', name: '안과' })
+    expect(store.sessionId).toBeNull()
+    expect(store.result).toBeNull()
+
+    store.leaveDepartment()
+    expect(store.stage).toBe('chat')
+    expect(store.department).toBeNull()
+  })
+
   it('shows the emergency notice as soon as it is detected', async () => {
     const store = useTriageStore()
 

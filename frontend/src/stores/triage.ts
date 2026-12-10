@@ -6,6 +6,8 @@ import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import type { EmergencyNotice, FollowUpQuestion, TriageResult } from '../api/types'
 import { type Answers, composeAnswers, toggleChoice } from './answers'
+import { findDepartment } from './departments'
+import type { DepartmentOption } from '../features/hospitals/departments'
 
 export type Step = 'idle' | 'extract' | 'analyze' | 'done'
 
@@ -23,7 +25,9 @@ export interface ChatLine {
 
 export const useTriageStore = defineStore('triage', () => {
   const sessionId = ref<string | null>(null)
-  const stage = ref<'chat' | 'result'>('chat')
+  const stage = ref<'chat' | 'result' | 'department'>('chat')
+  // Department picked directly (quick pick): hospitals only, no triage call.
+  const department = ref<DepartmentOption | null>(null)
   const chat = ref<ChatLine[]>([])
   const questions = ref<FollowUpQuestion[]>([])
   // Picked choices per question_id, in memory only.
@@ -98,9 +102,22 @@ export const useTriageStore = defineStore('triage', () => {
     if (lastText.value) await send(lastText.value, true)
   }
 
+  function pickDepartment(code: string) {
+    const picked = findDepartment(code)
+    if (!picked || busy.value) return
+    department.value = picked
+    stage.value = 'department'
+  }
+
+  function leaveDepartment() {
+    department.value = null
+    stage.value = 'chat'
+  }
+
   function reset() {
     sessionId.value = null
     stage.value = 'chat'
+    department.value = null
     chat.value = []
     questions.value = []
     answers.value = {}
@@ -115,6 +132,7 @@ export const useTriageStore = defineStore('triage', () => {
   return {
     sessionId,
     stage,
+    department,
     chat,
     questions,
     answers,
@@ -131,5 +149,7 @@ export const useTriageStore = defineStore('triage', () => {
     toggleAnswer,
     retry,
     reset,
+    pickDepartment,
+    leaveDepartment,
   }
 })

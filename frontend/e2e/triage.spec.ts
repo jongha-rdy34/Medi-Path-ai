@@ -116,3 +116,38 @@ test('emergency -> 119 and ER finder, no hospital list', async ({ page }) => {
   await expect(page.locator('[data-test="hospital-finder"]')).toHaveCount(0)
   expect(hospitalCalls).toHaveLength(0)
 })
+
+test('department quick pick -> hospitals at once, no triage call, back to start', async ({ page }) => {
+  const hospitalCalls = await fakeHospitalSearch(page)
+  const triageCalls: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('/api/triage/')) triageCalls.push(req.url())
+  })
+  await page.goto('/')
+
+  const pick = page.getByRole('region', { name: '진료과를 이미 알고 있다면' })
+  await expect(pick.locator('[data-test="department"]')).toHaveCount(10)
+  await pick.getByRole('button', { name: '더 보기' }).click()
+  await expect(pick.getByRole('button', { name: '가정의학과' })).toBeVisible()
+  await expect(pick.getByRole('button', { name: '응급의학과' })).toHaveCount(0)
+  await pick.getByRole('button', { name: '안과', exact: true }).click()
+
+  await expect(page.getByRole('heading', { name: '안과 주변 병원' })).toBeVisible()
+  await expect(page.locator('[data-test="department-notice"]')).toContainText('119')
+  const finder = page.locator('[data-test="hospital-finder"]')
+  await expect(finder).toHaveAttribute('data-department', '12')
+  await expect(finder.locator('[data-test="hospital"]')).toHaveCount(HOSPITALS.items.length)
+  expect(new URL(hospitalCalls[0]!.url()).searchParams.get('department')).toBe('12')
+  await expect(page.locator('[data-test="prediction"]')).toHaveCount(0)
+
+  // Browser back returns to the first screen; so does our own back button.
+  await page.goBack()
+  await expect(page.getByLabel('증상 입력')).toBeVisible()
+  await pick.getByRole('button', { name: '피부과' }).click()
+  await expect(finder).toHaveAttribute('data-department', '14')
+  await page.locator('[data-test="back"]').click()
+  await expect(page.getByLabel('증상 입력')).toBeVisible()
+
+  // No session, no symptom extraction, no classifier: the backend LLM was never reached.
+  expect(triageCalls).toEqual([])
+})
