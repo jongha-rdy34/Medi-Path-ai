@@ -9,7 +9,7 @@ const expanded = ref(false)
 </script>
 
 <template>
-  <section class="quick-pick" aria-labelledby="quick-pick-title">
+  <section class="quick-pick mp-card" aria-labelledby="quick-pick-title">
     <h2 id="quick-pick-title">진료과를 이미 알고 있다면</h2>
     <p class="hint">진료과를 누르면 증상 분석 없이 주변 병원을 바로 보여 드려요.</p>
     <ul class="departments">
@@ -38,33 +38,43 @@ const expanded = ref(false)
 <style scoped>
 .quick-pick h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--mp-font-md);
 }
 .hint {
-  margin: 4px 0 8px;
-  font-size: 14px;
-  color: #555;
+  margin: var(--mp-space-1) 0 var(--mp-space-3);
+  font-size: var(--mp-font-sm);
+  color: var(--mp-color-text-muted);
 }
 .departments {
   list-style: none;
-  margin: 0 0 8px;
+  margin: 0 0 var(--mp-space-2);
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--mp-space-2);
 }
-button {
-  font: inherit;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  background: #fff;
-  color: #1b1f24;
+.departments button {
+  width: 100%;
+  min-height: var(--mp-touch-min);
+  padding: var(--mp-space-2);
+  border-radius: var(--mp-radius-md);
+  border: 1px solid var(--mp-gray-300);
+  background: var(--mp-color-surface);
+  color: var(--mp-color-text);
+  cursor: pointer;
+  word-break: keep-all;
+}
+.departments button:hover {
+  border-color: var(--mp-color-primary);
+  color: var(--mp-color-primary);
 }
 .more {
+  min-height: var(--mp-touch-min);
+  padding: var(--mp-space-2) 0;
   border: none;
-  color: #2f6fde;
-  padding: 8px 0;
+  background: none;
+  color: var(--mp-color-primary);
+  font-weight: 600;
+  cursor: pointer;
 }
 </style>

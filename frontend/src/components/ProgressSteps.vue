@@ -13,9 +13,14 @@ const steps: { id: Step; label: string }[] = [
 </script>
 
 <template>
-  <div aria-live="polite" data-test="progress">
+  <div class="progress-box" aria-live="polite" data-test="progress">
     <ol class="progress">
-      <li v-for="s in steps" :key="s.id" :aria-current="s.id === step ? 'step' : undefined" :class="{ active: s.id === step }">
+      <li
+        v-for="(s, i) in steps"
+        :key="s.id"
+        :aria-current="s.id === step ? 'step' : undefined"
+        :class="{ active: s.id === step, done: steps.findIndex((x) => x.id === step) > i }"
+      >
         {{ s.label }}
       </li>
     </ol>
@@ -24,30 +29,58 @@ const steps: { id: Step; label: string }[] = [
 </template>
 
 <style scoped>
-.slow-note {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: #777;
+.progress-box {
+  padding: var(--mp-space-3) var(--mp-space-4);
+  background: var(--mp-color-surface);
+  border: 1px solid var(--mp-color-border);
+  border-radius: var(--mp-radius-lg);
 }
 .progress {
+  counter-reset: step;
   list-style: none;
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  gap: var(--mp-space-2);
   padding: 0;
   margin: 0;
-  font-size: 14px;
-  color: #777;
+  font-size: var(--mp-font-sm);
+  color: var(--mp-color-text-muted);
 }
-.progress li::after {
-  content: '›';
-  margin-left: 8px;
-  color: #bbb;
+.progress li {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-2);
 }
-.progress li:last-child::after {
-  content: '';
+/* Step number drawn by CSS so the step text stays the label only. */
+.progress li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--mp-gray-300);
+  font-size: var(--mp-font-xs);
+  font-weight: 700;
+}
+.done::before {
+  background: var(--mp-color-primary-soft);
+  border-color: var(--mp-color-primary-soft);
+  color: var(--mp-color-primary-strong);
 }
 .active {
-  color: #2f6fde;
+  color: var(--mp-color-primary);
   font-weight: 700;
+}
+.active::before {
+  background: var(--mp-color-primary);
+  border-color: var(--mp-color-primary);
+  color: var(--mp-color-on-primary);
+}
+.slow-note {
+  margin: var(--mp-space-2) 0 0;
+  font-size: var(--mp-font-xs);
+  color: var(--mp-color-text-muted);
 }
 </style>

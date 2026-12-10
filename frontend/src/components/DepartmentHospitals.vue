@@ -11,7 +11,7 @@ defineEmits<{ back: [] }>()
   <section class="department-hospitals" aria-labelledby="department-title">
     <button type="button" class="back" data-test="back" @click="$emit('back')">← 처음으로</button>
     <h2 id="department-title">{{ department.name }} 주변 병원</h2>
-    <p class="notice" data-test="department-notice">
+    <p class="notice" role="note" data-test="department-notice">
       선택한 진료과의 주변 병원입니다. 가슴 통증·호흡곤란 같은 위급 증상이 있으면 바로
       <a href="tel:119">119</a>에 연락하세요.
     </p>
@@ -23,26 +23,33 @@ defineEmits<{ back: [] }>()
 .department-hospitals {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--mp-space-3);
 }
 h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--mp-font-xl);
 }
 .notice {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #fff6d6;
-  font-size: 14px;
+  padding: var(--mp-space-3);
+  border: 1px solid var(--mp-color-notice-border);
+  border-radius: var(--mp-radius-md);
+  background: var(--mp-color-notice-bg);
+  color: var(--mp-color-notice-text);
+  font-size: var(--mp-font-sm);
+}
+.notice a {
+  color: var(--mp-color-danger);
+  font-weight: 800;
 }
 .back {
   align-self: flex-start;
-  font: inherit;
-  min-height: 44px;
-  padding: 8px 0;
+  min-height: var(--mp-touch-min);
+  padding: var(--mp-space-2) 0;
   border: none;
   background: none;
-  color: #2f6fde;
+  color: var(--mp-color-primary);
+  font-weight: 600;
+  cursor: pointer;
 }
 </style>

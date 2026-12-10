@@ -41,39 +41,64 @@ defineEmits<{ toggle: [question: FollowUpQuestion, choice: string] }>()
 .questions {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--mp-space-3);
 }
 .question {
   margin: 0;
-  padding: 12px;
-  border: 1px solid #d5dae1;
-  border-radius: 12px;
+  padding: var(--mp-space-4);
+  background: var(--mp-color-surface);
+  border: 1px solid var(--mp-color-border);
+  border-radius: var(--mp-radius-lg);
+  box-shadow: var(--mp-shadow-1);
+  min-width: 0;
 }
+/* A floated legend sits inside the card like a title instead of cutting its border. */
 legend {
-  padding: 0 4px;
-  font-weight: 600;
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--mp-space-2);
+  font-weight: 700;
+  font-size: var(--mp-font-md);
+}
+legend + * {
+  clear: both;
 }
 .hint {
-  margin: 0 0 8px;
-  font-size: 14px;
-  color: #555;
+  margin: 0 0 var(--mp-space-2);
+  font-size: var(--mp-font-sm);
+  color: var(--mp-color-text-muted);
 }
 .chips {
+  clear: both;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--mp-space-2);
 }
 .chip {
-  font: inherit;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid #2f6fde;
-  background: #fff;
-  color: #2f6fde;
+  min-height: var(--mp-touch-min);
+  padding: var(--mp-space-2) var(--mp-space-4);
+  border-radius: var(--mp-radius-pill);
+  border: 1px solid var(--mp-gray-300);
+  background: var(--mp-color-surface);
+  color: var(--mp-color-text);
+  cursor: pointer;
 }
+.chip:hover:not(:disabled) {
+  border-color: var(--mp-color-primary);
+}
+/* Picked: filled, with a check mark so the state does not rely on color alone. */
 .chip[aria-pressed='true'] {
-  background: #2f6fde;
-  color: #fff;
+  background: var(--mp-color-primary);
+  border-color: var(--mp-color-primary);
+  color: var(--mp-color-on-primary);
+  font-weight: 600;
+}
+.chip[aria-pressed='true']::before {
+  content: '✓ ';
+}
+.chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 </style>
