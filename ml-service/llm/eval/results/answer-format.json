@@ -1,0 +1,711 @@
+{
+ "summary": {
+  "answers": "7/12",
+  "qa": "11/12",
+  "qa_unknown": "11/12",
+  "qa_arrow": "12/12",
+  "qa_labeled": "12/12"
+ },
+ "rows": [
+  {
+   "case": "fever_resp_yes",
+   "format": "answers",
+   "text": "2~3일 됨, 일상생활이 불편할 정도, 예",
+   "got": [],
+   "pass": false,
+   "missing": [
+    [
+     "cough",
+     "runny_nose"
+    ]
+   ],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_yes",
+   "format": "qa",
+   "text": "두통은 언제 시작됐나요? 2~3일 됨 / 통증은 어느 정도인가요? 일상생활이 불편할 정도 / 기침이나 콧물 같은 호흡기 증상이 함께 있나요? 예",
+   "got": [
+    "cough",
+    "headache",
+    "runny_nose"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_yes",
+   "format": "qa_unknown",
+   "text": "두통은 언제 시작됐나요? 2~3일 됨 / 통증은 어느 정도인가요? 일상생활이 불편할 정도 / 기침이나 콧물 같은 호흡기 증상이 함께 있나요? 예",
+   "got": [
+    "cough",
+    "headache",
+    "runny_nose"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_yes",
+   "format": "qa_arrow",
+   "text": "두통은 언제 시작됐나요? → 2~3일 됨 / 통증은 어느 정도인가요? → 일상생활이 불편할 정도 / 기침이나 콧물 같은 호흡기 증상이 함께 있나요? → 예",
+   "got": [
+    "cough",
+    "headache",
+    "runny_nose"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_yes",
+   "format": "qa_labeled",
+   "text": "질문: 두통은 언제 시작됐나요? 답: 2~3일 됨 / 질문: 통증은 어느 정도인가요? 답: 일상생활이 불편할 정도 / 질문: 기침이나 콧물 같은 호흡기 증상이 함께 있나요? 답: 예",
+   "got": [
+    "cough",
+    "headache",
+    "runny_nose"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_no",
+   "format": "answers",
+   "text": "오늘 시작됨, 참을 만한 정도, 아니오",
+   "got": [],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_no",
+   "format": "qa",
+   "text": "두통은 언제 시작됐나요? 오늘 시작됨 / 통증은 어느 정도인가요? 참을 만한 정도 / 기침이나 콧물 같은 호흡기 증상이 함께 있나요? 아니오",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_no",
+   "format": "qa_unknown",
+   "text": "두통은 언제 시작됐나요? 오늘 시작됨 / 통증은 어느 정도인가요? 참을 만한 정도 / 기침이나 콧물 같은 호흡기 증상이 함께 있나요? 아니오",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_no",
+   "format": "qa_arrow",
+   "text": "두통은 언제 시작됐나요? → 오늘 시작됨 / 통증은 어느 정도인가요? → 참을 만한 정도 / 기침이나 콧물 같은 호흡기 증상이 함께 있나요? → 아니오",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_no",
+   "format": "qa_labeled",
+   "text": "질문: 두통은 언제 시작됐나요? 답: 오늘 시작됨 / 질문: 통증은 어느 정도인가요? 답: 참을 만한 정도 / 질문: 기침이나 콧물 같은 호흡기 증상이 함께 있나요? 답: 아니오",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_skipped",
+   "format": "answers",
+   "text": "2~3일 됨",
+   "got": [],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_skipped",
+   "format": "qa",
+   "text": "두통은 언제 시작됐나요? 2~3일 됨",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_skipped",
+   "format": "qa_unknown",
+   "text": "두통은 언제 시작됐나요? 2~3일 됨 / 통증은 어느 정도인가요? 모름 / 기침이나 콧물 같은 호흡기 증상이 함께 있나요? 모름",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_skipped",
+   "format": "qa_arrow",
+   "text": "두통은 언제 시작됐나요? → 2~3일 됨",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "fever_resp_skipped",
+   "format": "qa_labeled",
+   "text": "질문: 두통은 언제 시작됐나요? 답: 2~3일 됨",
+   "got": [
+    "headache"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_diarrhoea",
+   "format": "answers",
+   "text": "설사, 배꼽 주위",
+   "got": [
+    "belly_pain",
+    "diarrhoea"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_diarrhoea",
+   "format": "qa",
+   "text": "설사나 구토가 있나요? 설사 / 배의 어느 쪽이 가장 아픈가요? 배꼽 주위",
+   "got": [
+    "belly_pain",
+    "diarrhoea",
+    "vomiting"
+   ],
+   "pass": false,
+   "missing": [],
+   "forbidden_found": [
+    "vomiting"
+   ]
+  },
+  {
+   "case": "gi_diarrhoea",
+   "format": "qa_unknown",
+   "text": "설사나 구토가 있나요? 설사 / 배의 어느 쪽이 가장 아픈가요? 배꼽 주위",
+   "got": [
+    "belly_pain",
+    "diarrhoea",
+    "vomiting"
+   ],
+   "pass": false,
+   "missing": [],
+   "forbidden_found": [
+    "vomiting"
+   ]
+  },
+  {
+   "case": "gi_diarrhoea",
+   "format": "qa_arrow",
+   "text": "설사나 구토가 있나요? → 설사 / 배의 어느 쪽이 가장 아픈가요? → 배꼽 주위",
+   "got": [
+    "belly_pain",
+    "diarrhoea"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_diarrhoea",
+   "format": "qa_labeled",
+   "text": "질문: 설사나 구토가 있나요? 답: 설사 / 질문: 배의 어느 쪽이 가장 아픈가요? 답: 배꼽 주위",
+   "got": [
+    "belly_pain",
+    "diarrhoea"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_both",
+   "format": "answers",
+   "text": "둘 다",
+   "got": [],
+   "pass": false,
+   "missing": [
+    [
+     "diarrhoea"
+    ],
+    [
+     "vomiting"
+    ]
+   ],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_both",
+   "format": "qa",
+   "text": "설사나 구토가 있나요? 둘 다",
+   "got": [
+    "diarrhoea",
+    "vomiting"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_both",
+   "format": "qa_unknown",
+   "text": "설사나 구토가 있나요? 둘 다 / 배의 어느 쪽이 가장 아픈가요? 모름",
+   "got": [
+    "diarrhoea",
+    "vomiting"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_both",
+   "format": "qa_arrow",
+   "text": "설사나 구토가 있나요? → 둘 다",
+   "got": [
+    "diarrhoea",
+    "vomiting"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_both",
+   "format": "qa_labeled",
+   "text": "질문: 설사나 구토가 있나요? 답: 둘 다",
+   "got": [
+    "diarrhoea",
+    "vomiting"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_none",
+   "format": "answers",
+   "text": "없음, 윗배",
+   "got": [
+    "stomach_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_none",
+   "format": "qa",
+   "text": "설사나 구토가 있나요? 없음 / 배의 어느 쪽이 가장 아픈가요? 윗배",
+   "got": [
+    "stomach_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_none",
+   "format": "qa_unknown",
+   "text": "설사나 구토가 있나요? 없음 / 배의 어느 쪽이 가장 아픈가요? 윗배",
+   "got": [
+    "stomach_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_none",
+   "format": "qa_arrow",
+   "text": "설사나 구토가 있나요? → 없음 / 배의 어느 쪽이 가장 아픈가요? → 윗배",
+   "got": [
+    "stomach_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "gi_none",
+   "format": "qa_labeled",
+   "text": "질문: 설사나 구토가 있나요? 답: 없음 / 질문: 배의 어느 쪽이 가장 아픈가요? 답: 윗배",
+   "got": [
+    "stomach_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "multi_companions",
+   "format": "answers",
+   "text": "오한, 근육통, 어제",
+   "got": [
+    "chills",
+    "muscle_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "multi_companions",
+   "format": "qa",
+   "text": "함께 있는 증상을 모두 골라 주세요. 오한, 근육통 / 열은 언제부터 났나요? 어제",
+   "got": [
+    "chills",
+    "muscle_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "multi_companions",
+   "format": "qa_unknown",
+   "text": "함께 있는 증상을 모두 골라 주세요. 오한, 근육통 / 열은 언제부터 났나요? 어제",
+   "got": [
+    "chills",
+    "muscle_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "multi_companions",
+   "format": "qa_arrow",
+   "text": "함께 있는 증상을 모두 골라 주세요. → 오한, 근육통 / 열은 언제부터 났나요? → 어제",
+   "got": [
+    "chills",
+    "muscle_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "multi_companions",
+   "format": "qa_labeled",
+   "text": "질문: 함께 있는 증상을 모두 골라 주세요. 답: 오한, 근육통 / 질문: 열은 언제부터 났나요? 답: 어제",
+   "got": [
+    "chills",
+    "muscle_pain"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "knee_walk_no_swelling",
+   "format": "answers",
+   "text": "걸을 때, 아니오",
+   "got": [],
+   "pass": false,
+   "missing": [
+    [
+     "painful_walking"
+    ]
+   ],
+   "forbidden_found": []
+  },
+  {
+   "case": "knee_walk_no_swelling",
+   "format": "qa",
+   "text": "언제 더 아픈가요? 걸을 때 / 무릎이 부었나요? 아니오",
+   "got": [
+    "painful_walking"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "knee_walk_no_swelling",
+   "format": "qa_unknown",
+   "text": "언제 더 아픈가요? 걸을 때 / 무릎이 부었나요? 아니오",
+   "got": [
+    "painful_walking"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "knee_walk_no_swelling",
+   "format": "qa_arrow",
+   "text": "언제 더 아픈가요? → 걸을 때 / 무릎이 부었나요? → 아니오",
+   "got": [
+    "painful_walking"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "knee_walk_no_swelling",
+   "format": "qa_labeled",
+   "text": "질문: 언제 더 아픈가요? 답: 걸을 때 / 질문: 무릎이 부었나요? 답: 아니오",
+   "got": [
+    "painful_walking"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "nausea_yes_dizzy_skipped",
+   "format": "answers",
+   "text": "예",
+   "got": [],
+   "pass": false,
+   "missing": [
+    [
+     "nausea"
+    ]
+   ],
+   "forbidden_found": []
+  },
+  {
+   "case": "nausea_yes_dizzy_skipped",
+   "format": "qa",
+   "text": "메스꺼움이 있나요? 예",
+   "got": [
+    "nausea"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "nausea_yes_dizzy_skipped",
+   "format": "qa_unknown",
+   "text": "메스꺼움이 있나요? 예 / 어지러움이 있나요? 모름",
+   "got": [
+    "nausea"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "nausea_yes_dizzy_skipped",
+   "format": "qa_arrow",
+   "text": "메스꺼움이 있나요? → 예",
+   "got": [
+    "nausea"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "nausea_yes_dizzy_skipped",
+   "format": "qa_labeled",
+   "text": "질문: 메스꺼움이 있나요? 답: 예",
+   "got": [
+    "nausea"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "cough_not_phlegm",
+   "format": "answers",
+   "text": "기침",
+   "got": [
+    "cough"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "cough_not_phlegm",
+   "format": "qa",
+   "text": "기침이나 가래가 있나요? 기침",
+   "got": [
+    "cough"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "cough_not_phlegm",
+   "format": "qa_unknown",
+   "text": "기침이나 가래가 있나요? 기침 / 열이 있나요? 모름",
+   "got": [
+    "cough"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "cough_not_phlegm",
+   "format": "qa_arrow",
+   "text": "기침이나 가래가 있나요? → 기침",
+   "got": [
+    "cough"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "cough_not_phlegm",
+   "format": "qa_labeled",
+   "text": "질문: 기침이나 가래가 있나요? 답: 기침",
+   "got": [
+    "cough"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "chills_not_fever",
+   "format": "answers",
+   "text": "오한, 아니오",
+   "got": [
+    "chills"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "chills_not_fever",
+   "format": "qa",
+   "text": "열이나 오한이 있나요? 오한 / 목이 아픈가요? 아니오",
+   "got": [
+    "chills"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "chills_not_fever",
+   "format": "qa_unknown",
+   "text": "열이나 오한이 있나요? 오한 / 목이 아픈가요? 아니오",
+   "got": [
+    "chills"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "chills_not_fever",
+   "format": "qa_arrow",
+   "text": "열이나 오한이 있나요? → 오한 / 목이 아픈가요? → 아니오",
+   "got": [
+    "chills"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "chills_not_fever",
+   "format": "qa_labeled",
+   "text": "질문: 열이나 오한이 있나요? 답: 오한 / 질문: 목이 아픈가요? 답: 아니오",
+   "got": [
+    "chills"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "rash_itch_yes",
+   "format": "answers",
+   "text": "예, 아니오",
+   "got": [],
+   "pass": false,
+   "missing": [
+    [
+     "itching"
+    ]
+   ],
+   "forbidden_found": []
+  },
+  {
+   "case": "rash_itch_yes",
+   "format": "qa",
+   "text": "가려운가요? 예 / 발진이 퍼지고 있나요? 아니오",
+   "got": [
+    "itching",
+    "skin_rash"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "rash_itch_yes",
+   "format": "qa_unknown",
+   "text": "가려운가요? 예 / 발진이 퍼지고 있나요? 아니오",
+   "got": [
+    "itching",
+    "skin_rash"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "rash_itch_yes",
+   "format": "qa_arrow",
+   "text": "가려운가요? → 예 / 발진이 퍼지고 있나요? → 아니오",
+   "got": [
+    "itching"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  },
+  {
+   "case": "rash_itch_yes",
+   "format": "qa_labeled",
+   "text": "질문: 가려운가요? 답: 예 / 질문: 발진이 퍼지고 있나요? 답: 아니오",
+   "got": [
+    "itching"
+   ],
+   "pass": true,
+   "missing": [],
+   "forbidden_found": []
+  }
+ ]
+}
