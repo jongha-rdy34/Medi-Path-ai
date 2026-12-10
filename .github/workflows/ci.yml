@@ -29,6 +29,8 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       compose: ${{ steps.filter.outputs.compose }}
       data: ${{ steps.filter.outputs.data }}
+      pipeline: ${{ steps.filter.outputs.pipeline }}
+      pipeline_image: ${{ steps.filter.outputs.pipeline_image }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -59,6 +61,16 @@ jobs:
             data:
               - *workflow
               - 'data/**'
+            pipeline:
+              - *workflow
+              - 'pipeline/**'
+              - 'ml-service/triage/**'
+              - 'data/mappings/**'
+              - 'data/scripts/download.py'
+            pipeline_image:
+              - *workflow
+              - 'pipeline/airflow/Dockerfile'
+              - 'pipeline/requirements.txt'
             compose:
               - *workflow
               - 'infra/**'
@@ -157,6 +169,44 @@ jobs:
       - run: ruff format --check .
       - run: pytest
 
+  # T53 재학습 파이프라인: DAG import, 단계별 단위 테스트, Spark/Python 일치(합성 소량 데이터).
+  # Airflow는 공식 constraints로 설치합니다:
+  # https://github.com/apache/airflow/blob/3.4.0/airflow-core/docs/installation/installing-from-pypi.rst
+  pipeline:
+    needs: changes
+    if: ${{ needs.changes.outputs.pipeline == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pipeline
+    env:
+      PIPELINE_REQUIRE_SPARK: '1' # Java가 없어 Spark 테스트가 건너뛰어지면 실패로 봅니다
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements*.txt
+      - run: java -version # PySpark 4.3은 Java 17 이상(러너 기본 JDK)
+      - run: pip install -r requirements-dev.txt --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.12.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+
+  # Airflow 이미지(Dockerfile의 apt·pip 줄)가 실제로 만들어지는지: Dockerfile·requirements가 바뀔 때만
+  pipeline-image:
+    needs: changes
+    if: ${{ needs.changes.outputs.pipeline_image == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose --env-file .env -f infra/docker-compose.yml --profile pipeline config -q
+      - run: docker build -f pipeline/airflow/Dockerfile -t medipath-airflow:ci pipeline
+      - name: Java, PySpark and Airflow are present in the image
+        run: docker run --rm --entrypoint bash medipath-airflow:ci -c "java -version && python -c 'import pyspark, sklearn, airflow; print(pyspark.__version__, sklearn.__version__, airflow.__version__)'"
+
   e2e:
     needs: changes
     if: ${{ needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.contracts == 'true' }}
@@ -210,7 +260,7 @@ jobs:
         run: docker compose --env-file .env -f infra/docker-compose.yml --profile core down -v
 
   ci-ok:
-    needs: [changes, contracts, backend, ml-service, frontend, data, e2e, compose]
+    needs: [changes, contracts, backend, ml-service, frontend, data, pipeline, pipeline-image, e2e, compose]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
