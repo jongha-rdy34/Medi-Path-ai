@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 
 import { api } from '../api/client'
 import type { EmergencyNotice, FollowUpQuestion, TriageResult } from '../api/types'
+import { type Answers, composeAnswers, toggleChoice } from './answers'
 
 export type Step = 'idle' | 'extract' | 'analyze' | 'done'
 
@@ -13,6 +14,7 @@ const ANALYZE_AFTER_MS = 1500
 // Symptom extraction may take up to 25 s on a slow Gemini (LLM_EXTRACT_BUDGET_S). After this,
 // the progress shows a calm note so the wait does not look stuck.
 const SLOW_AFTER_MS = 10_000
+export const QUESTIONS_INTRO = '아래 질문에 답해 주시면 더 정확하게 안내해 드릴게요. 모르는 질문은 건너뛰어도 됩니다.'
 
 export interface ChatLine {
   from: 'user' | 'assistant'
@@ -24,6 +26,8 @@ export const useTriageStore = defineStore('triage', () => {
   const stage = ref<'chat' | 'result'>('chat')
   const chat = ref<ChatLine[]>([])
   const questions = ref<FollowUpQuestion[]>([])
+  // Picked choices per question_id, in memory only.
+  const answers = ref<Answers>({})
   const emergency = ref(false)
   const emergencyNotice = ref<EmergencyNotice | null>(null)
   const result = ref<TriageResult | null>(null)
@@ -57,9 +61,11 @@ export const useTriageStore = defineStore('triage', () => {
       emergencyNotice.value = res.emergency_notice
       if (res.status === 'needs_more_info') {
         questions.value = res.questions
-        res.questions.forEach((q) => chat.value.push({ from: 'assistant', text: q.text }))
+        answers.value = {}
+        chat.value.push({ from: 'assistant', text: QUESTIONS_INTRO })
       } else {
         questions.value = []
+        answers.value = {}
         result.value = await api.getResult(res.result_url)
         stage.value = 'result'
       }
@@ -76,6 +82,18 @@ export const useTriageStore = defineStore('triage', () => {
     }
   }
 
+  function toggleAnswer(q: FollowUpQuestion, choice: string) {
+    if (busy.value) return
+    const next = toggleChoice(q, answers.value[q.question_id] ?? [], choice)
+    const { [q.question_id]: _old, ...rest } = answers.value
+    answers.value = next.length ? { ...rest, [q.question_id]: next } : rest
+  }
+
+  /** Sends the picked answers and the typed text as one message. */
+  async function sendAnswers(typed: string) {
+    await send(composeAnswers(questions.value, answers.value, typed))
+  }
+
   async function retry() {
     if (lastText.value) await send(lastText.value, true)
   }
@@ -85,6 +103,7 @@ export const useTriageStore = defineStore('triage', () => {
     stage.value = 'chat'
     chat.value = []
     questions.value = []
+    answers.value = {}
     emergency.value = false
     emergencyNotice.value = null
     result.value = null
@@ -98,6 +117,7 @@ export const useTriageStore = defineStore('triage', () => {
     stage,
     chat,
     questions,
+    answers,
     emergency,
     emergencyNotice,
     result,
@@ -107,6 +127,8 @@ export const useTriageStore = defineStore('triage', () => {
     slow,
     canRetry,
     send,
+    sendAnswers,
+    toggleAnswer,
     retry,
     reset,
   }

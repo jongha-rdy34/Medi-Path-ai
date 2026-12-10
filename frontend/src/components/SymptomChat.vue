@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
+import { answersText, MAX_MESSAGE } from '../stores/answers'
 import { useTriageStore } from '../stores/triage'
+import FollowUpQuestions from './FollowUpQuestions.vue'
 import ProgressSteps from './ProgressSteps.vue'
 
 const store = useTriageStore()
 const draft = ref('')
+const answering = computed(() => store.questions.length > 0)
+// While answering, the typed text follows the picked answers in one message (MAX_MESSAGE chars).
+const draftLimit = computed(() => {
+  const picked = answersText(store.questions, store.answers)
+  return picked ? Math.max(0, MAX_MESSAGE - picked.length - 3) : MAX_MESSAGE
+})
 
-async function submit(text = draft.value) {
+async function submit() {
+  const text = draft.value
   draft.value = ''
-  await store.send(text)
+  if (answering.value) await store.sendAnswers(text)
+  else await store.send(text)
 }
 </script>
 
@@ -21,16 +31,24 @@ async function submit(text = draft.value) {
     <ol class="lines">
       <li v-for="(line, i) in store.chat" :key="i" :class="line.from">{{ line.text }}</li>
     </ol>
-    <div v-if="store.questions.length" class="choices">
-      <template v-for="q in store.questions" :key="q.question_id">
-        <button v-for="c in q.choices ?? []" :key="c" type="button" :disabled="store.busy" @click="submit(c)">
-          {{ c }}
-        </button>
-      </template>
-    </div>
+    <FollowUpQuestions
+      v-if="answering"
+      :questions="store.questions"
+      :answers="store.answers"
+      :disabled="store.busy"
+      @toggle="store.toggleAnswer"
+    />
     <form @submit.prevent="submit()">
-      <textarea v-model="draft" maxlength="500" rows="3" aria-label="증상 입력" placeholder="증상을 입력하세요" />
-      <button type="submit" :disabled="store.busy || !draft.trim()">보내기</button>
+      <textarea
+        v-model="draft"
+        :maxlength="draftLimit"
+        rows="3"
+        aria-label="증상 입력"
+        :placeholder="answering ? '더 알려 주실 내용이 있으면 적어 주세요(선택)' : '증상을 입력하세요'"
+      />
+      <button type="submit" :disabled="store.busy || (!answering && !draft.trim())">
+        {{ answering ? '답변 보내기' : '보내기' }}
+      </button>
     </form>
     <ProgressSteps v-if="store.busy" :step="store.step" :slow="store.slow" />
     <p v-if="store.error" class="error" role="status">
@@ -67,11 +85,6 @@ async function submit(text = draft.value) {
 .assistant {
   align-self: flex-start;
   background: #f1f3f6;
-}
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 form {
   display: flex;

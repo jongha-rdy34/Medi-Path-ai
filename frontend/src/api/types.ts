@@ -27,6 +27,8 @@ export interface FollowUpQuestion {
   question_id: string
   text: string
   choices?: string[]
+  /** 0.5.0: several choices may be picked together (e.g. accompanying symptoms). */
+  multi?: boolean
 }
 
 interface MessageBase {
