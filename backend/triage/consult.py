@@ -39,6 +39,16 @@ def remember_evidence(session_id, evidence: dict) -> None:
     ephemeral.update(session_id, evidence=clean_evidence(evidence) | known)
 
 
+def remember_text(session_id, text: str) -> None:
+    """Masked turn text, kept only in the scratch until the consent answer (D)."""
+    texts = ephemeral.get(session_id).get("texts", [])
+    ephemeral.update(session_id, texts=[*texts, mask(text)])
+
+
+def log_for(session: TriageSession) -> ConsultLog | None:
+    return ConsultLog.objects.filter(session_hash=session_hash(session.id)).first()
+
+
 def record(session: TriageSession, *, llm_model: str, response_ms: int) -> None:
     """Write the consult log for a finished session. Never raises: logging must not break the
     answer. Only the cause is logged."""

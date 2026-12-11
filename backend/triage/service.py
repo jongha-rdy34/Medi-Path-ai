@@ -101,6 +101,7 @@ def handle_message(session: TriageSession, text: str) -> dict:
     session.symptoms = merged
     session.turns += 1
     consult.remember_evidence(session.id, extracted.evidence)
+    consult.remember_text(session.id, text)
 
     if extracted.emergency_suspected and extracted.emergency_reason:
         reasons.append(extracted.emergency_reason)
