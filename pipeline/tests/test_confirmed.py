@@ -97,6 +97,14 @@ def test_reads_every_hdfs_partition(spark, tmp_path, monkeypatch):
     assert len(got) == 2 and got[0]["symptom_ids"] == ["cough"]
 
 
+def test_empty_folder_after_retention_purge_is_not_an_error(spark, tmp_path, monkeypatch):
+    # drop_older removes every dt= partition but leaves the table folder behind.
+    (tmp_path / "confirmed_labels").mkdir()
+    monkeypatch.setenv("CONFIRMED_LABELS", f"file://{tmp_path}/confirmed_labels")
+
+    assert confirmed.load_rows(spark) == []
+
+
 def test_report_section():
     from retrain.report import confirmed_section
 

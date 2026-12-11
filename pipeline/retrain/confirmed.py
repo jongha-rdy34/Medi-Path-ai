@@ -51,7 +51,12 @@ def load_rows(spark) -> list[dict] | None:
         return None
     jvm = spark._jvm
     p = jvm.org.apache.hadoop.fs.Path(path)
-    if not p.getFileSystem(spark._jsc.hadoopConfiguration()).exists(p):
+    fs = p.getFileSystem(spark._jsc.hadoopConfiguration())
+    if not fs.exists(p):
+        return []
+    # The retention purge can leave the folder with no dt= partition; the glob would then fail.
+    names = [s.getPath().getName() for s in fs.listStatus(p) if s.isDirectory()]
+    if not any(n.startswith("dt=") for n in names):
         return []
     df = spark.read.option("basePath", path).parquet(f"{path}/dt=*")
     return [r.asDict(recursive=True) for r in df.collect()]
