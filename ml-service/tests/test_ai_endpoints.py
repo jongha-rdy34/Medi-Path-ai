@@ -27,7 +27,7 @@ class FakeLLM:
     def extract_symptoms(self, text):
         self._maybe_fail()
         return Extraction(
-            symptoms=[Symptom("high_fever", None, 1), Symptom("cough")],
+            symptoms=[Symptom("high_fever", None, 1, "열이 나고"), Symptom("cough")],
             emergency_suspected=False,
             served_model="fake-backup",
         )
@@ -57,6 +57,9 @@ def test_extract_matches_contract_and_reports_the_serving_model(client):
     validate(res.json(), ML, "ExtractResponse")
     assert res.json()["model"] == "fake-backup"
     assert [s["symptom_id"] for s in res.json()["symptoms"]] == ["high_fever", "cough"]
+    # evidence (2026-12-11, contract 0.6.0, additive): sent only when there is one
+    assert res.json()["symptoms"][0]["evidence"] == "열이 나고"
+    assert "evidence" not in res.json()["symptoms"][1]
 
 
 def test_questions_and_explain_match_contract(client):

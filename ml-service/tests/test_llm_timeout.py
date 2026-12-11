@@ -20,7 +20,7 @@ class ReadTimeout(TimeoutException):
     pass
 
 
-EXTRACT_OK = '{"symptoms": [{"symptom_id": "cough"}], "emergency_suspected": false}'
+EXTRACT_OK = '{"symptoms": [{"symptom_id": "cough", "evidence": "기침이 나요"}], "emergency_suspected": false}'
 
 
 def make(*replies, timeout_s=8.0):

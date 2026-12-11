@@ -46,10 +46,10 @@ def test_extract_parses_json_and_drops_unknown_and_risk_factor_ids():
     reply = json.dumps(
         {
             "symptoms": [
-                {"symptom_id": "high_fever", "duration_days": 1},
-                {"symptom_id": "cough", "severity": "very bad"},
-                {"symptom_id": "family_history"},
-                {"symptom_id": "made_up"},
+                {"symptom_id": "high_fever", "duration_days": 1, "evidence": "열이 나고"},
+                {"symptom_id": "cough", "severity": "very bad", "evidence": "기침해요"},
+                {"symptom_id": "family_history", "evidence": "어제부터"},
+                {"symptom_id": "made_up", "evidence": "어제부터"},
             ],
             "emergency_suspected": False,
         }
@@ -374,3 +374,79 @@ def test_explanation_with_a_percentage_falls_back(reply):
     text = p.explain(["감기"], ["cough"], likelihoods=["high"])
 
     assert text == FALLBACK_EXPLANATION
+
+
+# --- evidence (2026-12-11): each symptom comes with the input span it was read from ------------
+
+
+def test_symptoms_keep_evidence_found_in_the_input():
+    from llm.provider import sanitize_symptoms
+
+    text = "어제부터  열이 나고\n기침이 심해요"
+    items = [
+        {"symptom_id": "high_fever", "evidence": "열이 나고"},
+        {"symptom_id": "cough", "evidence": "열이 나고 기침이"},  # spacing differs: still found
+    ]
+
+    kept = sanitize_symptoms(items, {"high_fever", "cough"}, text)
+
+    assert [(s.symptom_id, s.evidence) for s in kept] == [
+        ("high_fever", "열이 나고"),
+        ("cough", "열이 나고 기침이"),
+    ]
+
+
+def test_symptoms_whose_evidence_is_not_in_the_input_are_dropped_with_a_cause_code(caplog):
+    from llm.provider import sanitize_symptoms
+
+    text = "머리가 아프고 열이 나요"
+    items = [
+        {"symptom_id": "headache", "evidence": "머리가 아프고"},
+        {"symptom_id": "cough", "evidence": "기침이 나요"},  # not in the input: hallucinated
+        {"symptom_id": "high_fever"},  # no evidence
+        {"symptom_id": "nausea", "evidence": "   "},
+    ]
+    dropped: dict = {}
+
+    with caplog.at_level("INFO", logger="llm.provider"):
+        kept = sanitize_symptoms(
+            items, {"headache", "cough", "high_fever", "nausea"}, text, dropped=dropped
+        )
+
+    assert [s.symptom_id for s in kept] == ["headache"]
+    assert dropped == {"evidence_not_in_input": 1, "evidence_missing": 2}
+    logged = " ".join(r.getMessage() for r in caplog.records)
+    assert "evidence_not_in_input" in logged and "evidence_missing" in logged
+    assert "기침" not in logged and "머리" not in logged  # cause codes only, never text
+
+
+def test_long_evidence_is_cut_to_30_characters():
+    from llm.provider import EVIDENCE_MAX, sanitize_symptoms
+
+    text = "가" * 10 + " 무릎이 아주 오래전부터 계속 쑤시고 걸을 때마다 더 아파서 힘들어요"
+    ev = "무릎이 아주 오래전부터 계속 쑤시고 걸을 때마다 더 아파서 힘들어요"
+
+    kept = sanitize_symptoms([{"symptom_id": "knee_pain", "evidence": ev}], {"knee_pain"}, text)
+
+    assert EVIDENCE_MAX == 30
+    assert kept[0].evidence == ev[:30] and ev[:30] in text
+
+
+def test_without_text_evidence_is_not_checked():
+    """Callers that have no input text (old cached results, other providers) keep working."""
+    from llm.provider import sanitize_symptoms
+
+    kept = sanitize_symptoms([{"symptom_id": "cough"}], {"cough"})
+
+    assert [s.symptom_id for s in kept] == ["cough"] and kept[0].evidence is None
+
+
+def test_extract_schema_and_prompt_ask_for_evidence():
+    from llm.gemini import EXTRACT_INSTRUCTION, GeminiProvider
+
+    provider = GeminiProvider.__new__(GeminiProvider)
+    item = provider._extract_schema()["properties"]["symptoms"]["items"]
+
+    assert item["properties"]["evidence"] == {"type": "string"}
+    assert set(item["required"]) == {"symptom_id", "evidence"}
+    assert "evidence" in EXTRACT_INSTRUCTION

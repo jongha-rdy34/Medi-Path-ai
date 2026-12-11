@@ -88,3 +88,40 @@ def test_cache_and_results_are_separated_by_prompt_variant(tmp_path):
     CachedExtractor(full, tmp_path).extract("열이 나요")
     _, called = CachedExtractor(slim, tmp_path).extract("열이 나요")
     assert called and slim.calls == 1
+
+
+def test_eval_cache_key_changes_with_the_prompt(tmp_path, monkeypatch):
+    """A prompt change must not reuse answers cached for the old prompt (2026-12-11)."""
+    import llm.gemini as g
+    from llm.eval.run import CachedExtractor
+
+    class P:
+        model = "m"
+        candidate_k = 30
+
+    cached = CachedExtractor(P(), cache_dir=tmp_path)
+    before = cached._path("열이 나요")
+    monkeypatch.setattr(g, "EXTRACT_INSTRUCTION", g.EXTRACT_INSTRUCTION + "\n- 새 규칙")
+    assert cached._path("열이 나요") != before
+
+
+def test_summary_counts_dropped_symptoms():
+    from llm.eval.run import summarize
+    from llm.provider import Extraction, Symptom
+
+    rows = [
+        {
+            "case": {"expected_symptoms": ["cough"]},
+            "extraction": Extraction(
+                symptoms=[Symptom("cough")], dropped={"evidence_not_in_input": 2}
+            ),
+        },
+        {
+            "case": {"expected_symptoms": ["cough"]},
+            "extraction": Extraction(symptoms=[Symptom("cough")], dropped={"evidence_missing": 1}),
+        },
+    ]
+
+    summary = summarize(rows, None, None)
+
+    assert summary["dropped_symptoms"] == {"evidence_not_in_input": 2, "evidence_missing": 1}
