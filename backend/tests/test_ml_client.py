@@ -107,3 +107,29 @@ def test_explain_sends_the_emergency_flag(server):
 
     bodies = [body for path, body in seen if path == "/llm/explain"]
     assert [b["emergency"] for b in bodies] == [True, False]
+
+
+def test_evidence_is_kept_apart_from_the_symptoms(server):
+    """ml-service 0.6.0 sends evidence per symptom. It never goes into session symptoms (screen,
+    /predict, /safety/check use SymptomObservation) and stays in memory for the consult log."""
+    url, handler, _ = server
+    handler.routes["/llm/extract"] = (
+        200,
+        {
+            "symptoms": [
+                {"symptom_id": "cough", "severity": "severe", "evidence": "기침이 심해요"},
+                {"symptom_id": "high_fever"},
+            ],
+            "emergency_suspected": False,
+            "emergency_reason": None,
+            "model": "m",
+        },
+    )
+
+    extracted = HttpLLMClient(url).extract_symptoms("기침이 심해요 열도 나요")
+
+    assert extracted.symptoms == [
+        {"symptom_id": "cough", "severity": "severe"},
+        {"symptom_id": "high_fever"},
+    ]
+    assert extracted.evidence == {"cough": "기침이 심해요"}

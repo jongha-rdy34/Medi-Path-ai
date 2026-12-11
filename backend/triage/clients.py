@@ -7,7 +7,7 @@ Hospital search is not here: it belongs to backend/hospitals/ (@ley-21, T21).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 
@@ -16,6 +16,8 @@ class Extracted:
     symptoms: list[dict]
     emergency_suspected: bool = False
     emergency_reason: str | None = None
+    # symptom_id -> evidence span (ml-service 0.6.0). In memory only; not part of the symptoms.
+    evidence: dict[str, str] = field(default_factory=dict)
 
 
 class StubLLMClient:
