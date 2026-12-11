@@ -73,7 +73,7 @@ def test_not_helpful_asks_for_consent_and_again_replaces(client):
 
 @pytest.mark.parametrize(
     "body",
-    [{}, {"rating": 0}, {"rating": 6}, {"rating": "5"}, {"rating": 3, "visited_department_code": "99"},
+    [{}, {"rating": 0}, {"rating": 6}, {"rating": "5"}, {"rating": True}, {"rating": 3, "visited_department_code": "99"},
      {"rating": 3, "opinion": "가" * 501}, {"rating": 3, "extra": 1}],
 )
 def test_feedback_validation(client, body):
