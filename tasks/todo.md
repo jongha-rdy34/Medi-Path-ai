@@ -212,10 +212,11 @@ PR 4개를 이 순서로 올립니다.
 
 ### T60 [@ley-21] 응급실 실시간 병상 · M · **선택, 12/15 중단 기준**
 (2026-12-09 범위 축소: Flink·ES 없이 Kafka + DB. 승인 사항은 #30)
-- [ ] Producer: 국립중앙의료원 응급실 API를 폴링해 Kafka로 보냄. 위치 `pipeline/kafka/`(이번 작업에 한해 @ley-21 위임). 수집 간격은 설정값(서울·경기 10분, 나머지 60분, 하루 648회)
-- [ ] 소비자·저장·`GET /api/emergency-rooms`는 `backend/hospitals/`. 응급실 병상용 **새 DB 테이블만 추가**(기존 테이블 변경 없음)
-- [ ] `contracts/openapi.yaml`에 `/api/emergency-rooms` **추가**(기존 항목 변경 없음, 계약 PR은 @jongha-rdy34 리뷰)
-- [ ] (선택) 위급 결과 화면의 e-gen 링크를 가까운 응급실 목록(가용 병상, 갱신 시각)으로 교체
+(2026-12-11 회의: 1번 "응급실 실시간 스트림 처리"로 확정, Flink 포함. PostgreSQL에서 끝나고 Airflow·HDFS는 2번 사용자 기록용)
+- [x] Producer: 국립중앙의료원 응급실 API를 폴링해 Kafka로 보냄. 위치 `pipeline/kafka/`(이번 작업에 한해 @ley-21 위임). 수집 간격은 설정값(서울·경기 10분, 나머지 60분, 하루 648회) · _`pipeline/kafka/er_producer.py`, 브랜치 `feat/hospital-search/T60-er-stream`. 실제 Kafka로는 사람이 로컬 docker에서 확인 필요_
+- [x] 소비자·저장·`GET /api/emergency-rooms`는 `backend/hospitals/`. 응급실 병상용 **새 DB 테이블만 추가**(기존 테이블 변경 없음) · _표 `emergency_rooms`와 API는 `feat/hospital-search/T60-er-api`. 소비자는 Flink SQL(`pipeline/flink/er_beds.sql`, 12/11 회의)_
+- [x] `contracts/openapi.yaml`에 `/api/emergency-rooms` **추가**(기존 항목 변경 없음, 계약 PR은 @jongha-rdy34 리뷰) · _계약 0.6.0, `feat/hospital-search/T60-er-contract`_
+- [x] (선택) 위급 결과 화면의 e-gen 링크를 가까운 응급실 목록(가용 병상, 갱신 시각)으로 교체 · _119 배너 아래에 목록을 추가하고 e-gen 링크는 그대로 둠(`feat/hospital-search/T60-er-ui`)_
 - [ ] 공공데이터 키: @ley-21 키는 개발·확인용, 배포 서버는 사용자 키. 키 값은 서버 `.env`에만
 - **검증**: 수집 1회 후 API가 병상 수와 갱신 시각을 돌려줌, 계약 테스트 통과. 12/15에 동작하지 않으면 중단하고 T50·발표에 집중
 - **의존**: T03, T21, T30
