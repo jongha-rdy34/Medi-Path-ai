@@ -2,7 +2,7 @@
 // One card per follow-up question. Choices are toggle buttons (aria-pressed); nothing is sent
 // until the chat form's "답변 보내기" button.
 import type { FollowUpQuestion } from '../api/types'
-import type { Answers } from '../stores/answers'
+import { type Answers, cardChoices } from '../stores/answers'
 
 defineProps<{ questions: FollowUpQuestion[]; answers: Answers; disabled: boolean }>()
 defineEmits<{ toggle: [question: FollowUpQuestion, choice: string] }>()
@@ -20,9 +20,9 @@ defineEmits<{ toggle: [question: FollowUpQuestion, choice: string] }>()
       <legend>{{ q.text }}</legend>
       <p v-if="q.multi" :id="`hint-${q.question_id}`" class="hint">여러 개 고를 수 있어요</p>
       <p v-else-if="!q.choices?.length" class="hint">아래 입력창에 적어 주세요</p>
-      <div v-if="q.choices?.length" class="chips">
+      <div class="chips">
         <button
-          v-for="c in q.choices"
+          v-for="c in cardChoices(q)"
           :key="c"
           type="button"
           class="chip"
