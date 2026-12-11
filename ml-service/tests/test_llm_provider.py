@@ -135,6 +135,72 @@ def test_next_questions_returns_at_most_three_filtered_questions():
     assert [q["text"] for q in qs] == ["언제부터?", "열은?", "기침은?"]
 
 
+def test_questions_keep_multi_only_when_it_is_a_real_multi_choice():
+    questions = [
+        {
+            "question_id": "q1",
+            "text": "함께 있는 증상은?",
+            "choices": ["오한", "근육통"],
+            "multi": True,
+        },
+        {"question_id": "q2", "text": "언제부터?", "choices": ["오늘", "어제"], "multi": "yes"},
+        {"question_id": "q3", "text": "아픈 곳은?", "multi": True},
+        {"question_id": "q4", "text": "열은?", "choices": ["예", "아니오"]},
+    ]
+
+    kept = filter_questions(questions, limit=4)
+
+    assert [q.get("multi", False) for q in kept] == [True, False, False, False]
+    assert kept[3] == {"question_id": "q4", "text": "열은?", "choices": ["예", "아니오"]}
+
+
+def test_questions_with_broken_choices_fall_back_to_a_free_answer():
+    questions = [
+        {"question_id": "q1", "text": "언제부터?", "choices": "오늘, 어제", "multi": True},
+        {"question_id": "q2", "text": "어디가?", "choices": ["머리", 3, "", None]},
+        {"question_id": "q3", "text": "기침은?", "choices": [], "extra": "x"},
+    ]
+
+    kept = filter_questions(questions)
+
+    assert kept == [
+        {"question_id": "q1", "text": "언제부터?"},
+        {"question_id": "q2", "text": "어디가?", "choices": ["머리"]},
+        {"question_id": "q3", "text": "기침은?"},
+    ]
+
+
+def test_next_questions_asks_the_model_for_multi():
+    reply = json.dumps(
+        {
+            "questions": [
+                {
+                    "question_id": "q1",
+                    "text": "함께 있는 증상은?",
+                    "choices": ["오한", "기침"],
+                    "multi": True,
+                }
+            ]
+        }
+    )
+    p, client = provider(reply)
+
+    qs = p.next_questions(["high_fever"])
+
+    config = client.models.calls[0]["config"]
+    item = config.response_json_schema["properties"]["questions"]["items"]
+    assert item["properties"]["multi"] == {"type": "boolean"}
+    assert "multi" in config.system_instruction
+    assert qs == [
+        {
+            "question_id": "q1",
+            "text": "함께 있는 증상은?",
+            "choices": ["오한", "기침"],
+            "multi": True,
+        }
+    ]
+
+
 def test_explanation_never_says_diagnosis():
     assert "진단" not in sanitize_explanation("이 진단 결과에 따르면 감기 가능성이 높습니다.")
 

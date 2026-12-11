@@ -38,7 +38,12 @@ FALLBACK_QUESTIONS = [
         "text": "증상이 언제부터 시작됐나요?",
         "choices": ["오늘", "1~2일 전", "3일 이상"],
     },
-    {"question_id": "q2", "text": "함께 있는 다른 증상이 있나요?"},
+    {
+        "question_id": "q2",
+        "text": "함께 있는 증상을 모두 골라 주세요.",
+        "choices": ["기침", "콧물", "설사", "구토", "어지러움", "없음"],
+        "multi": True,  # contract 0.5.0
+    },
 ]
 FALLBACK_EXPLANATION = (
     "입력하신 증상을 바탕으로 가능성이 있는 질환과 권장 진료과를 안내해 드렸습니다. "

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care ml-service (internal)
-  version: 0.4.0
+  version: 0.5.0
   summary: 백엔드 → ml-service 내부 계약 (v0, T30에서 LLM·위급 판정 추가)
   description: |
     backend-api가 호출하는 triage-model 추론 서버(FastAPI)의 내부 계약입니다. 외부에 공개하지 않습니다.
@@ -154,6 +154,10 @@ paths:
                   - question_id: q1
                     text: 열은 언제부터 났나요?
                     choices: [오늘, 1~2일 전, 3일 이상]
+                  - question_id: q2
+                    text: 함께 있는 증상을 모두 골라 주세요.
+                    choices: [기침, 콧물, 오한, 없음]
+                    multi: true
         '422':
           $ref: '#/components/responses/ValidationError'
         '503':

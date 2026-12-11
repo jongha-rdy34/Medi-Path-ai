@@ -220,6 +220,13 @@ PR 4개를 이 순서로 올립니다.
 - **검증**: 수집 1회 후 API가 병상 수와 갱신 시각을 돌려줌, 계약 테스트 통과. 12/15에 동작하지 않으면 중단하고 T50·발표에 집중
 - **의존**: T03, T21, T30
 
+### UI [엔지니어링 agent] 화면 개선 3건 · 12/10–12/16 (사용자 요청 2026-12-10, 기능 동결 12/19 전)
+배포 화면에서 추가 질문 3개의 선택지 8개가 질문 구분 없이 한 줄로 나오고, 하나를 누르면 바로 전송돼 다른 질문에 답할 수 없었습니다.
+- [x] 1. 추가 질문을 질문별 카드로, 선택은 토글, 여러 질문에 답한 뒤 "답변 보내기"로 한 번에 전송 · _브랜치 `feat/web-frontend/multi-answer`, 계약 0.5.0 `FollowUpQuestion.multi` 추가, 보내는 형식 비교 `docs/perf/multi-answer-format.md`_
+- [x] 2. 진료과 바로 고르기(LLM·분류 모델 없이 병원 찾기) · _브랜치 `feat/web-frontend/department-quick-pick`(1 위에서 시작). 기본 10개 + 더 보기, 응급의학과 제외, 뒤로 가기는 브라우저 기록 한 칸_
+- [x] 3. 웹 UI 다듬기(디자인 토큰, 접근성, 전후 캡처) · _브랜치 `feat/web-frontend/ui-polish`(2 위에서 시작). 토큰 `frontend/src/styles/tokens.css`, 캡처 `docs/perf/ui-polish/`, 팀원 요청 `docs/review/ui-tokens-hospitalfinder-issue.md`_
+- **검증**: 각 브랜치 vitest·lint·tsc·build·E2E 통과, 계약을 바꾸면 백엔드·ml-service 테스트도 통과
+
 ### 제외(향후 계획, 2026-12-09)
 - ~~T52 (확장) 소형 LLM QLoRA 실험~~
 - ~~T61 증상 이벤트 스트림과 트렌드 대시보드(Kafka `symptom-events`, Flink 10분 윈도)~~

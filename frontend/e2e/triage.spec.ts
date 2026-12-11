@@ -60,6 +60,46 @@ test('demo sentence -> result -> hospital list', async ({ page }) => {
   expect(Number(query.get('lat'))).toBeCloseTo(37.4979)
 })
 
+test('follow-up questions: answer per card, send once -> result', async ({ page }) => {
+  await fakeHospitalSearch(page)
+  const sent: string[] = []
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && req.url().endsWith('/messages')) sent.push(req.postDataJSON().text)
+  })
+  await page.goto('/')
+  // One symptom (stub AI): the service asks follow-up questions first.
+  await page.getByLabel('증상 입력').fill('어제부터 열이 나요')
+  await page.getByRole('button', { name: '보내기' }).click()
+
+  const cards = page.locator('[data-test="question"]')
+  await expect(cards).toHaveCount(2)
+  const when = cards.nth(0)
+  const companions = cards.nth(1)
+  await expect(when.locator('legend')).toHaveText('증상이 언제부터 시작됐나요?')
+  await expect(when.getByRole('button')).toHaveText(['오늘', '1~2일 전', '3일 이상'])
+  await expect(companions).toContainText('여러 개 고를 수 있어요')
+
+  // Choices toggle and are not sent on their own.
+  await when.getByRole('button', { name: '오늘' }).click()
+  await when.getByRole('button', { name: '1~2일 전' }).click()
+  await expect(when.getByRole('button', { name: '오늘' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(when.getByRole('button', { name: '1~2일 전' })).toHaveAttribute('aria-pressed', 'true')
+  await companions.getByRole('button', { name: '기침' }).click()
+  await companions.getByRole('button', { name: '콧물' }).click()
+  await expect(companions.getByRole('button', { name: '기침' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(companions.getByRole('button', { name: '콧물' })).toHaveAttribute('aria-pressed', 'true')
+  expect(sent).toHaveLength(1)
+
+  await page.getByRole('button', { name: '답변 보내기' }).click()
+
+  await expect(page.locator('[data-test="prediction"]').first()).toBeVisible()
+  expect(sent).toEqual([
+    '어제부터 열이 나요',
+    '증상이 언제부터 시작됐나요? → 1~2일 전 / 함께 있는 증상을 모두 골라 주세요. → 기침, 콧물',
+  ])
+  await expect(page.locator('[data-test="hospital-finder"]')).toBeVisible()
+})
+
 test('emergency -> 119 and ER finder, no hospital list', async ({ page }) => {
   const hospitalCalls = await fakeHospitalSearch(page)
   await page.goto('/')
@@ -75,4 +115,39 @@ test('emergency -> 119 and ER finder, no hospital list', async ({ page }) => {
   await expect(page.locator('.result')).not.toContainText('%')
   await expect(page.locator('[data-test="hospital-finder"]')).toHaveCount(0)
   expect(hospitalCalls).toHaveLength(0)
+})
+
+test('department quick pick -> hospitals at once, no triage call, back to start', async ({ page }) => {
+  const hospitalCalls = await fakeHospitalSearch(page)
+  const triageCalls: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('/api/triage/')) triageCalls.push(req.url())
+  })
+  await page.goto('/')
+
+  const pick = page.getByRole('region', { name: '진료과를 이미 알고 있다면' })
+  await expect(pick.locator('[data-test="department"]')).toHaveCount(10)
+  await pick.getByRole('button', { name: '더 보기' }).click()
+  await expect(pick.getByRole('button', { name: '가정의학과' })).toBeVisible()
+  await expect(pick.getByRole('button', { name: '응급의학과' })).toHaveCount(0)
+  await pick.getByRole('button', { name: '안과', exact: true }).click()
+
+  await expect(page.getByRole('heading', { name: '안과 주변 병원' })).toBeVisible()
+  await expect(page.locator('[data-test="department-notice"]')).toContainText('119')
+  const finder = page.locator('[data-test="hospital-finder"]')
+  await expect(finder).toHaveAttribute('data-department', '12')
+  await expect(finder.locator('[data-test="hospital"]')).toHaveCount(HOSPITALS.items.length)
+  expect(new URL(hospitalCalls[0]!.url()).searchParams.get('department')).toBe('12')
+  await expect(page.locator('[data-test="prediction"]')).toHaveCount(0)
+
+  // Browser back returns to the first screen; so does our own back button.
+  await page.goBack()
+  await expect(page.getByLabel('증상 입력')).toBeVisible()
+  await pick.getByRole('button', { name: '피부과' }).click()
+  await expect(finder).toHaveAttribute('data-department', '14')
+  await page.locator('[data-test="back"]').click()
+  await expect(page.getByLabel('증상 입력')).toBeVisible()
+
+  // No session, no symptom extraction, no classifier: the backend LLM was never reached.
+  expect(triageCalls).toEqual([])
 })

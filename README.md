@@ -10,12 +10,11 @@ MediPath: AI-Powered Symptom Triage & Hospital Navigation.
 
 ## 스크린샷
 
-375px 휴대폰 화면, 로컬 스택 + 실제 Gemini(2026-11-16·12-08). 확률이 매우 작은 항목은 화면에서 빼므로 질환이 1~3개 보입니다. 시연 대본과 안정성 측정: `docs/demo/scenarios.md`, `docs/perf/demo-stability.md`. 화면에는 확률 숫자 대신 "가능성 높음·보통·낮음"만 보여 줍니다.
+375px 휴대폰 화면(2026-12-10, 화면 다듬기 후). 로컬 스택 + **stub AI**(E2E와 같은 고정 응답)로 찍어 질환·문장은 예시 값입니다. 화면에는 확률 숫자 대신 "가능성 높음·보통·낮음"만 보여 줍니다. 1280px와 다듬기 전 화면: `docs/perf/ui-polish/`. 실제 Gemini로 찍은 이전 화면과 시연 대본: `docs/perf/demo-main-knee.png` 등, `docs/demo/scenarios.md`, `docs/perf/demo-stability.md`.
 
-| 일반: 정형외과 → 주변 병원 | 일반: 비뇨의학과 | 위급: 119·응급실 안내 | 국내에서 드문 질환 안내 |
-|---|---|---|---|
-| <img src="docs/perf/demo-main-knee.png" width="200" alt="무릎이랑 고관절이 쑤시고 걸을 때 더 아파요 → 골관절염 가능성 높음, 정형외과와 병원 목록"> | <img src="docs/perf/demo-second-uti.png" width="200" alt="소변 증상 → 요로감염 가능성 높음, 비뇨의학과"> | <img src="docs/perf/demo-emergency-chest.png" width="200" alt="갑자기 가슴이 아프고 식은땀이 나요 → 119와 응급실 찾기 안내, 병원 목록 없음"> | <img src="docs/perf/flow-rare-disease.png" width="200" alt="열이 조금 있고 머리가 아프고 근육이 쑤셔요 → 순서 조정 안내와 말라리아 안내"> |
-| "무릎이랑 고관절이 쑤시고 걸을 때 더 아파요" | "소변을 봐도 시원하지 않고 소변 냄새가 심하고 아랫배 방광 쪽이 불편해요" | "갑자기 가슴이 아프고 식은땀이 나요" | "열이 조금 있고 머리가 아프고 근육이 쑤셔요" |
+| 첫 화면 | 추가 질문 카드 | 일반 결과 → 주변 병원 | 위급: 119·응급실 안내 | 진료과 바로 고르기 |
+|---|---|---|---|---|
+| <img src="docs/perf/ui-polish/after-m375-1-start.png" width="160" alt="첫 화면: 증상 입력창과 진료과를 이미 알고 있다면 버튼들"> | <img src="docs/perf/ui-polish/after-m375-2-questions.png" width="160" alt="질문별 카드와 선택지, 답변 보내기 버튼"> | <img src="docs/perf/ui-polish/after-m375-3-result.png" width="160" alt="가능성 있는 질환, 권장 진료과, 주변 병원"> | <img src="docs/perf/ui-polish/after-m375-4-emergency.png" width="160" alt="큰 119 전화 버튼과 응급실 찾기, 병원 목록 없음"> | <img src="docs/perf/ui-polish/after-m375-5-department.png" width="160" alt="진료과 주변 병원과 119 안내"> |
 
 > 캡처의 **병원 목록은 가짜 데이터**입니다(계약 예시를 진료과에 맞춰 바꾼 값, 위치도 테스트 좌표). 이 환경에서는 공공데이터·Kakao API에 접근할 수 없어 지도도 표시되지 않았습니다.
 
