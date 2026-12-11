@@ -75,7 +75,7 @@ agent-skills 기준으로 이 요청은 독립적으로 테스트할 수 있는 
 | `data-foundation` | 증상·질환·진료과 데이터 수집, 정제, EDA, 질환→진료과 매핑 테이블 | — | B |
 | `triage-model` | 증상→질환 분류 모델(베이스라인 → 파인튜닝), 추론 서비스(ml-service) | `data-foundation`, `api-contract` | B |
 | `llm-assistant` | 자연어 증상 구조화, 추가 질문 생성, 결과 설명문, 위급 신호 1차 감지 | `api-contract` | B |
-| `hospital-search` | MVP: 국립중앙의료원 병·의원 공공데이터 + 카카오맵(팀원 @ley-21, T21). 4~5주차: 심평원 데이터 적재 + Elasticsearch geo 검색(T60과 함께) | `api-contract` | @ley-21 |
+| `hospital-search` | MVP: 국립중앙의료원 병·의원 공공데이터 + 카카오맵(팀원 @ley-21, T21). Elasticsearch geo 검색은 **제외**(2026-12-11, 카카오맵으로 충분) | `api-contract` | @ley-21 |
 | `backend-api` | 위 모듈을 엮는 메인 API(세션, 오케스트레이션, 로깅) | `api-contract`, `triage-model`, `llm-assistant`, `hospital-search` | A |
 | `web-frontend` | Vue 3 UI(증상 입력/대화, 결과, 지도) | `api-contract` (개발 중에는 Mock 사용) | A |
 | `data-pipeline` | 실시간: Kafka/Flink 응급실 병상 수집(A). 배치: Spark/Airflow 재학습(B) | `data-foundation`, `hospital-search`, `triage-model` | A + B |
@@ -102,11 +102,11 @@ api-contract, platform, data-foundation
                           ├──> [LLM API]               llm-assistant
                           ├──> [NMC 병·의원 API]       hospital-search (MVP, 6시간 캐시)
                           ├──> [Kakao coord2regioncode] 좌표 → 시도·시군구 (저장·캐시 안 함)
-                          ├──> [Elasticsearch]         병원 geo·응급실 병상 (4~5주차, pipeline)
+                          (Elasticsearch·Logstash는 제외, 2026-12-11)
                           ├──> [PostgreSQL]            세션, 익명 로그, 매핑 테이블
                           └──> [Kafka] 익명화된 증상 이벤트 발행
 
-[공공 API: 응급실 실시간 병상] ─poll─> Kafka ─> Flink ─> Elasticsearch (실시간 가용 병상)
+[공공 API: 응급실 실시간 병상] ─poll─> Producer ─> Kafka ─> Flink(좌표 결합·과밀 표시) ─> PostgreSQL (T60, @ley-21)
 [Kafka 증상 이벤트] ─> Flink(윈도 집계) ─> 지역별 증상 트렌드
 [Airflow] ─ 매일: 병원 정보 갱신 / 매주: Spark 배치 → 재학습 → 평가 → 모델 교체
 ```
@@ -120,7 +120,7 @@ api-contract, platform, data-foundation
 | 프론트 | Vue 3 + Vite + TypeScript + Pinia, 지도는 Kakao Maps JS SDK | 권고 스택을 따르고, 국내 주소와 좌표에 강합니다. |
 | 모델 | 베이스라인: TF-IDF/원핫 + LogisticRegression·LightGBM → 파인튜닝: 한국어 BERT 계열(KM-BERT, KLUE-RoBERTa 등) 다중 클래스 분류 | 베이스라인을 먼저 만들어야 파인튜닝 효과를 숫자로 증명할 수 있습니다. |
 | LLM | `LLMProvider` 인터페이스 뒤에 Gemini API / HF 오픈 모델(LoRA) 구현체를 둠 | 3.1절. 어떤 모델을 쓰든 출력은 JSON 스키마로 강제해 분류 모델 입력과 연결합니다. |
-| 검색 | MVP: 국립중앙의료원 병·의원 공공데이터를 시군구 단위로 조회 후 서버에서 거리·진료시간 필터. 4~5주차: Elasticsearch (geo_distance + 진료과 필터 + 한글 nori 분석기) | 공공데이터라 진료시간·진료과 정보가 있고 저장(캐시)이 허용됩니다. 팀원 프로토타입이 이미 동작합니다. ES는 과제 권고사항이라 응급실 실시간 병상(T60)과 함께 붙입니다. |
+| 검색 | MVP: 국립중앙의료원 병·의원 공공데이터를 시군구 단위로 조회 후 서버에서 거리·진료시간 필터. Elasticsearch는 **제외**(2026-12-11) | 공공데이터라 진료시간·진료과 정보가 있고 저장(캐시)이 허용됩니다. 팀원 프로토타입이 이미 동작합니다. 카카오맵으로 충분해 ES·Logstash는 쓰지 않습니다. |
 | 파이프라인 | Kafka, Flink(PyFlink), Spark(PySpark), Airflow | 과제 권고사항입니다. 아래 5절에서 각 도구에 실제 쓰임을 붙였습니다. |
 | 실험 관리 | MLflow (선택) | 재학습한 모델의 버전 관리와 비교에 씁니다. |
 
@@ -185,7 +185,7 @@ api-contract, platform, data-foundation
 | Flink | 응급실 병상 스트림을 ES에 반영하고, 지역×증상 10분 윈도로 집계합니다(유행 신호 대시보드). |
 | Spark | **구현(T53)**: PySpark local 모드로 Kaggle 데이터에서 학습·평가셋을 다시 만듭니다(CSV → 증상 ID → 라벨 조인 → 중복 제거 → 시드 고정 분할·증강). 단계별 행·시간을 남기고, 기존 Python 경로와 행·해시가 같은지 확인합니다. |
 | Airflow | **구현(T53)**: DAG `retrain_triage` = 데이터 확인 → Spark 학습셋 → 학습 → 현재 모델과 같은 평가셋 비교 → 승격 후보 기록 → 보고서. 수동 실행이 기본이고 주간 실행은 설정으로 켭니다. **운영 모델은 자동으로 바꾸지 않고** 사람이 `MODEL_VERSION`을 바꿉니다. 로컬 시연 전용(`docs/pipeline.md`). 병원 정보 일일 갱신 DAG는 향후 계획 |
-| Elasticsearch | 심평원 병원 geo 검색, 응급실 가용 병상, 증상 트렌드 집계 (4~5주차) |
+| ~~Elasticsearch~~ | **제외**(2026-12-11, 카카오맵으로 충분). Logstash도 제외 |
 
 ---
 
@@ -193,7 +193,7 @@ api-contract, platform, data-foundation
 
 - **구성**: 클라우드 VM 1대 + `docker compose` + Caddy(자동 HTTPS) + 도메인(무료 DuckDNS 또는 저가 도메인)
 - **VM 후보**: 크레딧이나 무료 등급이 있는 클라우드(GCP 신규 크레딧, AWS 프리티어, Oracle Cloud Always Free ARM 등). 어느 곳을 쓸지는 T40에서 비교해 정하고, 처음 쓰는 사람도 따라 할 수 있는 단계별 가이드(`docs/deploy.md`)를 함께 작성합니다.
-- **compose 프로필 분리**: 상시 공개용 `core`(frontend, backend, ml-service, postgres)는 RAM 4~8GB면 돌아갑니다. 반면 Elasticsearch와 Kafka/Flink/Spark/Airflow를 담은 `pipeline` 프로필까지 띄우면 16GB 이상이 필요합니다. 그래서 `pipeline`은 로컬이나 발표 시연 때만 켜는 것을 기본으로 하고, VM 여유가 있으면 상시로 올립니다.
+- **compose 프로필 분리**: 상시 공개용 `core`(frontend, backend, ml-service, postgres)는 RAM 4~8GB면 돌아갑니다. 반면 Kafka/Flink/Spark/Airflow/HDFS를 담은 `pipeline` 프로필까지 띄우면 16GB 이상이 필요합니다. 그래서 `pipeline`은 로컬이나 발표 시연 때만 켜는 것을 기본으로 하고, VM 여유가 있으면 상시로 올립니다.
 
 ## 6. 안전·법적 경계 (필수)
 
@@ -202,7 +202,14 @@ api-contract, platform, data-foundation
 - 위급 결과 화면은 일반 병원 목록 대신 119 전화와 응급실 찾기(e-gen) 링크만 보여 줍니다. 위급한 사람을 일반 의원으로 안내하지 않기 위해서입니다(2026-11-12).
 - 위급 결과의 설명문도 "119 연락 또는 가까운 응급실 방문"만 안내합니다. 일반 병원·의원 방문, 내원, 외래 진료를 권하는 문장이 나오면 고정 문구로 바꿉니다(ml-service와 백엔드 두 곳에서 확인, 2026-11-13).
 - 사용자 화면에는 질환 확률 숫자(%)를 보여 주지 않고 단계 라벨만 보여 줍니다. LLM 설명에도 숫자 확률을 넣지 않으며(입력에서 빼고 라벨만 전달), 응답에 숫자 %가 섞이면 기본 문구로 바꿉니다(2026-11-15).
-- 건강 정보는 개인정보보호법상 민감정보입니다. 따라서 **로그인 없이 쓰고, 원문 증상은 저장하지 않으며**, 익명화한 구조화 증상과 대략적 지역(시군구 단위)만 저장합니다.
+- 건강 정보는 개인정보보호법상 민감정보입니다. 따라서 **로그인 없이 씁니다.** 저장 원칙(2026-12-11 팀 회의, 사용자 확정):
+  - 사용자 입력 원문 **전체는 기본적으로 저장하지 않습니다.**
+  - 증상 근거 조각(증상 ID별, 30자 이내)은 개인정보를 가린 뒤 저장합니다.
+  - 원문 전체는 사용자가 동의한 경우에만 개인정보를 가린 뒤 30일 보관합니다.
+  - 앱 의견(자유 서술 피드백)은 개인정보를 가린 뒤 저장하고 HDFS 저장·분석에 씁니다.
+  - 좌표, IP, 화면에서 숨긴 민감 질환 이름은 어디에도 저장하지 않습니다. 위에서 저장한 것은 LLM에 보내지 않습니다.
+  - 가리기 공통 규칙: 전화번호, 이메일, 주민등록번호, 카드번호, 상세 주소 형태(정규식 하나를 공유, 테스트 포함).
+  - 그 밖에는 익명화한 구조화 증상과 대략적 지역(시군구 단위)만 저장합니다.
 - LLM API에 개인 식별 정보를 보내지 않습니다.
 - **위험 요인(보류)**: 성 접촉 이력, 비위생적 주사 이력, 가족력은 수집 여부가 정해질 때까지 LLM이 묻지도 추출하지도 않습니다. 모델 입력에서 해당 증상 ID(`extra_marital_contacts`, `receiving_unsterile_injections`, `family_history`)는 항상 0(모름)으로 둡니다.
 
