@@ -374,3 +374,39 @@ def test_explanation_with_a_percentage_falls_back(reply):
     text = p.explain(["감기"], ["cough"], likelihoods=["high"])
 
     assert text == FALLBACK_EXPLANATION
+
+
+# "잘 모르겠어요" chip (2026-12-11): a question answered with it is left out before extraction,
+# so the symptom named in the question is never extracted (Gemini did so in 1 of 4 cases).
+def test_dont_know_answers_are_dropped_before_extraction():
+    from llm.provider import drop_dont_know_answers
+
+    text = "설사나 구토가 있나요? → 잘 모르겠어요 / 증상이 언제부터 시작됐나요? → 1~2일 전"
+    assert drop_dont_know_answers(text) == "증상이 언제부터 시작됐나요? → 1~2일 전"
+    assert drop_dont_know_answers("열이 있나요? →  잘 모르겠어요 / 목이 아파요") == "목이 아파요"
+    assert (
+        drop_dont_know_answers("어지러운가요? → 잘 모르겠어요 / 숨이 찬가요? → 잘 모르겠어요") == ""
+    )
+    # free text and other answers stay as they are
+    assert drop_dont_know_answers("잘 모르겠어요") == "잘 모르겠어요"
+    assert drop_dont_know_answers("머리가 아파요 / 기침이 나요") == "머리가 아파요 / 기침이 나요"
+    assert drop_dont_know_answers("기침이 있나요? → 잘 모르겠어요, 기침") == (
+        "기침이 있나요? → 잘 모르겠어요, 기침"
+    )
+
+
+def test_gemini_skips_the_call_when_only_dont_know_answers_are_left(monkeypatch):
+    from llm.gemini import GeminiProvider
+
+    provider = GeminiProvider.__new__(GeminiProvider)
+    monkeypatch.setattr(
+        provider,
+        "_generate",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("called")),
+        raising=False,
+    )
+    provider.last_model = None
+
+    result = provider.extract_symptoms("어지러운가요? → 잘 모르겠어요")
+
+    assert result.symptoms == [] and result.parsed

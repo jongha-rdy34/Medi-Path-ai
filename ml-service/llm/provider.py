@@ -39,6 +39,20 @@ EMERGENCY_EXPLANATION = (
 GENERAL_VISIT_TERMS = ("병원", "의원", "내원", "외래", "진료를 받", "진료받")
 
 
+# The screen sends follow-up answers as "질문 → 답 / 질문 → 답" (frontend/src/stores/answers.ts).
+# A question answered "잘 모르겠어요" (on every card since 2026-12-11) says nothing about the
+# symptom it names, but Gemini sometimes extracted it, so such parts never reach the extractor.
+DONT_KNOW = "잘 모르겠어요"
+_DONT_KNOW_PART = re.compile(r"→\s*" + re.escape(DONT_KNOW) + r"\s*$")
+
+
+def drop_dont_know_answers(text: str) -> str:
+    """Removes "질문 → 잘 모르겠어요" parts; free text and other answers stay as they are."""
+    parts = text.split(" / ")
+    kept = [p for p in parts if not _DONT_KNOW_PART.search(p)]
+    return text if len(kept) == len(parts) else " / ".join(kept)
+
+
 @dataclass(frozen=True)
 class Symptom:
     symptom_id: str

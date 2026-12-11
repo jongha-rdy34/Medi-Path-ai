@@ -125,6 +125,46 @@ CASES: list[dict] = [
 ]
 
 
+# "잘 모르겠어요" is on every card (2026-12-11). It must not turn the symptom named in the
+# question into an extracted symptom. Run: python -m llm.eval.answer_format --dont-know
+DONT_KNOW = "잘 모르겠어요"
+DONT_KNOW_CASES: list[dict] = [
+    {
+        "id": "dk_diarrhea_vomit",
+        "qa": [("설사나 구토가 있나요?", DONT_KNOW), ("증상이 언제부터 시작됐나요?", "1~2일 전")],
+        "expect_any": [],
+        "forbid": ["diarrhoea", "vomiting", "nausea"],
+    },
+    {
+        "id": "dk_companions_multi",
+        "qa": [
+            ("함께 있는 증상을 모두 골라 주세요.", [DONT_KNOW]),
+            ("열이 몇 도까지 올랐나요?", "38도 이상"),
+        ],
+        "expect_any": [["high_fever", "mild_fever"]],
+        "forbid": ["cough", "runny_nose", "diarrhoea", "vomiting", "dizziness"],
+    },
+    {
+        "id": "dk_resp_mixed",
+        "qa": [
+            ("기침이나 콧물 같은 호흡기 증상이 함께 있나요?", DONT_KNOW),
+            ("배의 어느 쪽이 가장 아픈가요?", "윗배"),
+        ],
+        "expect_any": [["abdominal_pain", "stomach_pain", "belly_pain"]],
+        "forbid": RESPIRATORY,
+    },
+    {
+        "id": "dk_all_unknown",
+        "qa": [
+            ("가슴이 답답하거나 숨이 찬가요?", DONT_KNOW),
+            ("어지러움이 있나요?", DONT_KNOW),
+        ],
+        "expect_any": [],
+        "forbid": ["chest_pain", "breathlessness", "dizziness"],
+    },
+]
+
+
 def _answer(a) -> str:
     return ", ".join(a) if isinstance(a, list) else a
 
@@ -154,11 +194,16 @@ def judge(case: dict, got: set[str]) -> dict:
     return {"pass": not missing and not wrong, "missing": missing, "forbidden_found": wrong}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    import sys
+
+    dont_know = "--dont-know" in (sys.argv[1:] if argv is None else argv)
+    cases = DONT_KNOW_CASES if dont_know else CASES
+    formats = ("qa_arrow",) if dont_know else FORMATS  # qa_arrow is what the screen sends
     cached = CachedExtractor(make_provider("gemini", None))
-    rows, totals = [], dict.fromkeys(FORMATS, 0)
-    for case in CASES:
-        for fmt in FORMATS:
+    rows, totals = [], dict.fromkeys(formats, 0)
+    for case in cases:
+        for fmt in formats:
             text = compose(case["qa"], fmt)
             if not text:
                 rows.append({"case": case["id"], "format": fmt, "text": "", "skipped": True})
@@ -175,9 +220,9 @@ def main() -> int:
             )
             if called:
                 time.sleep(MIN_SLEEP_S)
-    summary = {fmt: f"{totals[fmt]}/{len(CASES)}" for fmt in FORMATS}
+    summary = {fmt: f"{totals[fmt]}/{len(cases)}" for fmt in formats}
     print(summary)
-    out = Path(RESULTS_DIR) / "answer-format.json"
+    out = Path(RESULTS_DIR) / ("answer-dont-know.json" if dont_know else "answer-format.json")
     out.write_text(
         json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1),
         encoding="utf-8",
