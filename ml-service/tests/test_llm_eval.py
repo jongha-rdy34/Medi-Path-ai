@@ -88,3 +88,31 @@ def test_cache_and_results_are_separated_by_prompt_variant(tmp_path):
     CachedExtractor(full, tmp_path).extract("열이 나요")
     _, called = CachedExtractor(slim, tmp_path).extract("열이 나요")
     assert called and slim.calls == 1
+
+
+def test_dont_know_cases_use_the_screen_format_and_real_symptom_ids():
+    """'잘 모르겠어요' on every card (2026-12-11): the eval sends it the way the screen does."""
+    import csv
+    from pathlib import Path
+
+    from llm.eval.answer_format import DONT_KNOW, DONT_KNOW_CASES, compose, judge
+
+    ids = {
+        r["symptom_id"]
+        for r in csv.DictReader(
+            (Path(__file__).resolve().parents[2] / "data/mappings/symptoms.csv").open(
+                encoding="utf-8"
+            )
+        )
+    }
+    text = compose(DONT_KNOW_CASES[0]["qa"], "qa_arrow")
+    assert text == "설사나 구토가 있나요? → 잘 모르겠어요 / 증상이 언제부터 시작됐나요? → 1~2일 전"
+    assert compose(DONT_KNOW_CASES[1]["qa"], "qa_arrow").startswith(
+        f"함께 있는 증상을 모두 골라 주세요. → {DONT_KNOW}"
+    )
+    for case in DONT_KNOW_CASES:
+        named = set(case["forbid"]) | {s for g in case["expect_any"] for s in g}
+        assert named <= ids, case["id"]
+    # a symptom from a "잘 모르겠어요" question fails the case
+    assert not judge(DONT_KNOW_CASES[0], {"diarrhoea"})["pass"]
+    assert judge(DONT_KNOW_CASES[0], set())["pass"]
