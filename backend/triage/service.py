@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 
 from django.conf import settings
 from django.utils import timezone
 
-from triage import clients, mappings
+from triage import clients, consult, mappings
 from triage.errors import ApiError
 from triage.http_clients import ServiceUnavailable
 from triage.models import TriageSession
@@ -88,6 +89,7 @@ def structured(session: TriageSession) -> dict:
 
 
 def handle_message(session: TriageSession, text: str) -> dict:
+    started = time.monotonic()
     # External calls first: if they fail, the session is left exactly as it was.
     try:
         extracted = clients.llm_client.extract_symptoms(text)
@@ -98,6 +100,7 @@ def handle_message(session: TriageSession, text: str) -> dict:
         raise unavailable(exc) from None
     session.symptoms = merged
     session.turns += 1
+    consult.remember_evidence(session.id, extracted.evidence)
 
     if extracted.emergency_suspected and extracted.emergency_reason:
         reasons.append(extracted.emergency_reason)
@@ -122,6 +125,11 @@ def handle_message(session: TriageSession, text: str) -> dict:
             raise unavailable(exc) from None
         session.status = TriageSession.Status.RESULT_READY
         session.save()
+        consult.record(
+            session,
+            llm_model=extracted.model,
+            response_ms=round((time.monotonic() - started) * 1000),
+        )
         return {
             "status": "result_ready",
             **common,
