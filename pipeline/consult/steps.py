@@ -16,9 +16,21 @@ from consult import report as report_md
 
 
 def spark_session(app: str = "medipath-consult-report"):
-    from retrain.spark_trainset import spark_session as session
+    """Spark local mode, like the retrain DAG, without importing the model code."""
+    import os
+    import sys
 
-    return session(app)
+    from pyspark.sql import SparkSession
+
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+    return (
+        SparkSession.builder.master("local[2]")
+        .appName(app)
+        .config("spark.ui.enabled", "false")
+        .config("spark.sql.shuffle.partitions", "4")
+        .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "1g"))
+        .getOrCreate()
+    )
 
 
 def _with(spark, conn):

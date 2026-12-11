@@ -48,7 +48,7 @@ def spark_session(app: str = "medipath-build-trainset"):
         .appName(app)
         .config("spark.ui.enabled", "false")
         .config("spark.sql.shuffle.partitions", "4")
-        .config("spark.driver.memory", "1g")
+        .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "1g"))
         .getOrCreate()
     )
 

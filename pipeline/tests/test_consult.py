@@ -208,6 +208,17 @@ def test_opinion_types_and_keywords():
     assert "[전화번호]" not in words and "버튼이" in words
 
 
+def test_opinion_types_cover_common_endings():
+    texts = {
+        "질문 선택지가 더 많았으면 좋겠어요": "기능 요청",
+        "병원 지도가 안 떠요": "오류",
+        "진료과 설명이 이해하기 쉬웠어요": "칭찬",
+        "로딩이 오래 걸려요": "속도",
+        "다시 연락받고 싶어요 [전화번호]": "기타",
+    }
+    assert {t: aggregate.opinion_type(t) for t in texts} == texts
+
+
 def test_vocab_from_symptoms_csv_strips_verb_endings():
     vocab = aggregate.load_vocab()
 

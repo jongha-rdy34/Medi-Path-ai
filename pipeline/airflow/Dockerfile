@@ -1,4 +1,5 @@
-# Airflow 3.4.0 + PySpark 4.3.0 (local mode) for the T53 retrain DAG. Local demo only, not in prod compose.
+# Airflow 3.4.0 + PySpark 4.3.0 (local mode): T53 retrain DAG and T54 daily_consult_report.
+# Used by the local pipeline profile and the server pipeline (infra/docker-compose.pipeline.yml).
 #
 # Extending the official image (USER root for apt, back to airflow for pip, keep the Airflow
 # version and the image's constraints file):
