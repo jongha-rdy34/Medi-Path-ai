@@ -125,6 +125,8 @@ def test_summary_counts_dropped_symptoms():
     summary = summarize(rows, None, None)
 
     assert summary["dropped_symptoms"] == {"evidence_not_in_input": 2, "evidence_missing": 1}
+
+
 def test_dont_know_cases_use_the_screen_format_and_real_symptom_ids():
     """'잘 모르겠어요' on every card (2026-12-11): the eval sends it the way the screen does."""
     import csv
