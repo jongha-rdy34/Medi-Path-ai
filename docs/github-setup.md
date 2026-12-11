@@ -36,15 +36,17 @@ gh api -X PUT repos/jongha-rdy34/Medi-Path-ai/collaborators/<팀원_ID> -f permi
 
 팀원은 메일 또는 https://github.com/notifications 에서 초대를 수락합니다.
 
-## 3단계. CODEOWNERS 트랙 담당자 채우기
+## 3단계. CODEOWNERS 담당자 · 완료(2026-12-10)
 
-`.github/CODEOWNERS`의 기본 담당자는 `@jongha-rdy34`입니다. A/B 배정이 정해지면 자리표시자 `@A_GITHUB_ID`, `@B_GITHUB_ID`를 실제 아이디로 바꾸고 PR로 올립니다.
+`.github/CODEOWNERS`의 A(서비스)·B(데이터·AI) 트랙 담당자는 모두 `@jongha-rdy34`입니다. 팀원 전용·위임 경로는 `@ley-21`, 공동 소유 경로(`contracts/`, `infra/docker-compose.yml`, `SPEC.md`, `AGENTS.md`, `tasks/`)는 두 사람입니다. 예전 A·B 자리표시자는 2026-12-10에 실제 아이디로 바꿨습니다.
+
+CODEOWNERS는 PR을 열면 **리뷰어를 자동으로 지정**만 합니다. `main` 룰셋은 `require_code_owner_review=false`, 필수 승인 0명이라 **머지 조건은 바뀌지 않습니다**(4단계).
+
+문법 확인(0건이면 정상, 기본 브랜치 기준):
 
 ```bash
-sed -i 's/@A_GITHUB_ID/@<A_ID>/g; s/@B_GITHUB_ID/@<B_ID>/g' .github/CODEOWNERS
+gh api repos/jongha-rdy34/Medi-Path-ai/codeowners/errors --jq '.errors | length'
 ```
-
-(macOS는 `sed -i ''`를 씁니다.)
 
 ## 4단계. `main` 룰셋 (PR 필수, 승인 0명, `ci-ok` 필수)
 
