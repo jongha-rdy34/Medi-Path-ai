@@ -1,5 +1,5 @@
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "kafka/tests", "flink/tests"]  # kafka, flink: T60 (@ley-21)
 pythonpath = [".", "../ml-service", "../data/scripts"]
 
 [tool.ruff]
@@ -11,5 +11,5 @@ extend-exclude = ["out"]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["retrain"]
+known-first-party = ["retrain", "kafka", "flink"]
 known-third-party = ["triage", "download"]

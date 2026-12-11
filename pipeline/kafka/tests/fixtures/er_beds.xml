@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<response><header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header>
+<body><items>
+<item><dutyName>테스트권역응급센터</dutyName><dutyTel3>02-000-0001</dutyTel3><hpid>E0000001</hpid><phpid>E0000001</phpid><hv28>3</hv28><hvamyn>Y</hvamyn><hvangioayn>Y</hvangioayn><hvctayn>Y</hvctayn><hvec>14</hvec><hvidate>20261209092700</hvidate><hvmriayn>Y</hvmriayn><hvoc>9</hvoc><hvs01>28</hvs01><hvventiayn>Y</hvventiayn><hvoxyayn>N1</hvoxyayn><rnum>1</rnum></item>
+<item><dutyName>테스트지역응급센터</dutyName><dutyTel3>02-000-0002</dutyTel3><hpid>E0000002</hpid><phpid>E0000002</phpid><hvamyn>N</hvamyn><hvctayn>Y</hvctayn><hvec>-3</hvec><hvidate>20261209091500</hvidate><hvmriayn>N</hvmriayn><hvs01>12</hvs01><rnum>2</rnum></item>
+<item><dutyName>테스트응급실</dutyName><dutyTel3></dutyTel3><hpid>E0000003</hpid><phpid>E0000003</phpid><hvec></hvec><hvidate></hvidate><rnum>3</rnum></item>
+</items><numOfRows>100</numOfRows><pageNo>1</pageNo><totalCount>3</totalCount></body></response>

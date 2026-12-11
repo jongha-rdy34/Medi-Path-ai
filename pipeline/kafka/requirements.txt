@@ -1,0 +1,2 @@
+# ER producer (T60). Kafka client: https://github.com/confluentinc/confluent-kafka-python
+confluent-kafka==2.16.2

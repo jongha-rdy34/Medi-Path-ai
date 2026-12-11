@@ -11,7 +11,8 @@
 #
 # 프로필
 #   core     : 상시 공개용(frontend, backend, ml-service, postgres). 병원 검색은 Kakao 로컬 API(T21)라 ES가 필요 없습니다.
-#   pipeline : Airflow + PySpark 재학습(T53, 로컬 시연 전용, docs/pipeline.md), Elasticsearch(자리만, 향후 계획). Kafka는 T60.
+#   pipeline : Airflow + PySpark 재학습(T53, 로컬 시연 전용, docs/pipeline.md), Elasticsearch(자리만, 향후 계획),
+#              응급실 병상 스트림 Kafka + Flink + Producer(T60, core와 함께 띄움, pipeline/kafka/README.md).
 #
 # 참고
 #   - 프로필: https://github.com/compose-spec/compose-spec/blob/main/15-profiles.md
@@ -176,10 +177,108 @@ services:
       timeout: 5s
       retries: 20
 
-  # --- pipeline 프로필: 아래 서비스는 자리만 확보 -------------------------------
-  # kafka(T60, @ley-21)를 여기에 추가하고 `profiles: [pipeline]`을 붙입니다.
+  # --- T60 응급실 실시간 병상 (@ley-21): Producer -> Kafka -> Flink -> PostgreSQL ----------
+  # PostgreSQL(core)에 쓰므로 core와 함께 띄웁니다. 안내: pipeline/kafka/README.md
+  #   docker compose --env-file .env -f infra/docker-compose.yml --profile core --profile pipeline up --build \
+  #     kafka er-producer flink-jobmanager flink-taskmanager flink-sql
+  # Kafka 단일 노드(KRaft) 설정: 공식 예시 docker/examples/docker-compose-files/single-node/plaintext
+  #   https://github.com/apache/kafka/tree/trunk/docker/examples
+  kafka:
+    profiles: [pipeline]
+    image: apache/kafka:4.1.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  # 공공데이터 응급실 API를 시도 단위로 받아 Kafka(er-list, er-beds)로 보냅니다.
+  # 서울·경기 10분, 그 밖 60분, 목록은 하루 1번(일일 한도 1,000회 기준 하루 648회, #30).
+  er-producer:
+    profiles: [pipeline]
+    build:
+      context: ../pipeline
+      dockerfile: kafka/Dockerfile
+    image: medipath-er-producer:local
+    environment:
+      DATA_GO_KR_SERVICE_KEY: ${DATA_GO_KR_SERVICE_KEY:-}
+      KAFKA_BOOTSTRAP: kafka:9092
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  # Flink 세션 클러스터. 공식 Docker 안내의 Session Mode with Docker Compose와 같은 구성입니다.
+  flink-jobmanager:
+    profiles: [pipeline]
+    build:
+      context: ../pipeline
+      dockerfile: flink/Dockerfile
+    image: medipath-flink:2.2.1
+    command: jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        jobmanager.memory.process.size: 1024m
+    ports:
+      - "127.0.0.1:8081:8081"
+
+  flink-taskmanager:
+    profiles: [pipeline]
+    build:
+      context: ../pipeline
+      dockerfile: flink/Dockerfile
+    image: medipath-flink:2.2.1
+    command: taskmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        taskmanager.memory.process.size: 1024m
+    depends_on:
+      - flink-jobmanager
+
+  # er_beds.sql을 한 번 제출하고 끝납니다(이미 돌고 있으면 다시 내지 않음). 대상 표는 backend 마이그레이션이 만듭니다.
+  flink-sql:
+    profiles: [pipeline]
+    build:
+      context: ../pipeline
+      dockerfile: flink/Dockerfile
+    image: medipath-flink:2.2.1
+    entrypoint: ["bash", "/opt/flink/usrlib/run-job.sh"]
+    environment:
+      FLINK_JOBMANAGER: flink-jobmanager
+      KAFKA_BOOTSTRAP: kafka:9092
+      JDBC_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-symptom_care}
+      POSTGRES_USER: ${POSTGRES_USER:-symptom_care}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    restart: "no"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+      flink-taskmanager:
+        condition: service_started
 
 volumes:
   postgres-data:
   es-data:
+  kafka-data:
   airflow-home:
