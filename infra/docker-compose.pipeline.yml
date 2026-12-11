@@ -121,6 +121,10 @@ services:
       HADOOP_USER_NAME: hadoop # HDFS simple auth: write as the HDFS owner
       SPARK_DRIVER_MEMORY: 768m
       RETRAIN_SCHEDULE: ${RETRAIN_SCHEDULE:-}
+      # D: confirmed feedback as an optional retrain input (reference metric, pipeline/retrain/confirmed.py)
+      CONFIRMED_LABELS: hdfs://namenode:8020/medipath/confirmed_labels
+      CONFIRMED_MIN_SAMPLES: ${CONFIRMED_MIN_SAMPLES:-200}
+      CONFIRMED_INCLUDE_SIMULATED: ${CONFIRMED_INCLUDE_SIMULATED:-false}
     mem_limit: 3g
     ports:
       - "127.0.0.1:8080:8080"

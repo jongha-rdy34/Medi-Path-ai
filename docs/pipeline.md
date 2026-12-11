@@ -98,6 +98,20 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile pipeline do
 
 Airflow 실행 기록은 `airflow-home` 볼륨에 남습니다. 지우려면 `down -v`를 씁니다(이때 `postgres-data` 등 같은 compose의 다른 볼륨도 지워지니 주의).
 
+## 7. 선택 입력: 사람이 확인한 피드백 (D, 2026-12-11)
+
+서버 파이프라인(`docs/deploy.md` 12절)에서는 `daily_consult_report`가 HDFS `/medipath/confirmed_labels/dt=…`에 **사람이 확인한 결과**만 모읍니다. 4~5점을 준 결과(화면의 권장 진료과)와, 사용자가 고른 "실제로 방문한 진료과"입니다. 모델이 혼자 낸 답이나 앱 사용 의견은 라벨로 쓰지 않습니다.
+
+`retrain_triage`는 `CONFIRMED_LABELS`가 있으면 이 데이터를 읽어 `evaluate` 단계에서 **진료과 일치율**(1순위 질환의 진료과가 확인된 진료과와 같은 비율, 대체 진료과 포함)을 새 모델과 현재 모델 모두 계산하고, `metrics.json`의 `confirmed`와 `report.md`의 "사람이 확인한 피드백" 절에 적습니다.
+
+| 설정 | 기본값 | 뜻 |
+|---|---|---|
+| `CONFIRMED_LABELS` | 서버: `hdfs://namenode:8020/medipath/confirmed_labels`, 로컬: 없음(끔) | 읽을 위치 |
+| `CONFIRMED_MIN_SAMPLES` | 200 | 이보다 적으면 계산하지 않고 이유만 적음 |
+| `CONFIRMED_INCLUDE_SIMULATED` | false | 시연용 가짜 데이터(`source=simulated`)도 셀지 |
+
+한계: 라벨이 진료과라서 질환 분류 모델의 **학습 데이터로는 쓰지 않고**, 승격 규칙에도 넣지 않은 참고 지표입니다. 학습에 쓰려면 확인된 질환 라벨이 필요합니다(향후 계획).
+
 ## Airflow 없이 (CLI)
 
 ```bash

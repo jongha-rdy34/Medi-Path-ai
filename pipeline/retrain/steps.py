@@ -83,7 +83,7 @@ def train_step(run: Path, day: str | None = None) -> str:
     return version
 
 
-def evaluate_step(run: Path) -> dict:
+def evaluate_step(run: Path, spark=None) -> dict:
     from triage.model import TriageModel
 
     sets = {n: read_set(run / "trainset", n) for n in SETS_FOR_EVAL}
@@ -97,8 +97,32 @@ def evaluate_step(run: Path) -> dict:
         "new": evaluate_model(new, sets),
         "current": evaluate_model(current, sets),
     }
+    result["confirmed"] = _confirmed(new, current, spark)
     _write(run, "metrics.json", result)
     return result
+
+
+def _confirmed(new, current, spark=None) -> dict | None:
+    """Optional confirmed-feedback metric (retrain/confirmed.py). None when it is off."""
+    import os
+
+    from retrain import confirmed
+
+    if not os.environ.get("CONFIRMED_LABELS"):
+        return None
+    from retrain.spark_trainset import spark_session
+
+    own = spark is None
+    spark = spark or spark_session("medipath-confirmed-labels")
+    try:
+        rows = confirmed.load_rows(spark) or []
+    finally:
+        if own:
+            spark.stop()
+    return confirmed.evaluate(
+        new, current, rows, confirmed.departments_by_disease(),
+        min_samples=confirmed.min_samples(), include_simulated=confirmed.include_simulated(),
+    )
 
 
 def promote_step(run: Path, rule: config.PromotionRule | None = None) -> dict:
@@ -137,6 +161,7 @@ def report_step(run: Path) -> Path:
             "rule": d["rule"],
             "stages": b["stages"],
             "sets": b["sets"],
+            "confirmed": m.get("confirmed"),
         }
     )
     path = run / "report.md"

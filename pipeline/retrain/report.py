@@ -33,6 +33,7 @@ def render(s: dict) -> str:
     if s.get("sets"):
         lines += ["", "| 셋 | 행 | sha256(앞 12자) |", "|---|---|---|"]
         lines += [f"| {k} | {v['rows']} | `{v['sha256'][:12]}` |" for k, v in s["sets"].items()]
+    lines += confirmed_section(s.get("confirmed"))
     lines += [
         "",
         "## 운영 반영(사람이 결정)",
@@ -44,3 +45,22 @@ def render(s: dict) -> str:
         "",
     ]
     return "\n".join(lines)
+
+
+def confirmed_section(c: dict | None) -> list[str]:
+    """Optional input (D): department agreement on confirmed feedback. Reference only."""
+    if c is None:
+        return []
+    lines = ["", "## 사람이 확인한 피드백(선택 입력)", ""]
+    if not c.get("used"):
+        return lines + [f"계산하지 않음: {c['reason']}"]
+    return lines + [
+        f"4~5점이거나 실제 방문 진료과가 있는 결과 {c['rows']}건에서, 1순위 질환의 진료과가 "
+        "확인된 진료과와 같은 비율입니다. 참고 지표이며 승격 판정에는 쓰지 않습니다"
+        "(진료과 라벨이라 질환 모델 학습에는 쓰지 않음).",
+        "",
+        "| 모델 | 일치율 |",
+        "|---|---|",
+        f"| 새 모델 | {c['new']['top1']:.4f} |",
+        f"| 현재 모델 | {c['current']['top1']:.4f} |",
+    ]
