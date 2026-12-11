@@ -100,4 +100,5 @@ Windows PowerShell에서도 같은 명령입니다(`..\.env`도 됩니다).
   - 전국 수집은 **시도 17번**이면 됩니다(5분마다 하루 약 4,900번). 시군구 단위(약 250번)는 필요 없습니다.
   - `hvidate`는 조회 시점 기준 5~9분 전이었습니다. 가이드의 "일 1회"와 달리 **수 분 단위로 갱신**됩니다.
   - 목록에 있어도 병상 행이 없는 응급실이 흔합니다(강남 3/5). 병상은 "정보 없음"으로 보여줍니다.
-- 아직 없는 것: 수집(Kafka producer/consumer), 저장 테이블, `GET /api/emergency-rooms`, 화면. 위치·테이블은 Issue #30 답을 기다립니다.
+- 저장 테이블 `emergency_rooms`(`models.EmergencyRoom`, #30 승인): Flink 작업(`pipeline/flink/`)이 `hpid`로 upsert합니다. 열 이름을 바꾸면 Flink SQL도 같이 바꿉니다.
+- `GET /api/emergency-rooms`(`emergency_rooms.py`, 계약 0.6.0): 테이블에서 반경 안 응급실을 거리순으로 돌려줍니다. 요청마다 공공 API를 부르지 않습니다. `collected_at`이 수집 주기(서울·경기 10분, 그 밖 60분)의 2배보다 오래되면 `stale: true`, 수집된 적이 없으면 503입니다. 좌표는 저장·로그하지 않습니다.
