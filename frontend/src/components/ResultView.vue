@@ -2,6 +2,7 @@
 import type { Likelihood, TriageResult } from '../api/types'
 import EmergencyBanner from './EmergencyBanner.vue'
 import HospitalFinder from '../features/hospitals/HospitalFinder.vue'
+import NearbyEmergencyRooms from '../features/hospitals/NearbyEmergencyRooms.vue'
 import MedicalDisclaimer from './MedicalDisclaimer.vue'
 
 const props = defineProps<{ result: TriageResult }>()
@@ -17,6 +18,7 @@ const department = props.result.recommended_departments[0]
 <template>
   <div class="result">
     <EmergencyBanner v-if="result.emergency && result.emergency_notice" :notice="result.emergency_notice" />
+    <NearbyEmergencyRooms v-if="result.emergency" />
 
     <section class="mp-card">
       <h2>가능성 있는 질환</h2>
