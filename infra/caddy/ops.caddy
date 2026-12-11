@@ -1,0 +1,24 @@
+# Admin UIs (T54): Airflow and the HDFS NameNode UI behind HTTP basic auth on their own domain.
+# Mounted only by infra/docker-compose.pipeline.yml (imported by the main Caddyfile).
+# The password is never stored in plain text: OPS_PASSWORD_HASH is a bcrypt hash from
+#   docker run --rm caddy:2.10.2-alpine caddy hash-password --plaintext '<password>'
+# Docs (caddyserver/website, src/docs/markdown): caddyfile/directives/basic_auth.md,
+#   caddyfile/directives/reverse_proxy.md, caddyfile/concepts.md (environment variables)
+
+{$OPS_DOMAIN} {
+	basic_auth {
+		{$OPS_USER} {$OPS_PASSWORD_HASH}
+	}
+
+	# Airflow runs under /airflow (AIRFLOW__API__BASE_URL), so the prefix is kept.
+	handle /airflow* {
+		reverse_proxy airflow:8080
+	}
+
+	# HDFS NameNode UI (dfshealth.html, explorer.html) uses root paths.
+	handle {
+		reverse_proxy namenode:9870
+	}
+
+	header -Server
+}

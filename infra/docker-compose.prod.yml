@@ -3,8 +3,12 @@
 #   docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train run --rm trainer   # once
 #   docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
 #
-# Only Caddy publishes ports (80, 443). backend:8000, ml-service:8001 and postgres:5432 stay on
-# the compose network. Values come from the repository-root .env (docs/deploy.md "2. .env").
+# Only Caddy publishes ports (80, 443). backend:8000, ml-service:8001, postgres:5432 and redis
+# stay on the compose network. Pipeline (Airflow, Spark, HDFS, T54): add
+# -f infra/docker-compose.pipeline.yml (docs/deploy.md "12. 데이터 파이프라인").
+#
+# mem_limit: measured with the pipeline running on e2-standard-4 sized memory (16 GB),
+# docs/perf/server-memory.md. A container over its limit is restarted; the others keep running. Values come from the repository-root .env (docs/deploy.md "2. .env").
 # Interpolation: docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
 
 name: medipath
@@ -26,6 +30,7 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    mem_limit: 128m
     volumes:
       - caddy-data:/data # certificates: keep across rebuilds (Let's Encrypt rate limits)
       - caddy-config:/config
@@ -46,10 +51,16 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       ML_SERVICE_URL: http://ml-service:8001
       MAPPINGS_DIR: /app/data/mappings
+      # Session scratch (masked evidence until the result, approved 2026-12-11). TTL 30 min.
+      REDIS_URL: redis://redis:6379/0
+      CONSULT_HASH_KEY: ${CONSULT_HASH_KEY:?set CONSULT_HASH_KEY in .env}
+    mem_limit: 512m
     volumes:
       - ../data/mappings:/app/data/mappings:ro
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       ml-service:
         condition: service_healthy
@@ -78,6 +89,7 @@ services:
       LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-8}
       LLM_EXTRACT_TIMEOUT_S: ${LLM_EXTRACT_TIMEOUT_S:-15}
       LLM_EXTRACT_BUDGET_S: ${LLM_EXTRACT_BUDGET_S:-25}
+    mem_limit: 1g
     volumes:
       - models:/app/models:ro # written by the trainer service
       - ../data/mappings:/app/data/mappings:ro
@@ -93,12 +105,36 @@ services:
     env_file: ../.env
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    mem_limit: 512m
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
+      retries: 10
+
+  # Session scratch only (approved 2026-12-11): no disk persistence, 64 MB cap. Every key has a
+  # TTL set by the backend (SCRATCH_TTL_S, 30 min), so a restart only loses unfinished sessions.
+  # Config flags: https://github.com/redis/redis/blob/8.4.0/redis.conf
+  redis:
+    <<: *restart
+    image: redis:8.4.0-alpine
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - volatile-lru
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
       retries: 10
 
   # One-off: download the Kaggle data and train the default model into the `models` volume.

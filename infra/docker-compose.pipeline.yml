@@ -1,0 +1,147 @@
+# MediPath server pipeline (T54): Airflow + Spark (local mode) + HDFS single node.
+# Always used together with the production file, as one project (same network and volumes):
+#
+#   docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml up -d --build
+#   docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml stop airflow datanode namenode
+#
+# Nothing here publishes a public port. Airflow (8080) and the NameNode UI (9870) bind to
+# 127.0.0.1 only; from outside they are reached through Caddy on OPS_DOMAIN with basic auth
+# (infra/caddy/ops.caddy). Guide: docs/deploy.md "12. 데이터 파이프라인".
+#
+# Images (pinned):
+#   apache/hadoop:3.5.0       official ASF image; same Hadoop as the client inside PySpark 4.3.0.
+#     Config through environment (CORE-SITE.XML_*, HDFS-SITE.XML_* -> envtoconf.py) and
+#     ENSURE_NAMENODE_DIR (format once), as in the ASF example:
+#     https://github.com/apache/hadoop/blob/docker-hadoop-3/docker-compose.yaml
+#   medipath-airflow:3.4.0    apache/airflow:3.4.0-python3.12 + Java 21 + PySpark 4.3.0
+#     (pipeline/airflow/Dockerfile, the same image as the T53 retrain DAG).
+# Merging two compose files: https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
+
+x-hdfs-env: &hdfs-env
+  CORE-SITE.XML_fs.defaultFS: hdfs://namenode:8020
+  HDFS-SITE.XML_dfs.namenode.rpc-address: namenode:8020
+  HDFS-SITE.XML_dfs.replication: "1"
+  HDFS-SITE.XML_dfs.namenode.name.dir: /hadoop/dfs/name
+  HDFS-SITE.XML_dfs.datanode.data.dir: /hadoop/dfs/data
+  # Container IPs have no reverse DNS on the compose network.
+  HDFS-SITE.XML_dfs.namenode.datanode.registration.ip-hostname-check: "false"
+
+services:
+  web:
+    environment:
+      OPS_DOMAIN: ${OPS_DOMAIN:?set OPS_DOMAIN in .env (e.g. medi-path-ops.duckdns.org)}
+      OPS_USER: ${OPS_USER:-admin}
+      OPS_PASSWORD_HASH: ${OPS_PASSWORD_HASH:?set OPS_PASSWORD_HASH in .env (docs/deploy.md 12)}
+    volumes:
+      - ./caddy/ops.caddy:/etc/caddy/sites/ops.caddy:ro
+
+  # Named volumes start root-owned; the Hadoop image runs as user hadoop (uid 1001).
+  hdfs-init:
+    image: apache/hadoop:3.5.0
+    user: root
+    command: ["bash", "-c", "mkdir -p /nn /dn && chown -R hadoop:users /nn /dn"]
+    volumes:
+      - hdfs-namenode:/nn
+      - hdfs-datanode:/dn
+    restart: "no"
+
+  namenode:
+    restart: unless-stopped
+    image: apache/hadoop:3.5.0
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      <<: *hdfs-env
+      ENSURE_NAMENODE_DIR: /hadoop/dfs/name # formatted only when this folder is missing
+      HADOOP_HEAPSIZE_MAX: 384m
+    mem_limit: 640m
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - hdfs-namenode:/hadoop/dfs
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeStatus"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  datanode:
+    restart: unless-stopped
+    image: apache/hadoop:3.5.0
+    command: ["hdfs", "datanode"]
+    environment:
+      <<: *hdfs-env
+      HADOOP_HEAPSIZE_MAX: 256m
+    mem_limit: 512m
+    volumes:
+      - hdfs-datanode:/hadoop/dfs
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  # Airflow 3.4 standalone (api-server, scheduler, dag-processor, triggerer in one container,
+  # SQLite metadata) with PySpark local mode in the task processes. Same image and DAG folder as
+  # the T53 retrain DAG (retrain_triage stays manual).
+  #   standalone: https://github.com/apache/airflow/blob/3.4.0/airflow-core/docs/start.rst
+  #   [api] base_url (served under /airflow behind Caddy):
+  #   https://github.com/apache/airflow/blob/3.4.0/airflow-core/src/airflow/config_templates/config.yml
+  airflow:
+    restart: unless-stopped
+    build:
+      context: ../pipeline
+      dockerfile: airflow/Dockerfile
+    image: medipath-airflow:3.4.0
+    command: standalone
+    # The repository checkout is owned by the VM user: AIRFLOW_UID=$(id -u) in .env.
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/medipath/pipeline/airflow/dags
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Seoul
+      AIRFLOW__CORE__PARALLELISM: "2" # one Spark job at a time is enough on one VM
+      # Login is Caddy basic auth on OPS_DOMAIN; the port itself is 127.0.0.1 only.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      AIRFLOW__API__BASE_URL: https://${OPS_DOMAIN}/airflow
+      # Tasks talk to the API server inside the container, not through the public ops domain
+      # (default: derived from base_url, which is behind basic auth). [core] execution_api_server_url
+      AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://localhost:8080/airflow/execution/
+      MEDIPATH_REPO: /opt/medipath
+      PIPELINE_OUT: /opt/medipath/pipeline/out
+      MODELS_DIR: /opt/medipath/ml-service/models
+      RAW_DIR: /opt/medipath/data/raw
+      # daily_consult_report reads Postgres with the backend's credentials (.env)
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-symptom_care}
+      POSTGRES_USER: ${POSTGRES_USER:-symptom_care}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      CONSULT_LAKE: hdfs://namenode:8020/medipath
+      HADOOP_USER_NAME: hadoop # HDFS simple auth: write as the HDFS owner
+      SPARK_DRIVER_MEMORY: 768m
+      RETRAIN_SCHEDULE: ${RETRAIN_SCHEDULE:-}
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../pipeline:/opt/medipath/pipeline
+      - ../data:/opt/medipath/data
+      - ../ml-service/triage:/opt/medipath/ml-service/triage:ro
+      - models:/opt/medipath/ml-service/models # retrain candidates; the service never switches by itself
+      - airflow-home:/opt/airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/airflow/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  hdfs-namenode:
+  hdfs-datanode:
+  airflow-home:
