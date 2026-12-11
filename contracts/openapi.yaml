@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care API
-  version: 0.5.0
+  version: 0.6.0
   summary: 증상 기반 진료과·병원 안내 서비스 공개 API (v0)
   description: |
     증상 기반 진료과·병원 안내 서비스의 공개 API 계약입니다.
@@ -511,6 +511,132 @@ paths:
                 code: hospital_source_unavailable
                 message: 병원 정보를 잠시 불러올 수 없습니다. 잠시 후 다시 시도하세요.
 
+  /api/emergency-rooms:
+    get:
+      tags: [hospitals]
+      operationId: searchEmergencyRooms
+      summary: 가까운 응급실과 실시간 가용 병상
+      description: |
+        좌표 주변 응급실을 가까운 순으로 돌려줍니다(T60). 위급 판정 결과 화면에서 119 안내와 함께 씁니다.
+
+        - **데이터 출처**: 국립중앙의료원 전국 응급의료기관 정보 조회 서비스(공공데이터포털).
+          실시간 가용병상(`getEmrrmRltmUsefulSckbdInfoInqire`)과 응급의료기관 목록(`getEgytListInfoInqire`, 좌표)을 기관 ID(`hpid`)로 합칩니다.
+        - **요청마다 공공 API를 부르지 않습니다.** 수집기가 시도 단위로 주기적으로 받아(서울·경기 10분, 그 밖 60분) Kafka → Flink를 거쳐
+          PostgreSQL에 저장한 값을 읽습니다. 그래서 응답의 병상 수는 `updated_at`(병원이 입력한 시각) 기준이며 실제와 다를 수 있습니다.
+        - 병상 행이 없는 응급실도 목록에 넣고, 병상 수는 `null`, `bed_status: unknown`으로 둡니다(0으로 바꾸지 않음).
+          가용 병상이 음수인 것은 과밀(대기 환자가 병상보다 많음)이며 `bed_status: overcrowded`입니다.
+        - 좌표는 검색에만 쓰고 저장하거나 로그로 남기지 않습니다.
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+          example: 37.4979
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+          example: 127.0276
+        - name: radius
+          in: query
+          required: false
+          description: 검색 반경(미터)
+          schema:
+            type: integer
+            minimum: 1000
+            maximum: 50000
+            default: 10000
+          example: 10000
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+          example: 10
+      responses:
+        '200':
+          description: 거리순 응급실 목록. 반경 안에 없으면 `items`가 빈 배열
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyRoomSearchResponse'
+              examples:
+                nearby:
+                  summary: 병상 정보가 있는 곳, 과밀인 곳, 병상 정보가 없는 곳
+                  value:
+                    total: 3
+                    collected_at: '2026-12-11T14:20:00+09:00'
+                    stale: false
+                    notice: 가용 병상은 실시간과 다를 수 있으니 방문 전에 전화로 확인하세요. 위급하면 바로 119에 연락하세요.
+                    items:
+                      - emergency_room_id: E0000001
+                        name: 예시권역응급센터
+                        level: 권역응급의료센터
+                        address: 서울특별시 예시구 예시로 1
+                        phone: 02-000-1000
+                        er_phone: 02-000-0001
+                        location: {lat: 37.5, lng: 127.03}
+                        distance_m: 420
+                        bed_status: available
+                        beds: {available: 14, total: 28, pediatric_available: 3}
+                        equipment: {ct: true, mri: true, angiography: true, ventilator: true}
+                        ambulance: true
+                        updated_at: '2026-12-11T14:15:00+09:00'
+                      - emergency_room_id: E0000002
+                        name: 예시지역응급센터
+                        level: 지역응급의료센터
+                        address: 서울특별시 예시구 예시로 2
+                        phone: 02-000-2000
+                        er_phone: 02-000-0002
+                        location: {lat: 37.51, lng: 127.04}
+                        distance_m: 1530
+                        bed_status: overcrowded
+                        beds: {available: -3, total: 12, pediatric_available: null}
+                        equipment: {ct: true, mri: false, angiography: null, ventilator: null}
+                        ambulance: false
+                        updated_at: '2026-12-11T14:02:00+09:00'
+                      - emergency_room_id: E0000004
+                        name: 예시응급의료기관
+                        level: 지역응급의료기관
+                        address: 서울특별시 예시구 예시로 4
+                        phone: 02-000-4000
+                        er_phone: 02-000-0004
+                        location: {lat: 37.52, lng: 127.05}
+                        distance_m: 2870
+                        bed_status: unknown
+                        beds: {available: null, total: null, pediatric_available: null}
+                        equipment: {ct: null, mri: null, angiography: null, ventilator: null}
+                        ambulance: null
+                        updated_at: null
+                none_nearby:
+                  summary: 반경 안에 응급실 없음
+                  value:
+                    total: 0
+                    collected_at: '2026-12-11T14:20:00+09:00'
+                    stale: false
+                    notice: 가용 병상은 실시간과 다를 수 있으니 방문 전에 전화로 확인하세요. 위급하면 바로 119에 연락하세요.
+                    items: []
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          description: 아직 수집된 응급실 데이터가 없음(수집기가 한 번도 저장하지 못함)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: emergency_source_unavailable
+                message: 응급실 정보를 잠시 불러올 수 없습니다. 위급하면 바로 119에 연락하세요.
+
 components:
   parameters:
     SessionId:
@@ -990,3 +1116,106 @@ components:
         notice:
           type: string
           description: 목록 위에 항상 보여 줄 안내(진료시간 변동 가능, 방문 전 전화 확인, 응급 시 119)
+
+    EmergencyBeds:
+      type: object
+      description: 응급실 병상 수. 병상 행이 없으면 모두 null
+      required: [available, total, pediatric_available]
+      properties:
+        available:
+          type: [integer, 'null']
+          description: 응급실 일반 가용 병상(`hvec`). 음수이면 과밀
+        total:
+          type: [integer, 'null']
+          description: 응급실 일반 기준 병상(`hvs01`)
+        pediatric_available:
+          type: [integer, 'null']
+          description: 소아 응급 가용 병상(`hv28`)
+
+    EmergencyRoom:
+      type: object
+      required:
+        - emergency_room_id
+        - name
+        - level
+        - address
+        - phone
+        - er_phone
+        - location
+        - distance_m
+        - bed_status
+        - beds
+        - equipment
+        - ambulance
+        - updated_at
+      properties:
+        emergency_room_id:
+          type: string
+          description: NMC 기관 ID(`hpid`)
+        name:
+          type: string
+          description: 기관명(`dutyName`)
+        level:
+          type: [string, 'null']
+          description: 응급의료기관 분류(`dutyEmclsName`). 예 권역응급의료센터, 지역응급의료센터, 지역응급의료기관
+        address:
+          type: string
+        phone:
+          type: [string, 'null']
+          description: 대표전화(`dutyTel1`)
+        er_phone:
+          type: [string, 'null']
+          description: 응급실 전화(`dutyTel3`). 화면은 이 번호를 먼저 보여 줍니다
+        location:
+          $ref: '#/components/schemas/LatLng'
+        distance_m:
+          type: integer
+          minimum: 0
+          description: 요청 좌표에서의 직선거리(하버사인, 미터)
+        bed_status:
+          type: string
+          enum: [available, full, overcrowded, unknown]
+          description: |
+            `beds.available`로 정합니다. 1 이상 available, 0 full, 음수 overcrowded, null unknown
+        beds:
+          $ref: '#/components/schemas/EmergencyBeds'
+        equipment:
+          type: object
+          description: 장비 가용 여부(`hvctayn`, `hvmriayn`, `hvangioayn`, `hvventiayn`). Y는 true, N은 false, 정보 없음은 null
+          required: [ct, mri, angiography, ventilator]
+          properties:
+            ct: {type: [boolean, 'null']}
+            mri: {type: [boolean, 'null']}
+            angiography: {type: [boolean, 'null']}
+            ventilator: {type: [boolean, 'null']}
+        ambulance:
+          type: [boolean, 'null']
+          description: 구급차 가용(`hvamyn`)
+        updated_at:
+          type: [string, 'null']
+          format: date-time
+          description: 병원이 병상 정보를 입력한 시각(`hvidate`, +09:00). 병상 행이 없으면 null
+
+    EmergencyRoomSearchResponse:
+      type: object
+      required: [total, items, collected_at, stale, notice]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+          description: 반경 안 응급실 수(`limit`과 무관)
+        items:
+          type: array
+          description: 가까운 순, 최대 `limit`개
+          items:
+            $ref: '#/components/schemas/EmergencyRoom'
+        collected_at:
+          type: string
+          format: date-time
+          description: 이 지역 데이터를 서버가 마지막으로 수집해 저장한 시각(+09:00)
+        stale:
+          type: boolean
+          description: '`collected_at`이 수집 주기의 2배보다 오래되었으면 true. 화면은 "정보가 오래되었을 수 있음"을 함께 보여 줍니다'
+        notice:
+          type: string
+          description: 목록 위에 항상 보여 줄 안내(실시간과 다를 수 있음, 방문 전 전화 확인, 위급하면 119)
