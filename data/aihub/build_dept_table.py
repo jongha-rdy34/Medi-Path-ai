@@ -28,6 +28,7 @@ from pathlib import Path
 from _input import AihubInputError, iter_json_docs
 
 DEFAULT_OUT = Path(__file__).resolve().parent / "out"
+HIRA_MAP = Path(__file__).resolve().parents[1] / "mappings" / "aihub_department_to_hira.csv"
 DEPT_FILE = "aihub_disease_department_counts.csv"
 INTENT_FILE = "aihub_disease_intention_counts.csv"
 
@@ -37,10 +38,39 @@ def normalize_department(name: str) -> str:
     return re.sub(r"\s+", "", name or "")
 
 
-def build_tables(source: Path):
+def known_departments(path: Path = HIRA_MAP) -> set[str]:
+    """Single department names from the AI Hub -> HIRA table (compound and invalid rows left out)."""
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        return {
+            normalize_department(r["aihub_department"])
+            for r in csv.DictReader(f)
+            if r.get("kind", "") not in ("compound", "invalid")
+        }
+
+
+def split_department(name: str, known: set[str]) -> list[str]:
+    """'소화기내과가정의학과' -> ['소화기내과', '가정의학과'] when the whole name is a run of known
+    department names (2026-12-10: AI Hub has a few glued names). Otherwise the name stays whole."""
+    if not name or name in known:
+        return [name]
+    best: dict[int, list[str]] = {0: []}  # end index -> fewest parts covering name[:end]
+    for end in range(1, len(name) + 1):
+        for start in range(end):
+            part = name[start:end]
+            if start in best and part in known:
+                cand = best[start] + [part]
+                if end not in best or len(cand) < len(best[end]):
+                    best[end] = cand
+    parts = best.get(len(name))
+    return parts if parts and len(parts) > 1 else [name]
+
+
+def build_tables(source: Path, known: set[str] | None = None):
     """Returns (department counts, intention counts, stats). Unreadable files are skipped.
 
-    `source`: answers folder, .zip, or any one of the split parts (VL.zip.part0 ...)."""
+    `source`: answers folder, .zip, or any one of the split parts (VL.zip.part0 ...).
+    Glued names ('소화기내과가정의학과') are split into the known departments they are made of."""
+    known = known_departments() if known is None else known
     dept: Counter = Counter()
     intent: Counter = Counter()
     stats = {"files": 0, "answers": 0, "skipped": 0}
@@ -58,7 +88,13 @@ def build_tables(source: Path):
             stats["skipped"] += 1
             continue
         stats["answers"] += 1
-        for d in dict.fromkeys(normalize_department(x) for x in departments if x):
+        names = (
+            part
+            for x in departments
+            if x
+            for part in split_department(normalize_department(x), known)
+        )
+        for d in dict.fromkeys(names):
             dept[(kor, eng, category, d)] += 1
         intent[(kor, (doc.get("intention") or "").strip())] += 1
     return dept, intent, stats

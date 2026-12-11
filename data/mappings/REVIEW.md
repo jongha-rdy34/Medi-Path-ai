@@ -61,8 +61,8 @@ AI Hub 「초거대 AI 헬스케어 질의응답 데이터」 답변의 진료�
 
 절차
 1. [x] Colab에서 `notebooks/aihub_01_download_and_tables.ipynb` 실행 → `aihub_mapping_check.md`, `gpt_crosscheck_table.md`, `unmapped_aihub_departments.csv` 생성
-2. [ ] `unmapped_aihub_departments.csv`에 나온 세분 진료과를 `aihub_department_to_hira.csv`에 추가(애매하면 `review=check`)하고 다시 실행
-3. [ ] `aihub_mapping_check.md`(41개 질환 집계 요약)를 `docs/perf/aihub-mapping-check.md`에 붙여 커밋
+2. [x] `unmapped_aihub_departments.csv`에 나온 세분 진료과를 `aihub_department_to_hira.csv`에 추가(애매하면 `review=check`)하고 다시 실행 · _2026-12-10 31개 추가(`kind`: typo/variant/compound/invalid). 다시 실행은 사용자_
+3. [x] `aihub_mapping_check.md`(41개 질환 집계 요약)를 `docs/perf/aihub-mapping-check.md`에 붙여 커밋 · _2026-12-10 요약만. 다시 실행하면 표 전체로 바꿈_
 4. [ ] 불일치(N)·대안 일치(alt)·AI Hub 최다 비율 0.6 미만·매칭 없음 항목을 GPT로 교차 검증(`docs/review/gpt-crosscheck-prompt.md`)
 5. [ ] 아래 표에 GPT 의견을 옮기고, 사람이 최종 진료과를 정한 뒤 `disease_department.csv`를 고침(근거 URL 포함)
 
@@ -90,7 +90,9 @@ AI Hub 「초거대 AI 헬스케어 질의응답 데이터」 답변의 진료�
 | `drug_reaction` 약물 이상반응 | 14 피부과(대안 01, 24) | (실행 후) | | [ ] |
 | (실행 후 불일치·애매 항목 추가) | | | | [ ] |
 
-`aihub_department_to_hira.csv`에서 `review=check`인 대응(알레르기내과, 혈관외과, 소아외과, 구강악안면외과)도 이때 확정합니다.
+`aihub_department_to_hira.csv`에서 `review=check`인 대응(알레르기내과, 혈관외과, 소아외과, 구강악안면외과, 2026-12-10 추가: 소아정형외과·소아내분비대사과·소아정신과·소아신경과·신생아과 → 11, 안경 → 제외 또는 12)도 이때 확정합니다.
+
+**최종 칸 기록 방법**: 위 GPT 의견표 각 행의 마지막 칸에 `최종: 유지` 또는 `최종: 01로 변경`처럼 적어 주세요. 엔지니어링 agent는 "최종"이 적힌 변경만 `disease_department.csv`에 반영합니다(2026-12-10 기준 기록 없음 → 변경 없음).
 
 ## 1. 판단이 갈리는 항목 (먼저 보세요)
 
