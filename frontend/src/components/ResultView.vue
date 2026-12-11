@@ -3,6 +3,7 @@ import type { Likelihood, TriageResult } from '../api/types'
 import EmergencyBanner from './EmergencyBanner.vue'
 import HospitalFinder from '../features/hospitals/HospitalFinder.vue'
 import MedicalDisclaimer from './MedicalDisclaimer.vue'
+import ResultFeedback from './ResultFeedback.vue'
 
 const props = defineProps<{ result: TriageResult }>()
 // Users see a likelihood label, never a percentage (2026-11-15). The backend picks the label.
@@ -46,6 +47,9 @@ const department = props.result.recommended_departments[0]
 
     <!-- Emergency (decision A, 2026-11-12): no hospital list; the banner offers 119 and the e-gen ER finder. -->
     <HospitalFinder v-if="department && !result.emergency" :department="department.code" />
+
+    <!-- Feedback (D): not on an emergency result, where the only action is 119 / the ER. -->
+    <ResultFeedback v-if="!result.emergency" :session-id="result.session_id" />
 
     <MedicalDisclaimer :text="result.disclaimer" />
   </div>

@@ -1,4 +1,12 @@
-import type { ApiError, MessageResponse, Session, TriageResult } from './types'
+import type {
+  ApiError,
+  ConsentResponse,
+  FeedbackRequest,
+  FeedbackResponse,
+  MessageResponse,
+  Session,
+  TriageResult,
+} from './types'
 
 const BASE = import.meta.env.VITE_API_BASE_URL ?? ''
 
@@ -29,4 +37,14 @@ export const api = {
       body: JSON.stringify({ text }),
     }),
   getResult: (resultUrl: string) => request<TriageResult>(resultUrl),
+  sendFeedback: (sessionId: string, body: FeedbackRequest) =>
+    request<FeedbackResponse>(`/api/triage/sessions/${sessionId}/feedback`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  sendConsent: (sessionId: string, allow: boolean) =>
+    request<ConsentResponse>(`/api/triage/sessions/${sessionId}/consent`, {
+      method: 'POST',
+      body: JSON.stringify({ allow }),
+    }),
 }

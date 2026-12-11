@@ -213,5 +213,12 @@
   "resultNotReady": {
     "code": "result_not_ready",
     "message": "추가 질문에 먼저 답해 주세요."
+  },
+  "feedback": {
+    "saved": true,
+    "ask_consent": true
+  },
+  "consent": {
+    "saved": true
   }
 }

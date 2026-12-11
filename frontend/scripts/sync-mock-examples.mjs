@@ -20,6 +20,9 @@ export function extractExamples(contractText) {
     message: { needsMoreInfo: msg.needsMoreInfo.value, resultReady: msg.resultReady.value, emergency: msg.emergency.value },
     result: { normal: result.normal.value, emergency: result.emergency.value },
     resultNotReady: json(paths['/api/triage/sessions/{session_id}/result'].get, '409').example,
+    // 0.6.0: result feedback and the consent answer
+    feedback: json(paths['/api/triage/sessions/{session_id}/feedback'].post, '200').example,
+    consent: json(paths['/api/triage/sessions/{session_id}/consent'].post, '200').example,
   }
 }
 

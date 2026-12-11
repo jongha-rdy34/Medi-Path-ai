@@ -151,3 +151,33 @@ test('department quick pick -> hospitals at once, no triage call, back to start'
   // No session, no symptom extraction, no classifier: the backend LLM was never reached.
   expect(triageCalls).toEqual([])
 })
+
+test('feedback: 2 points -> consent question -> allow, against the real backend (D)', async ({ page }) => {
+  await fakeHospitalSearch(page)
+  await page.goto('/')
+  await page.getByLabel('증상 입력').fill('무릎이랑 고관절이 쑤시고 걸을 때 더 아파요')
+  await page.getByRole('button', { name: '보내기' }).click()
+
+  const box = page.locator('[data-test="result-feedback"]')
+  await expect(box.getByText('도움이 됐나요?')).toBeVisible()
+  await box.getByRole('radio', { name: /^2/ }).click()
+  await box.locator('select[data-test="visited"]').selectOption('05')
+  await expect(box.locator('textarea')).toHaveAttribute(
+    'placeholder',
+    '앱 사용 의견을 적어 주세요(증상·개인정보는 적지 마세요)',
+  )
+  await box.locator('textarea').fill('글씨가 조금 작아요')
+  // Five ratings fit on a 320px-wide phone (iPhone SE): nothing sticks out of the page.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  )
+  const feedback = page.waitForResponse((r) => r.url().endsWith('/feedback'))
+  await box.getByRole('button', { name: '의견 보내기' }).click()
+  expect(await (await feedback).json()).toEqual({ saved: true, ask_consent: true })
+
+  await expect(box).toContainText('입력하신 문장을 서비스 개선에 사용해도 될까요? (개인정보는 자동으로 가려집니다)')
+  const consent = page.waitForResponse((r) => r.url().endsWith('/consent'))
+  await box.getByRole('button', { name: '허용' }).click()
+  expect(await (await consent).json()).toEqual({ saved: true })
+  await expect(box.locator('[data-test="feedback-thanks"]')).toBeVisible()
+})
