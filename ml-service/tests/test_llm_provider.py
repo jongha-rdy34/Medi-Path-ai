@@ -450,6 +450,8 @@ def test_extract_schema_and_prompt_ask_for_evidence():
     assert item["properties"]["evidence"] == {"type": "string"}
     assert set(item["required"]) == {"symptom_id", "evidence"}
     assert "evidence" in EXTRACT_INSTRUCTION
+
+
 # "잘 모르겠어요" chip (2026-12-11): a question answered with it is left out before extraction,
 # so the symptom named in the question is never extracted (Gemini did so in 1 of 4 cases).
 def test_dont_know_answers_are_dropped_before_extraction():
