@@ -20,6 +20,7 @@ import hashlib
 import json
 import math
 import time
+from collections import Counter
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -49,7 +50,11 @@ class CachedExtractor:
         self.dir = cache_dir / run_tag(provider)
 
     def _path(self, text: str) -> Path:
-        return self.dir / (hashlib.sha256(text.encode("utf-8")).hexdigest() + ".json")
+        # The prompt and schema are part of the key: a prompt change never reuses old answers.
+        from llm import gemini
+
+        key = f"{gemini.EXTRACT_INSTRUCTION}\n{text}"
+        return self.dir / (hashlib.sha256(key.encode("utf-8")).hexdigest() + ".json")
 
     def planned_calls(self, cases: list[dict]) -> int:
         return sum(not self._path(c["text"]).exists() for c in cases)
@@ -60,6 +65,7 @@ class CachedExtractor:
         if path.exists():
             data = json.loads(path.read_text(encoding="utf-8"))
             data["symptoms"] = [Symptom(**s) for s in data["symptoms"]]
+            data.setdefault("dropped", {})
             return Extraction(**data), False
         extraction = self.provider.extract_symptoms(text)
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -117,6 +123,8 @@ def summarize(rows: list[dict], price_in: float | None, price_out: float | None)
         "cost_per_1k_calls_usd": cost,
         "risk_factor_ids_in_raw_output": sum(i in RISK_FACTORS for i in raw_ids),
         "emergency_suspected_cases": sum(e.emergency_suspected for e in ex),
+        # symptoms left out because their evidence was not in the input (2026-12-11)
+        "dropped_symptoms": dict(sum((Counter(e.dropped) for e in ex), Counter())),
     }
 
 

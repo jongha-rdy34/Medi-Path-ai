@@ -63,6 +63,7 @@ def is_timeout(exc: BaseException) -> bool:
 EXTRACT_INSTRUCTION = """너는 증상 안내 서비스의 증상 구조화 도우미다. 진단을 하지 않는다.
 사용자가 한국어로 쓴 증상 문장에서, 아래 사전에 있는 증상만 골라 symptom_id로 돌려준다.
 - 문장에 실제로 나온 증상만 고른다. 추측해서 더하지 않는다.
+- 증상마다 evidence에 그 증상의 근거가 된 부분을 입력 문장에서 고치지 말고 그대로 복사한다. 이어진 한 부분만 짧게(30자 이내) 복사하고, 말줄임표(...)로 여러 부분을 잇지 않는다. 근거를 문장에서 찾을 수 없으면 그 증상은 고르지 않는다.
 - 같은 뜻이면 사전의 동의어를 참고해 가장 가까운 하나를 고른다.
 - "심하다", "참을 수 없다" 같은 표현이 있으면 severity를 severe로, 기간이 나오면 duration_days(오늘=0)를 채운다.
 - 가슴 통증, 호흡곤란, 의식 저하, 한쪽 마비, 피를 토함처럼 위급할 수 있으면 emergency_suspected를 true로 하고 이유를 짧게 쓴다.
@@ -227,8 +228,9 @@ class GeminiProvider:
                             "symptom_id": {"type": "string"},
                             "severity": {"type": "string", "enum": ["mild", "moderate", "severe"]},
                             "duration_days": {"type": "integer", "minimum": 0},
+                            "evidence": {"type": "string"},
                         },
-                        "required": ["symptom_id"],
+                        "required": ["symptom_id", "evidence"],
                     },
                 },
                 "emergency_suspected": {"type": "boolean"},
@@ -270,8 +272,10 @@ class GeminiProvider:
             return Extraction(
                 symptoms=[], parsed=False, latency_s=latency, served_model=self.last_model, **tokens
             )
+        dropped: dict = {}
         return Extraction(
-            symptoms=sanitize_symptoms(data.get("symptoms"), set(self.vocab)),
+            symptoms=sanitize_symptoms(data.get("symptoms"), set(self.vocab), text, dropped),
+            dropped=dropped,
             emergency_suspected=bool(data.get("emergency_suspected")),
             emergency_reason=data.get("emergency_reason") or None,
             latency_s=latency,

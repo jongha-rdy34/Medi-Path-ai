@@ -49,8 +49,12 @@ class _Base:
 class HttpLLMClient(_Base):
     def extract_symptoms(self, text: str) -> Extracted:
         data = _post(self.base_url, "/llm/extract", {"text": text}, self.timeout)
+        # evidence (contract 0.6.0) is split off: symptoms stay SymptomObservation.
+        symptoms = [{k: v for k, v in s.items() if k != "evidence"} for s in data["symptoms"]]
+        evidence = {s["symptom_id"]: s["evidence"] for s in data["symptoms"] if s.get("evidence")}
         return Extracted(
-            symptoms=data["symptoms"],
+            symptoms=symptoms,
+            evidence=evidence,
             emergency_suspected=data["emergency_suspected"],
             emergency_reason=data.get("emergency_reason"),
         )

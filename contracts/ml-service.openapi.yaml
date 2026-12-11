@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care ml-service (internal)
-  version: 0.5.0
+  version: 0.6.0
   summary: 백엔드 → ml-service 내부 계약 (v0, T30에서 LLM·위급 판정 추가)
   description: |
     backend-api가 호출하는 triage-model 추론 서버(FastAPI)의 내부 계약입니다. 외부에 공개하지 않습니다.
@@ -118,8 +118,11 @@ paths:
                 symptoms:
                   - symptom_id: high_fever
                     duration_days: 1
+                    evidence: 어제부터 열이 나고
                   - symptom_id: cough
+                    evidence: 기침
                   - symptom_id: phlegm
+                    evidence: 가래가 나와요
                 emergency_suspected: false
                 emergency_reason: null
                 model: gemini-3.5-flash-lite
@@ -307,7 +310,7 @@ components:
           type: array
           maxItems: 30
           items:
-            $ref: './openapi.yaml#/components/schemas/SymptomObservation'
+            $ref: '#/components/schemas/ExtractedSymptom'
         emergency_suspected:
           type: boolean
         emergency_reason:
@@ -315,6 +318,30 @@ components:
         model:
           type: string
           description: 실제로 응답한 모델(기본 또는 대체)
+
+    ExtractedSymptom:
+      type: object
+      description: |
+        (0.6.0 추가) SymptomObservation과 같은 필드에 근거 조각 `evidence`를 더한 것.
+        backend는 `evidence`를 떼어 낸 뒤 SymptomObservation만 화면·예측·안전 확인에 씁니다.
+      required: [symptom_id]
+      additionalProperties: false
+      properties:
+        symptom_id:
+          $ref: './openapi.yaml#/components/schemas/SymptomId'
+        severity:
+          type: string
+          enum: [mild, moderate, severe]
+        duration_days:
+          type: integer
+          minimum: 0
+        evidence:
+          type: string
+          maxLength: 30
+          description: |
+            이 증상의 근거가 된 입력 문장의 연속 부분(공백만 다를 수 있음, 30자 이내).
+            입력에 없는 근거를 낸 증상은 ml-service가 버립니다(환각 방지). 사용자에게 보여 주지 않고,
+            저장할 때는 개인정보를 가린 뒤 저장하며, LLM에 다시 보내지 않습니다.
 
     QuestionsRequest:
       type: object

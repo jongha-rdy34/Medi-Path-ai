@@ -7,6 +7,7 @@ so Gemini and a local LoRA model (T52) are swapped by configuration.
 from __future__ import annotations
 
 import csv
+import logging
 import os
 import re
 from dataclasses import dataclass, field
@@ -15,12 +16,17 @@ from typing import Protocol
 
 from triage.data import RISK_FACTORS
 
+log = logging.getLogger(__name__)
+
 # data/mappings (T11). Containers mount it and set MAPPINGS_DIR (infra/docker-compose.yml).
 MAPPINGS_DIR = Path(
     os.environ.get("MAPPINGS_DIR", Path(__file__).resolve().parents[2] / "data" / "mappings")
 )
 SYMPTOMS_CSV = MAPPINGS_DIR / "symptoms.csv"
 SEVERITIES = ("mild", "moderate", "severe")
+# Evidence (2026-12-11): the input span each symptom was read from. Kept at most this long; the
+# stored copy is masked first (privacy rule of 2026-12-11), and it is never sent to an LLM again.
+EVIDENCE_MAX = 30
 
 # Questions about risk factors (on hold, SPEC section 6) or identity are never asked.
 BLOCKED_QUESTION_TERMS = (
@@ -58,6 +64,7 @@ class Symptom:
     symptom_id: str
     severity: str | None = None
     duration_days: int | None = None
+    evidence: str | None = None
 
 
 @dataclass
@@ -71,6 +78,8 @@ class Extraction:
     prompt_tokens: int = 0
     output_tokens: int = 0
     raw: dict = field(default_factory=dict)
+    # Symptoms left out because their evidence was missing or not in the input: cause -> count.
+    dropped: dict = field(default_factory=dict)
 
 
 class LLMProvider(Protocol):
@@ -99,20 +108,47 @@ def load_symptom_dictionary(path: Path = SYMPTOMS_CSV) -> dict[str, str]:
         return out
 
 
-def sanitize_symptoms(items: list, allowed: set[str]) -> list[Symptom]:
-    """Keep known, non-risk-factor ids once each; drop invalid severity/duration."""
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", "", text)
+
+
+def sanitize_symptoms(
+    items: list, allowed: set[str], text: str | None = None, dropped: dict | None = None
+) -> list[Symptom]:
+    """Keep known, non-risk-factor ids once each; drop invalid severity/duration.
+
+    With `text`, every symptom must quote its evidence: a span of the input (compared with all
+    whitespace removed, so spacing differences do not matter). A symptom without evidence, or
+    whose evidence is not in the input, is dropped as a likely hallucination. Only the cause
+    code is logged and counted in `dropped`, never the text."""
     seen, out = set(), []
+    haystack = _squash(text) if text is not None else None
     for item in items if isinstance(items, list) else []:
         if not isinstance(item, dict):
             continue
         sid = item.get("symptom_id")
         if sid not in allowed or sid in RISK_FACTORS or sid in seen:
             continue
+        evidence = item.get("evidence")
+        evidence = evidence.strip() if isinstance(evidence, str) else ""
+        if haystack is not None:
+            cause = (
+                "evidence_missing"
+                if not evidence
+                else None
+                if _squash(evidence) in haystack
+                else "evidence_not_in_input"
+            )
+            if cause:
+                log.info("symptom_dropped cause=%s", cause)
+                if dropped is not None:
+                    dropped[cause] = dropped.get(cause, 0) + 1
+                continue
         seen.add(sid)
         severity = item.get("severity") if item.get("severity") in SEVERITIES else None
         days = item.get("duration_days")
         days = days if isinstance(days, int) and not isinstance(days, bool) and days >= 0 else None
-        out.append(Symptom(sid, severity, days))
+        out.append(Symptom(sid, severity, days, evidence[:EVIDENCE_MAX] or None))
     return out
 
 

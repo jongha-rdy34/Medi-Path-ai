@@ -184,6 +184,7 @@ def llm_extract(body: ExtractRequest, request: Request) -> dict | JSONResponse:
                     ("symptom_id", s.symptom_id),
                     ("severity", s.severity),
                     ("duration_days", s.duration_days),
+                    ("evidence", s.evidence),
                 )
                 if v is not None
             }
