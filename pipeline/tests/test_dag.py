@@ -45,3 +45,22 @@ def test_weekly_schedule_when_configured(monkeypatch, tmp_path):
     weekly = DagBag(dag_folder=str(DAGS)).dags["retrain_triage"]
     assert type(weekly.timetable).__name__ == "CronTriggerTimetable"
     assert weekly.timetable.expression == "0 3 * * 1"
+
+
+@pytest.fixture(scope="module")
+def consult_dag(tmp_path_factory):
+    import os
+
+    os.environ.setdefault("AIRFLOW_HOME", str(tmp_path_factory.mktemp("airflow")))
+    from airflow.dag_processing.dagbag import DagBag
+
+    bag = DagBag(dag_folder=str(DAGS))
+    assert bag.import_errors == {}, bag.import_errors
+    return bag.dags["daily_consult_report"]
+
+
+def test_daily_consult_report_shape(consult_dag):
+    assert [t.task_id for t in consult_dag.topological_sort()] == ["store", "report", "purge"]
+    assert consult_dag.timetable.expression == "0 1 * * *"
+    assert str(consult_dag.timezone.name) == "Asia/Seoul"
+    assert consult_dag.catchup is False and consult_dag.max_active_runs == 1
