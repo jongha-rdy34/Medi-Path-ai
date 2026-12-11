@@ -33,7 +33,7 @@ python data/scripts/check_mappings.py   # source_url이 빈 질환은 경고로 
 - 안내 문구(`backend/triage/service.py`의 `RARE_NOTES`)
   - `travel`: "국내에서는 드문 질환입니다. 최근 해외여행(특히 동남아·아프리카 등) 이력이 있다면 의료진에게 꼭 알려 주세요."
   - `travel_or_border`: "국내에서는 드문 질환입니다. 최근 해외여행이나 휴전선 인근 지역(인천·경기·강원 북부) 방문 이력이 있다면 의료진에게 꼭 알려 주세요."
-- [ ] 목록과 문구를 확정해 주세요(추가·삭제는 파일만 고치면 됩니다. 새 문구 키는 코드에도 추가 필요)
+- [x] 목록과 문구를 확정해 주세요(추가·삭제는 파일만 고치면 됩니다. 새 문구 키는 코드에도 추가 필요)
 - [x] 가중치 기본값 확정: **0.5** (사용자 확정 2026-11-15, 비교표: `docs/perf/rare-disease-weight.md`)
 
 ## 0-1. 심평원 ↔ NMC 진료과 코드 대응 (`departments.csv`의 `nmc_code`)
@@ -53,7 +53,46 @@ python data/scripts/check_mappings.py   # source_url이 빈 질환은 경고로 
 
 - 대응 없음(빈칸): 00 일반의, 20 결핵과, 25 직업환경의학과, 26 예방의학과
 - NMC에만 있음: D034 구강악안면외과(우리 표에 없음, 치과 계열이라 MVP 범위 밖)
-- [ ] 위 대응을 확인해 주세요. `python data/scripts/check_mappings.py`가 형식·중복·코드표 존재를 검사합니다.
+- [x] 위 대응을 확인해 주세요. `python data/scripts/check_mappings.py`가 형식·중복·코드표 존재를 검사합니다.
+
+## 0-3. AI Hub 대조 → GPT 교차 검증 → 사람 최종 판단 (2026-12-09)
+
+AI Hub 「초거대 AI 헬스케어 질의응답 데이터」 답변의 진료과 분포로 우리 매핑(`disease_department.csv`)을 대조합니다. **데이터와 원문은 저장소에 두지 않고**(Colab·Drive), 집계만 봅니다.
+
+절차
+1. [x] Colab에서 `notebooks/aihub_01_download_and_tables.ipynb` 실행 → `aihub_mapping_check.md`, `gpt_crosscheck_table.md`, `unmapped_aihub_departments.csv` 생성
+2. [x] `unmapped_aihub_departments.csv`에 나온 세분 진료과를 `aihub_department_to_hira.csv`에 추가(애매하면 `review=check`)하고 다시 실행 · _2026-12-10 31개 추가(`kind`: typo/variant/compound/invalid). 다시 실행은 사용자_
+3. [x] `aihub_mapping_check.md`(41개 질환 집계 요약)를 `docs/perf/aihub-mapping-check.md`에 붙여 커밋 · _2026-12-10 요약만. 다시 실행하면 표 전체로 바꿈_
+4. [ ] 불일치(N)·대안 일치(alt)·AI Hub 최다 비율 0.6 미만·매칭 없음 항목을 GPT로 교차 검증(`docs/review/gpt-crosscheck-prompt.md`)
+5. [ ] 아래 표에 GPT 의견을 옮기고, 사람이 최종 진료과를 정한 뒤 `disease_department.csv`를 고침(근거 URL 포함)
+
+주의: AI Hub 라벨에도 잡음이 있습니다(샘플에 "HIV 감염 → 피부과"). AI Hub 최다 진료과가 곧 정답은 아닙니다.
+
+| 질환 | 우리 진료과 | AI Hub 최다(비율) | GPT 의견(진료과·확신도) | 최종 |
+|---|---|---|---|---|
+| 질환 | 처음 방문할 진료과 | 대안 | 근거 | 확신도 | 우리 진료과 판단 |
+|---|---|---|---|---|---|
+| 곰팡이 감염 / Fungal infection | 피부과 | 내과 | **피부·손발톱의 표재성 감염이라는 전제**에서는 가려움·각질·손발톱 변화 등을 평가하는 피부과가 적절합니다. 내과 비율이 높더라도 감염 부위를 우선해야 하며, 장기·전신 진균감염까지 포함한 명칭이라면 내과가 적절합니다. [서울아산병원](https://www.amc.seoul.kr/asan/healthinfo/disease/diseaseDetail.do?contentId=31546) | 보통 | 유지 |
+| 알레르기 / Allergy | 내과 | 이비인후과, 피부과 | 부위가 명시되지 않은 성인 알레르기는 내과에서 전반적으로 평가하고, 콧물·재채기 중심이면 이비인후과, 발진·가려움 중심이면 피부과도 적절합니다. 따라서 포괄적인 ‘알레르기’를 이비인후과로 고정하는 것은 범위가 좁습니다. [서울아산병원](https://www.amc.seoul.kr/asan/departments/deptDetail.do?hpCd=D173&moduleMenuId=2649) | 보통 | 변경 권장 |
+| 역류성 식도염 / GERD | 내과 | 가정의학과 | 속쓰림·신물 역류 등 식도·위장 증상을 평가하는 내과가 적절합니다. 데이터의 가정의학과도 타당한 초진 경로이므로, 그 비율만으로 내과를 변경할 이유는 없습니다. [서울아산병원](https://www.amc.seoul.kr/asan/healthinfo/disease/diseaseDetail.do?contentId=31526) | 높음 | 유지 |
+| 만성 담즙정체 / Chronic cholestasis | 내과 | 가정의학과 | 황달·가려움·간담도 검사 이상에 대해 간질환과 담도 폐쇄 등의 원인을 구분해야 하므로 내과가 우선입니다. ‘만성 담즙정체’는 원인이 다양한 상태명으로, 담낭염과 동일하게 취급하면 안 됩니다. [분당서울대학교병원](https://www.snubh.org/dh/main/index.do?DP_CD=RDC&MENU_ID=003005) | 높음 | 유지 |
+| 후천성 면역결핍증 / AIDS | 내과 | 가정의학과 | 발열·체중감소·반복 감염 등 전신 증상과 HIV 관련 검사·치료를 연결하는 내과가 적절합니다. 피부과 비율이 높아도 발진 등 피부 증상의 진료와 전신 감염 관리는 구분해야 합니다. [서울아산병원](https://www.amc.seoul.kr/asan/departments/deptDetail.do?hpCd=D004&moduleMenuId=4268&type=K) | 높음 | 유지 |
+| 위장염 / Gastroenteritis | 내과 | 가정의학과 | 설사·구토·복통과 탈수 여부를 평가하는 내과가 일반적인 성인 초진 경로입니다. 수분 섭취가 불가능하거나 심한 탈수·의식저하가 있으면 응급의학과로 안내합니다. [서울아산병원](https://ent.amc.seoul.kr/asan/healthinfo/disease/diseaseDetail.do?contentId=31725) | 높음 | 유지 |
+| 경추증 / Cervical spondylosis | 정형외과 | 신경외과, 재활의학과 | 퇴행성 경추 변화에 따른 목·어깨 통증과 팔 저림은 정형외과에서 처음 평가받기 적절합니다. 신경 압박이 의심되면 신경외과, 보존적 치료가 중심이면 재활의학과도 가능합니다. [서울대학교병원](https://search.snuh.org/m/search/search.jsp?detailView=none&searchTarget=re_doctor&wnquery=%EC%B2%99%EC%B6%94%EC%A7%88%ED%99%98) | 높음 | 유지 |
+| 뇌출혈 / Cerebral hemorrhage | **응급의학과** | 신경외과, 신경과 — 응급실 협진 | 갑작스러운 심한 두통·한쪽 마비·언어장애·의식저하는 **119를 통해 즉시 응급실로 가야 하는 증상**입니다. 데이터에 신경외과·신경과·재활의학과가 많아도 급성 의심 단계의 초진 경로를 대신하지 않습니다. [질병관리청](https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5495) | 높음 | 유지 |
+| 황달 / Jaundice | 내과 | 가정의학과 | 눈 흰자·피부가 노래지는 증상은 간·담도 질환 등을 확인해야 하므로 성인은 내과가 우선입니다. 황달은 증상명이며, 신생아 황달의 진료 경로를 성인에게 적용하면 안 됩니다. [서울대학교병원](https://www.snuh.org/m/reservation/meddept/IMG/mainDoctor.do) | 높음 | 유지 |
+| 수두 / Chickenpox | 내과 | 피부과, 가정의학과 | 성인은 발열·전신 증상과 수포성 발진을 함께 평가할 수 있는 내과를 우선 선택하겠습니다. 다만 피부과도 공식적으로 수두를 진료하므로 기존 배정을 오류라고 단정하기 어렵고, 데이터의 근소한 차이도 우열의 근거가 되지 않습니다. [서울아산병원](https://www.amc.seoul.kr/asan/healthinfo/disease/diseaseDetail.do?contentId=31614) | 보통 | 애매 |
+| A형 간염 / Hepatitis A | 내과 | 가정의학과 | 피로·식욕부진·구역·황달 등의 증상에 대해 간기능과 A형 간염 검사가 필요하므로 내과가 적절합니다. 데이터의 유사 명칭인 ‘급성 A형 간염’은 임상적으로 직접 관련된 항목입니다. [서울대학교병원](https://www.snuh.org/health/nMedInfo/nView.do?medid=AA000326) | 높음 | 유지 |
+| D형 간염 / Hepatitis D | 내과 | — | 피로·구역·황달 등 간염 증상을 평가하고, B형 간염과의 동반 감염 및 간 손상 정도를 확인해야 하므로 내과가 적절합니다. 피부염·각막염처럼 철자가 비슷한 항목은 진료과 판단의 근거가 아닙니다. [서울대학교병원](https://www.snuh.org/health/nMedInfo/nView.do?category=DIS&medid=AA000329) | 높음 | 유지 |
+| E형 간염 / Hepatitis E | 내과 | 가정의학과 | 피로·식욕감소·구토·복통·황달·짙은 소변 등 간염 증상과 간기능 이상을 평가하는 내과가 적절합니다. 유사 명칭 검색 결과보다 간염이라는 질환의 성격을 기준으로 판단해야 합니다. [질병관리청](https://www.kdca.go.kr/bbs/kdca/55/307089/download.do#page=74) | 높음 | 유지 |
+| 알코올성 간염 / Alcoholic hepatitis | 내과 | — | 황달·식욕부진·복통 등과 간 손상 정도를 평가하는 내과가 우선입니다. 음주 관련 질환이더라도 간염의 첫 진료는 내과이며, 의식저하·출혈 등 중증 징후가 있으면 응급의학과로 안내합니다. [서울아산병원](https://jeh.asanfoundation.or.kr/asan/healthinfo/disease/diseaseDetail.do?contentId=31671) | 높음 | 유지 |
+| 감기 / Common cold | 내과 | 이비인후과, 가정의학과 | 성인의 기침·발열·몸살 등은 내과에서 처음 평가
+| `drug_reaction` 약물 이상반응 | 14 피부과(대안 01, 24) | (실행 후) | | [ ] |
+| (실행 후 불일치·애매 항목 추가) | | | | [ ] |
+
+`aihub_department_to_hira.csv`에서 `review=check`인 대응(알레르기내과, 혈관외과, 소아외과, 구강악안면외과, 2026-12-10 추가: 소아정형외과·소아내분비대사과·소아정신과·소아신경과·신생아과 → 11, 안경 → 제외 또는 12)도 이때 확정합니다.
+
+**최종 칸 기록 방법**: 위 GPT 의견표 각 행의 마지막 칸에 `최종: 유지` 또는 `최종: 01로 변경`처럼 적어 주세요. 엔지니어링 agent는 "최종"이 적힌 변경만 `disease_department.csv`에 반영합니다(2026-12-10 기준 기록 없음 → 변경 없음).
 
 ## 1. 판단이 갈리는 항목 (먼저 보세요)
 

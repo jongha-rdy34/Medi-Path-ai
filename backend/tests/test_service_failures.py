@@ -75,3 +75,12 @@ def test_question_and_explanation_failures_fall_back_to_fixed_text(client, monke
     result = client.get(f"{SESSIONS}/{sid}/result").json()
     validate(result, "TriageResult")
     assert result["explanation"] == service.FALLBACK_EXPLANATION
+
+
+def test_fallback_questions_offer_companion_symptoms_as_a_multi_choice():
+    for q in service.FALLBACK_QUESTIONS:
+        validate(q, "FollowUpQuestion")
+    multi = [q for q in service.FALLBACK_QUESTIONS if q.get("multi")]
+
+    assert len(multi) == 1 and len(multi[0]["choices"]) > 1
+    assert "없음" in multi[0]["choices"]

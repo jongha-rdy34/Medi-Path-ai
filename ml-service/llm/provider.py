@@ -102,12 +102,33 @@ def sanitize_symptoms(items: list, allowed: set[str]) -> list[Symptom]:
     return out
 
 
+def _clean_question(q: dict) -> dict:
+    """Keep only contract fields (FollowUpQuestion, 0.5.0). Broken choices fall back to a free
+    answer; multi is kept only when it is true and there is more than one choice to pick."""
+    out = {"question_id": str(q.get("question_id", "")), "text": q["text"]}
+    raw = q.get("choices")
+    choices = (
+        [c.strip() for c in raw if isinstance(c, str) and c.strip()]
+        if isinstance(raw, list)
+        else []
+    )
+    if choices:
+        out["choices"] = choices
+        if q.get("multi") is True and len(choices) > 1:
+            out["multi"] = True
+    return out
+
+
 def filter_questions(questions: list, limit: int = 3) -> list[dict]:
     kept = []
     for q in questions if isinstance(questions, list) else []:
         text = q.get("text", "") if isinstance(q, dict) else ""
-        if text.strip() and not any(term in text for term in BLOCKED_QUESTION_TERMS):
-            kept.append(q)
+        if (
+            isinstance(text, str)
+            and text.strip()
+            and not any(term in text for term in BLOCKED_QUESTION_TERMS)
+        ):
+            kept.append(_clean_question(q))
     return kept[:limit]
 
 

@@ -18,7 +18,7 @@ const department = props.result.recommended_departments[0]
   <div class="result">
     <EmergencyBanner v-if="result.emergency && result.emergency_notice" :notice="result.emergency_notice" />
 
-    <section>
+    <section class="mp-card">
       <h2>가능성 있는 질환</h2>
       <p v-if="result.order_adjusted" class="order-adjusted" data-test="order-adjusted">
         국내 발생 빈도를 반영해 순서를 조정했습니다.
@@ -34,12 +34,12 @@ const department = props.result.recommended_departments[0]
       </ul>
     </section>
 
-    <section v-if="department">
-      <h2>권장 진료과: {{ department.name_ko }}</h2>
+    <section v-if="department" class="mp-card department">
+      <h2>권장 진료과: <span class="department-name">{{ department.name_ko }}</span></h2>
       <p>{{ department.reason }}</p>
     </section>
 
-    <section>
+    <section class="mp-card">
       <h2>설명</h2>
       <p>{{ result.explanation }}</p>
     </section>
@@ -55,56 +55,88 @@ const department = props.result.recommended_departments[0]
 .result {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--mp-space-4);
 }
 h2 {
-  font-size: 17px;
-  margin: 0 0 8px;
+  font-size: var(--mp-font-md);
+  margin: 0 0 var(--mp-space-3);
+}
+section p {
+  margin: 0;
 }
 .predictions {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 8px;
 }
 .predictions li {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--mp-space-2);
+  padding: var(--mp-space-3) 0;
+  border-top: 1px solid var(--mp-color-border);
+}
+.predictions li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.predictions li:last-child {
+  padding-bottom: 0;
+}
+.name {
+  font-size: var(--mp-font-lg);
+  font-weight: 600;
 }
 .note {
   grid-column: 1 / -1;
-  margin: 0;
-  font-size: 13px;
-  color: #6b4e00;
-  background: #fff6db;
-  border-radius: 6px;
-  padding: 6px 8px;
+  font-size: var(--mp-font-xs);
+  color: var(--mp-color-notice-text);
+  background: var(--mp-color-notice-bg);
+  border-radius: var(--mp-radius-sm);
+  padding: var(--mp-space-2);
 }
 .likelihood {
   justify-self: end;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 2px 10px;
-  border-radius: 999px;
+  font-size: var(--mp-font-xs);
+  font-weight: 700;
+  padding: var(--mp-space-1) var(--mp-space-3);
+  border-radius: var(--mp-radius-pill);
+  white-space: nowrap;
 }
 .likelihood.high {
-  color: #fff;
-  background: #2f6fde;
+  color: var(--mp-color-on-primary);
+  background: var(--mp-color-primary);
 }
 .likelihood.medium {
-  color: #1d4ea3;
-  background: #dce8fb;
+  color: var(--mp-color-primary-strong);
+  background: var(--mp-color-primary-soft);
 }
 .likelihood.low {
-  color: #555;
-  background: #eee;
+  color: var(--mp-gray-700);
+  background: var(--mp-gray-100);
 }
 .order-adjusted {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: #555;
+  margin: 0 0 var(--mp-space-2);
+  font-size: var(--mp-font-xs);
+  color: var(--mp-color-text-muted);
+}
+/* The recommended department is the main takeaway of the result. */
+.department {
+  background: var(--mp-color-primary-soft);
+  border-color: transparent;
+}
+.department h2 {
+  font-size: var(--mp-font-sm);
+  font-weight: 600;
+  color: var(--mp-color-primary-strong);
+}
+.department-name {
+  display: block;
+  margin-top: var(--mp-space-1);
+  font-size: var(--mp-font-xl);
+  font-weight: 800;
+  color: var(--mp-color-text);
 }
 </style>

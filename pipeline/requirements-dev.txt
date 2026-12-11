@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.4
+# DAG import test (CI installs it with the Airflow constraints file, see .github/workflows/ci.yml)
+apache-airflow==3.4.0

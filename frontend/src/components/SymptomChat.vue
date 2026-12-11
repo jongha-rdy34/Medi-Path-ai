@@ -1,42 +1,65 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
+import { answersText, MAX_MESSAGE } from '../stores/answers'
 import { useTriageStore } from '../stores/triage'
+import FollowUpQuestions from './FollowUpQuestions.vue'
 import ProgressSteps from './ProgressSteps.vue'
 
 const store = useTriageStore()
 const draft = ref('')
+const answering = computed(() => store.questions.length > 0)
+// While answering, the typed text follows the picked answers in one message (MAX_MESSAGE chars).
+const draftLimit = computed(() => {
+  const picked = answersText(store.questions, store.answers)
+  return picked ? Math.max(0, MAX_MESSAGE - picked.length - 3) : MAX_MESSAGE
+})
 
-async function submit(text = draft.value) {
+async function submit() {
+  const text = draft.value
   draft.value = ''
-  await store.send(text)
+  if (answering.value) await store.sendAnswers(text)
+  else await store.send(text)
 }
 </script>
 
 <template>
-  <section class="chat">
+  <section class="chat" aria-label="증상 대화">
     <p v-if="store.chat.length === 0" class="hint">
       어디가 어떻게 불편한지 편하게 적어 주세요. 예: "어제부터 열이 나고 기침과 가래가 나와요"
     </p>
-    <ol class="lines">
-      <li v-for="(line, i) in store.chat" :key="i" :class="line.from">{{ line.text }}</li>
+    <ol v-if="store.chat.length" class="lines">
+      <li v-for="(line, i) in store.chat" :key="i" :class="['bubble', line.from]">
+        <span class="mp-sr-only">{{ line.from === 'user' ? '내 메시지:' : 'MediPath:' }}</span>
+        {{ line.text }}
+      </li>
     </ol>
-    <div v-if="store.questions.length" class="choices">
-      <template v-for="q in store.questions" :key="q.question_id">
-        <button v-for="c in q.choices ?? []" :key="c" type="button" :disabled="store.busy" @click="submit(c)">
-          {{ c }}
-        </button>
-      </template>
-    </div>
-    <form @submit.prevent="submit()">
-      <textarea v-model="draft" maxlength="500" rows="3" aria-label="증상 입력" placeholder="증상을 입력하세요" />
-      <button type="submit" :disabled="store.busy || !draft.trim()">보내기</button>
-    </form>
+    <FollowUpQuestions
+      v-if="answering"
+      :questions="store.questions"
+      :answers="store.answers"
+      :disabled="store.busy"
+      @toggle="store.toggleAnswer"
+    />
     <ProgressSteps v-if="store.busy" :step="store.step" :slow="store.slow" />
     <p v-if="store.error" class="error" role="status">
       {{ store.error }}
-      <button v-if="store.canRetry" type="button" data-test="retry" @click="store.retry()">다시 시도</button>
+      <button v-if="store.canRetry" type="button" class="mp-button mp-button--secondary" data-test="retry" @click="store.retry()">
+        다시 시도
+      </button>
     </p>
+    <form :class="['composer', { sticky: store.chat.length > 0 }]" @submit.prevent="submit()">
+      <textarea
+        v-model="draft"
+        :maxlength="draftLimit"
+        rows="3"
+        aria-label="증상 입력"
+        :placeholder="answering ? '더 알려 주실 내용이 있으면 적어 주세요(선택)' : '증상을 입력하세요'"
+      />
+      <button type="submit" class="mp-button mp-button--primary send" :disabled="store.busy || (!answering && !draft.trim())">
+        {{ answering ? '답변 보내기' : '보내기' }}
+      </button>
+    </form>
   </section>
 </template>
 
@@ -44,7 +67,12 @@ async function submit(text = draft.value) {
 .chat {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--mp-space-3);
+}
+.hint {
+  margin: 0;
+  color: var(--mp-color-text-muted);
+  font-size: var(--mp-font-sm);
 }
 .lines {
   list-style: none;
@@ -52,54 +80,73 @@ async function submit(text = draft.value) {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--mp-space-2);
 }
-.lines li {
-  padding: 10px 12px;
-  border-radius: 12px;
+.bubble {
   max-width: 85%;
+  padding: var(--mp-space-2) var(--mp-space-3);
+  border-radius: var(--mp-radius-lg);
+  font-size: var(--mp-font-md);
+  overflow-wrap: anywhere;
 }
 .user {
   align-self: flex-end;
-  background: #2f6fde;
-  color: #fff;
+  background: var(--mp-color-primary);
+  color: var(--mp-color-on-primary);
+  border-bottom-right-radius: var(--mp-radius-sm);
 }
 .assistant {
   align-self: flex-start;
-  background: #f1f3f6;
+  background: var(--mp-color-surface);
+  border: 1px solid var(--mp-color-border);
+  border-bottom-left-radius: var(--mp-radius-sm);
 }
-.choices {
+.composer {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--mp-space-2);
+  align-items: stretch;
+  padding: var(--mp-space-3);
+  background: var(--mp-color-surface);
+  border: 1px solid var(--mp-color-border);
+  border-radius: var(--mp-radius-lg);
+  box-shadow: var(--mp-shadow-1);
 }
-form {
-  display: flex;
-  gap: 8px;
+/* Once the conversation runs, the input stays at the bottom of the screen while scrolling. */
+.composer.sticky {
+  position: sticky;
+  bottom: var(--mp-space-2);
+  z-index: 1;
+  box-shadow: var(--mp-shadow-2);
 }
 textarea {
   flex: 1;
-  font: inherit;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  min-width: 0;
+  min-height: var(--mp-touch-min);
+  padding: var(--mp-space-2);
+  border: 1px solid var(--mp-gray-300);
+  border-radius: var(--mp-radius-md);
+  background: var(--mp-color-surface);
   resize: vertical;
 }
-button {
-  font: inherit;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid #2f6fde;
-  background: #fff;
-  color: #2f6fde;
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--mp-color-primary);
+  box-shadow: var(--mp-focus-ring);
 }
-form button {
-  background: #2f6fde;
-  color: #fff;
+.send {
+  flex: none;
+  min-width: 88px;
 }
-.hint,
 .error {
-  color: #555;
-  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-2);
+  margin: 0;
+  padding: var(--mp-space-3);
+  border-radius: var(--mp-radius-md);
+  background: var(--mp-color-notice-bg);
+  color: var(--mp-color-notice-text);
+  font-size: var(--mp-font-sm);
 }
 </style>

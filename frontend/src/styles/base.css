@@ -1,0 +1,80 @@
+/* Page base: tokens applied to plain elements. Component look lives in each component. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: var(--mp-font-family);
+  font-size: var(--mp-font-md);
+  line-height: var(--mp-line-height);
+  color: var(--mp-color-text);
+  background: var(--mp-color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: var(--mp-color-primary);
+}
+/* Keyboard focus is always visible (mouse clicks do not show the ring). */
+:focus-visible {
+  outline: 2px solid var(--mp-color-primary);
+  outline-offset: 2px;
+}
+.mp-card {
+  background: var(--mp-color-surface);
+  border: 1px solid var(--mp-color-border);
+  border-radius: var(--mp-radius-lg);
+  box-shadow: var(--mp-shadow-1);
+  padding: var(--mp-space-4);
+}
+.mp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mp-space-2);
+  min-height: var(--mp-touch-min);
+  padding: var(--mp-space-2) var(--mp-space-4);
+  border-radius: var(--mp-radius-md);
+  border: 1px solid transparent;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mp-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.mp-button--primary {
+  background: var(--mp-color-primary);
+  color: var(--mp-color-on-primary);
+}
+.mp-button--primary:hover:not(:disabled) {
+  background: var(--mp-color-primary-strong);
+}
+.mp-button--secondary {
+  background: var(--mp-color-surface);
+  color: var(--mp-color-text);
+  border-color: var(--mp-gray-300);
+}
+.mp-button--secondary:hover:not(:disabled) {
+  background: var(--mp-gray-50);
+}
+.mp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

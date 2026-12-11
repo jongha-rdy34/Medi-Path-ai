@@ -48,7 +48,7 @@ Kakao 키 발급은 팀원이 이미 했습니다(설정 절차만 문서화). �
 - **의존**: 없음
 
 ### T10 [B] 학습 데이터 확보 · S (첫날 신청)
-- [ ] AI Hub 의료·헬스케어 데이터를 신청합니다. 어떤 데이터셋인지, 이용 조건과 필드는 무엇인지 `data/README.md`에 기록합니다. · _후보·필요 필드·안심존 확인 항목 정리 완료(`data/README.md` 3절). 신청은 사람 작업 대기_
+- [x] AI Hub 의료·헬스케어 데이터를 신청합니다. 어떤 데이터셋인지, 이용 조건과 필드는 무엇인지 `data/README.md`에 기록합니다. · _후보·필요 필드·안심존 확인 항목 정리 완료(`data/README.md` 3절). 신청은 사람 작업 대기_ · _확보(2026-12-09): 「초거대 AI 헬스케어 질의응답 데이터」 답변 Validation. 진료과 매핑 검증(`docs/perf/aihub-mapping-check.md`)과 T50에 사용, 원본은 커밋하지 않음_
 - [x] Kaggle Disease Symptom 계열 데이터를 내려받습니다(대체안). · _라이선스는 사람이 Kaggle 페이지에서 확인 필요_
 - [x] 원본 데이터는 git에 올리지 않습니다(`data/raw/`는 gitignore). 받는 스크립트만 커밋합니다.
 - **검증**: `python data/scripts/download.py` 실행 후 `data/raw/`에 파일 생성
@@ -164,7 +164,7 @@ PR 4개를 이 순서로 올립니다.
 
 ### T31 [A] 클라우드 배포 + 가이드 · M — **대기: 클라우드 결정 보류(2026-11-16). 배포 서버에서 모델 학습 단계 필요(`python -m triage.train`)**
 - [x] 클라우드 후보(GCP 크레딧, AWS 프리티어, Oracle Free ARM)를 비교해 결정 → `docs/adr/0002-hosting.md` · _사용자 결정(2026-12-08): GCP Compute Engine 서울(asia-northeast3), e2-standard-2, Ubuntu 24.04, 30GB_
-- [ ] VM에 docker compose `core` 프로필을 올리고, Caddy로 HTTPS, 도메인 연결 · _준비 완료: `infra/docker-compose.prod.yml`(Caddy 80·443만 공개, 빌드된 화면, 자동 HTTPS, DuckDNS), 로컬 `localhost`로 확인. 서버 적용은 사람이 가이드대로_
+- [x] VM에 docker compose `core` 프로필을 올리고, Caddy로 HTTPS, 도메인 연결 · _준비 완료: `infra/docker-compose.prod.yml`(Caddy 80·443만 공개, 빌드된 화면, 자동 HTTPS, DuckDNS), 로컬 `localhost`로 확인. 서버 적용은 사람이 가이드대로_ · _배포 완료(2026-12-08): https://medi-path.duckdns.org (GCP 서울)_
 - [x] `docs/deploy.md`: 처음 쓰는 사람도 따라 할 수 있는 단계별 가이드(VM 생성, 방화벽, 도커 설치, 배포, 업데이트) · _모델 학습, 백업, 비용 절약, Kakao 도메인 등록, 문제 해결 표 포함. 점검 `infra/scripts/server-check.sh`_
 - [ ] (선택) GitHub Actions로 `main` 머지 시 자동 배포
 - **검증**: 휴대폰 LTE에서 공개 URL로 접속해 전체 흐름이 동작
@@ -177,75 +177,81 @@ PR 4개를 이 순서로 올립니다.
 
 ---
 
-## Phase 3 — 데이터 트랙 고도화 (W4–W5: 12/02–12/15)
+## Phase 3 — 데이터 트랙 고도화 (재계획 2026-12-09, [#30 결정](https://github.com/jongha-rdy34/Medi-Path-ai/issues/30#issuecomment-7540695354))
 
-### T50 [B] 한국어 BERT 파인튜닝 · M
-- [ ] KLUE-RoBERTa-base 또는 KM-BERT로 증상→질환 분류 학습(Colab, 5060, 3080 Ti 중 하나)
-- [ ] RTX 5060을 쓰면 `cu128` PyTorch에서 `torch.cuda.is_available()`부터 확인
-- [ ] 베이스라인(T14)과 Top-1·Top-3 정확도, 추론 지연(CPU)을 비교하는 표
-- 비교 기준 추가(2026-11-13): 증상 일부를 빼고 학습한 `dropout-2026.11.0`과 증상 2~3개 평가 세트(`short_test`)도 함께 비교 · _`docs/perf/t30-symptom-dropout.md`_
-- **검증**: 그룹 분할 테스트셋과 노이즈 테스트셋 모두 Top-3 ≥ 0.80이고 베이스라인보다 높음. end-to-end 지표도 베이스라인과 비교. CPU 추론 p95 < 300ms
-- **의존**: T14
+> 담당이 바뀌었습니다. T50은 **@ley-21(필수)**, T53·T51은 **사용자(@jongha-rdy34)**, T60은 **@ley-21(선택)**. 일정은 `tasks/plan.md` "남은 기간 일정".
+> **제외(향후 계획)**: T52, T61, T62, Elasticsearch 병원 검색, Flink. 아래에 기록만 남깁니다.
 
-### T51 [B] ml-service 모델 교체 · S
-- [ ] 환경변수 `MODEL_VERSION`으로 베이스라인과 BERT를 전환, 기본값은 성능이 좋은 쪽
-- **검증**: 계약 테스트 통과, 배포 환경에서 동작
+### T50 [@ley-21] AI Hub 증상 설명 → 진료과 분류(KLUE-RoBERTa) · M · **필수**
+(2026-12-09 변경: 증상→질환이 아니라 **문장 → 진료과**. 데이터는 AI Hub 「초거대 AI 헬스케어 질의응답」 답변 Validation)
+- [x] 데이터 준비·노트북·평가 스크립트 준비(엔지니어링 agent) · _`data/aihub/build_symptom_texts.py`(증상 답변만, 질환명 가림, 질환 단위 분할, 진료과 → 심평원 코드), `notebooks/aihub_02_train_bert_department.ipynb`(로컬·Colab, 3080 Ti 권장 배치 32), `ml-service/triage/bert_eval.py`. 브랜치 `feat/triage-model/T50-bert-department` 머지 후 main에서 시작_
+- [x] AI Hub 분할 zip(`VL.zip.part*`)을 풀지 않고 바로 읽기 · _`data/aihub/_input.py`, 브랜치 `feat/data-foundation/aihub-zip-input`_
+- [ ] AI Hub 본인 계정으로 활용신청, **02.라벨링데이터 › 2.답변 › Validation(VL)만** 받기(원천·질문·필수의료 데이터는 받지 않음, 데이터를 서로 넘기지 않음)
+- [ ] 3080 Ti에서 노트북 실행 → 마지막 셀 요약 JSON을 #30에 전달 → `docs/perf/t50-bert-department.md` 비교표 완성
+- [ ] 12/11까지 AI Hub 준비가 막히면 노트북 부록의 Kaggle 템플릿 대안으로 전환
+- **검증(수락 기준)**: `docs/perf/t50-bert-department.md` 비교표. 일반인 59문장 진료과 정확도를 **현재 서비스 경로(0.966)**와 비교하고 **응급의학과 정답 4건을 뺀 값**도 함께 적음. CPU 추론 p50/p95, 모델 크기, AI Hub 검증 세트(질환 단위 분리) 정확도·macro-F1. 모델 파일은 커밋하지 않고 공유 드라이브로 넘김
+- 이전 기준(증상→질환 Top-3 ≥ 0.80, CPU p95 < 300ms)은 이 방식에 맞지 않아 위 기준으로 바꿨습니다.
+- **의존**: T14(비교 기준), AI Hub 승인
+
+### T51 [사용자] 진료과 모델 연결 · S
+- [ ] T50이 기준을 넘을 때만: `ml-service/triage/`에서 진료과 결정 방식을 설정으로 고를 수 있게 함(제안: `DEPARTMENT_MODEL=sum|text`, 기본 `sum`). 질환 Top-3·위급 판정은 그대로
+- [ ] 새 의존성(torch, transformers)·이미지 크기·서버 CPU 지연 확인 후 결정(AGENTS.md 5절)
+- 기준 미달이면 연결하지 않고 비교 결과만 발표합니다.
+- **검증**: 계약 테스트 통과, 배포 환경에서 두 설정 모두 동작
 - **의존**: T50, T31
 
-### T52 [B] (확장) 소형 LLM QLoRA 실험 · M
-- [ ] Qwen2.5-3B 또는 Gemma 3~4B급 모델을 QLoRA로 학습(3080 Ti 12GB). 학습 데이터는 T13 형식
-- [ ] `LocalProvider` 구현, 같은 평가셋으로 Gemini와 비교 → ADR 0001 갱신
-- **검증**: 비교표(F1, 파싱 성공률, 지연, 비용)
-- **의존**: T13
+### T53 [사용자] Spark 배치 + Airflow 재학습 DAG · M · 12/14–12/17
+(2026-12-09 엔지니어링 agent가 구현. 브랜치 `feat/data-pipeline/T53-airflow-retrain`. 안내 `docs/pipeline.md`)
+- [x] `pipeline/retrain/spark_trainset.py`: Kaggle `Training.csv` → 학습·평가셋(PySpark local). 기존 Python 경로와 행·sha256 일치를 테스트와 실행마다 확인
+- [x] `pipeline/airflow/dags/retrain_triage.py`: ingest → build_trainset(Spark) → train → evaluate → promote(조건부) → report. 수동 실행이 기본, 주간은 `RETRAIN_SCHEDULE`
+- [x] 승격은 **후보 기록만**(`ml-service/models/registry.json`). 운영 `MODEL_VERSION` 변경은 사람이 함(`docs/pipeline.md` 5절)
+- [x] compose `pipeline` 프로필에 Airflow 3.4.0 standalone(배포 compose에는 없음), CI `pipeline`·`pipeline-image` 잡
+- [x] compose에서 DAG 1회 실행 성공, 캡처·메모리 `docs/perf/t53-retrain.md`
+- **검증**: `pipeline` 프로필에서 DAG를 수동 실행해 성공, 새 모델 버전 파일이 생성됨 → `dropout-2026.12.09-983f70` 생성, 6개 태스크 성공(40.5초), 최대 메모리 2.27 GiB
+- **의존**: T14 (이전 의존 T61은 제외됨)
 
-### T53 [B] Spark 배치 + Airflow 재학습 DAG · M
-- [ ] `pipeline/spark/build_training_set.py`: 원본 데이터 + 익명 로그 → 학습셋
-- [ ] `pipeline/airflow/dags/retrain_weekly.py`: Spark → 학습 → 평가 → 기준 초과 시 모델 교체
-- **검증**: `pipeline` 프로필에서 DAG를 수동 실행해 성공, 새 모델 버전 파일이 생성됨
-- **의존**: T50, T61
-
-### T60 [A] Kafka·Flink 응급실 실시간 병상 + 심평원·ES 병원 검색 · M
-(2026-11-11: MVP 병원 검색이 NMC 공공데이터로 확정됐지만, 이 태스크의 심평원 적재·ES·응급실 병상은 그대로 4~5주차입니다.)
-- [ ] 심평원 병원정보 적재 스크립트(진료과 코드, 좌표 포함), ES 인덱스 매핑(`geo_point`, nori), 진료과 필터 + `geo_distance` 쿼리 (기존 T21에서 이동)
-- [ ] ES를 compose `pipeline` 프로필에서 켬
-- [ ] Producer: 국립중앙의료원 API를 1~5분마다 폴링해 Kafka `er-beds` 토픽으로 보냄
-- [ ] Flink(PyFlink) 잡: 정제 후 ES 병원 문서의 `er_available_beds` 필드 갱신
-- [ ] 프론트 병원 목록에 응급실 가용 병상과 갱신 시각 표시
-- [ ] **위급 결과 화면의 e-gen 응급실 찾기 링크를 우리 서비스의 가까운 응급실 목록(실시간 가용 병상 포함)으로 교체** (2026-11-12 결정 A안, T30에서 링크로 임시 대응)
-- **검증**: `pipeline` 프로필 실행 5분 안에 ES 값이 바뀌고 화면에 반영됨
+### T60 [@ley-21] 응급실 실시간 병상 · M · **선택, 12/15 중단 기준**
+(2026-12-09 범위 축소: Flink·ES 없이 Kafka + DB. 승인 사항은 #30)
+- [ ] Producer: 국립중앙의료원 응급실 API를 폴링해 Kafka로 보냄. 위치 `pipeline/kafka/`(이번 작업에 한해 @ley-21 위임). 수집 간격은 설정값(서울·경기 10분, 나머지 60분, 하루 648회)
+- [ ] 소비자·저장·`GET /api/emergency-rooms`는 `backend/hospitals/`. 응급실 병상용 **새 DB 테이블만 추가**(기존 테이블 변경 없음)
+- [ ] `contracts/openapi.yaml`에 `/api/emergency-rooms` **추가**(기존 항목 변경 없음, 계약 PR은 @jongha-rdy34 리뷰)
+- [ ] (선택) 위급 결과 화면의 e-gen 링크를 가까운 응급실 목록(가용 병상, 갱신 시각)으로 교체
+- [ ] 공공데이터 키: @ley-21 키는 개발·확인용, 배포 서버는 사용자 키. 키 값은 서버 `.env`에만
+- **검증**: 수집 1회 후 API가 병상 수와 갱신 시각을 돌려줌, 계약 테스트 통과. 12/15에 동작하지 않으면 중단하고 T50·발표에 집중
 - **의존**: T03, T21, T30
 
-### T61 [A] 증상 이벤트 스트림과 트렌드 대시보드 · M
-- [ ] 백엔드가 익명 증상 이벤트를 Kafka `symptom-events`로 발행
-- [ ] 더미 트래픽 시뮬레이터(지역별 증상 분포)
-- [ ] Flink 10분 윈도 집계 → ES → 프론트 "지역별 증상 트렌드" 페이지
-- **검증**: 시뮬레이터를 돌리면 대시보드 수치가 갱신됨
-- **의존**: T30
+### UI [엔지니어링 agent] 화면 개선 3건 · 12/10–12/16 (사용자 요청 2026-12-10, 기능 동결 12/19 전)
+배포 화면에서 추가 질문 3개의 선택지 8개가 질문 구분 없이 한 줄로 나오고, 하나를 누르면 바로 전송돼 다른 질문에 답할 수 없었습니다.
+- [x] 1. 추가 질문을 질문별 카드로, 선택은 토글, 여러 질문에 답한 뒤 "답변 보내기"로 한 번에 전송 · _브랜치 `feat/web-frontend/multi-answer`, 계약 0.5.0 `FollowUpQuestion.multi` 추가, 보내는 형식 비교 `docs/perf/multi-answer-format.md`_
+- [x] 2. 진료과 바로 고르기(LLM·분류 모델 없이 병원 찾기) · _브랜치 `feat/web-frontend/department-quick-pick`(1 위에서 시작). 기본 10개 + 더 보기, 응급의학과 제외, 뒤로 가기는 브라우저 기록 한 칸_
+- [x] 3. 웹 UI 다듬기(디자인 토큰, 접근성, 전후 캡처) · _브랜치 `feat/web-frontend/ui-polish`(2 위에서 시작). 토큰 `frontend/src/styles/tokens.css`, 캡처 `docs/perf/ui-polish/`, 팀원 요청 `docs/review/ui-tokens-hospitalfinder-issue.md`_
+- **검증**: 각 브랜치 vitest·lint·tsc·build·E2E 통과, 계약을 바꾸면 백엔드·ml-service 테스트도 통과
 
-### T62 [A] Airflow 병원정보 일일 갱신 DAG · S
-- [ ] T60의 심평원 적재 스크립트를 매일 실행하는 DAG
-- **검증**: DAG를 수동 실행해 성공, 문서 수와 갱신 시각 로그 확인
-- **의존**: T60, T53(Airflow 설치)
+### 제외(향후 계획, 2026-12-09)
+- ~~T52 (확장) 소형 LLM QLoRA 실험~~
+- ~~T61 증상 이벤트 스트림과 트렌드 대시보드(Kafka `symptom-events`, Flink 10분 윈도)~~
+- ~~T62 Airflow 병원정보 일일 갱신 DAG~~
+- ~~T60의 심평원 적재 + Elasticsearch `geo_point` 검색, Flink 병상 갱신 잡~~
 
 ### ✅ Checkpoint 3 (12/15)
-- [ ] 파인튜닝 모델이 서비스에 적용되고 비교표 작성 완료
-- [ ] Kafka, Flink, Spark, Airflow, ES를 각각 시연할 수 있음
+- [ ] T50 비교표 완성(기준 통과 여부 포함)
+- [ ] T60 계속/중단 판단
 - [ ] 공개 URL 정상 동작
 
 ---
 
 ## Phase 4 — 마무리 (W6: 12/16–12/24)
 
-### T70 [A+B] 기능 동결과 안정화 · S
+### T70 [사용자 + @ley-21] 기능 동결과 안정화 · S
 - [ ] **12/19 기능 동결**: 이후에는 버그 수정만 합니다.
 - [ ] E2E 테스트 통과, 공개 URL 점검, `v1.0.0` 태그
 - **의존**: CP3
 
-### T71 [A] 문서 · S
+### T71 [사용자, 엔지니어링 agent 보조] 문서 · S · 12/20–12/23
 - [ ] README(소개, 아키텍처 다이어그램, 실행 방법, 스크린샷), ADR 정리
 - **의존**: T70
 
-### T72 [B] 발표자료와 시연 · S
-- [ ] 발표 흐름: 문제 → 데이터·EDA → 모델(베이스라인 대비 파인튜닝) → 서비스 시연 → 파이프라인 → 한계와 안전장치
+### T72 [사용자 + @ley-21] 발표자료와 시연 · S · 발표 12/24
+- [ ] 발표 흐름: 문제 → 데이터·EDA → 모델(베이스라인 대비 BERT 비교, @ley-21) → 서비스 시연 → 파이프라인(Airflow + Spark) → 한계와 안전장치 → 향후 계획(제외 항목)
 - [ ] **시연 백업 영상** 녹화(네트워크 장애 대비)
 - **의존**: T70

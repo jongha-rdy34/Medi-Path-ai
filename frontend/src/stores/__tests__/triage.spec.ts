@@ -32,6 +32,55 @@ describe('triage store', () => {
     expect(store.result?.emergency).toBe(false)
   })
 
+  it('collects answers per question and sends them as one message', async () => {
+    const sent: string[] = []
+    server.events.on('request:start', async ({ request }) => {
+      if (request.method === 'POST' && request.url.includes('/messages')) {
+        sent.push(((await request.clone().json()) as { text: string }).text)
+      }
+    })
+    const store = useTriageStore()
+    await store.send('어제부터 열이 나요')
+    const [q1, , q3] = store.questions
+
+    store.toggleAnswer(q1!, '설사')
+    store.toggleAnswer(q3!, '오한')
+    store.toggleAnswer(q3!, '근육통')
+    expect(store.answers).toEqual({ q1: ['설사'], q3: ['오한', '근육통'] })
+    expect(sent).toHaveLength(1)
+
+    await store.sendAnswers('')
+
+    expect(sent[1]).toBe('설사나 구토가 있나요? → 설사 / 함께 있는 증상을 모두 골라 주세요. → 오한, 근육통')
+    expect(store.stage).toBe('result')
+    expect(store.answers).toEqual({})
+    server.events.removeAllListeners()
+  })
+
+  it('shows the follow-up questions as cards, not as separate chat lines', async () => {
+    const store = useTriageStore()
+
+    await store.send('어제부터 열이 나요')
+
+    expect(store.questions).toHaveLength(3)
+    expect(store.chat.filter((l) => l.from === 'assistant')).toHaveLength(1)
+  })
+
+  it('goes straight to the hospitals of a picked department, without any triage call', async () => {
+    const store = useTriageStore()
+
+    store.pickDepartment('12')
+
+    expect(store.stage).toBe('department')
+    expect(store.department).toEqual({ code: '12', name: '안과' })
+    expect(store.sessionId).toBeNull()
+    expect(store.result).toBeNull()
+
+    store.leaveDepartment()
+    expect(store.stage).toBe('chat')
+    expect(store.department).toBeNull()
+  })
+
   it('shows the emergency notice as soon as it is detected', async () => {
     const store = useTriageStore()
 

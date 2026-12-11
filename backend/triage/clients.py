@@ -54,7 +54,12 @@ class StubLLMClient:
                 "text": "증상이 언제부터 시작됐나요?",
                 "choices": ["오늘", "1~2일 전", "3일 이상"],
             },
-            {"question_id": "q2", "text": "함께 있는 다른 증상이 있나요?"},
+            {
+                "question_id": "q2",
+                "text": "함께 있는 증상을 모두 골라 주세요.",
+                "choices": ["기침", "콧물", "설사", "구토", "없음"],
+                "multi": True,
+            },
         ]
 
     def explain(

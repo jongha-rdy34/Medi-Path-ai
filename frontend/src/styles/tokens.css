@@ -1,0 +1,67 @@
+/*
+ * MediPath design tokens (2026-12-10). Global CSS variables, so any component can use them,
+ * including features/hospitals/ (@ley-21) later. Contrast (WCAG 2.1, checked):
+ *   primary on white 6.1:1, muted text on page 5.6:1, white on danger 6.5:1,
+ *   notice text on notice 8.4:1, primary-strong on primary-soft 7.5:1.
+ * Light theme only for now (dark mode is optional and not done).
+ */
+:root {
+  /* Color: one primary, a gray scale, red for emergencies, yellow for notices */
+  --mp-color-primary: #1f5fbf;
+  --mp-color-primary-strong: #174a96;
+  --mp-color-primary-soft: #e8f0fc;
+  --mp-color-on-primary: #ffffff;
+
+  --mp-gray-0: #ffffff;
+  --mp-gray-50: #f5f6f8;
+  --mp-gray-100: #eceef1;
+  --mp-gray-200: #dde1e6;
+  --mp-gray-300: #c4cad2;
+  --mp-gray-500: #5b6470;
+  --mp-gray-700: #3d444d;
+  --mp-gray-900: #1b1f24;
+
+  --mp-color-bg: var(--mp-gray-50);
+  --mp-color-surface: var(--mp-gray-0);
+  --mp-color-text: var(--mp-gray-900);
+  --mp-color-text-muted: var(--mp-gray-500);
+  --mp-color-border: var(--mp-gray-200);
+
+  --mp-color-danger: #b3261e;
+  --mp-color-danger-strong: #8c1d17;
+  --mp-color-on-danger: #ffffff;
+
+  --mp-color-notice-bg: #fff4cc;
+  --mp-color-notice-border: #f0d37a;
+  --mp-color-notice-text: #5c4400;
+
+  /* Spacing (4px steps) */
+  --mp-space-1: 4px;
+  --mp-space-2: 8px;
+  --mp-space-3: 12px;
+  --mp-space-4: 16px;
+  --mp-space-5: 24px;
+  --mp-space-6: 32px;
+
+  /* Type */
+  --mp-font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --mp-font-xs: 13px;
+  --mp-font-sm: 14px;
+  --mp-font-md: 16px;
+  --mp-font-lg: 18px;
+  --mp-font-xl: 22px;
+  --mp-line-height: 1.55;
+
+  /* Shape and depth */
+  --mp-radius-sm: 6px;
+  --mp-radius-md: 10px;
+  --mp-radius-lg: 14px;
+  --mp-radius-pill: 999px;
+  --mp-shadow-1: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
+  --mp-shadow-2: 0 -2px 12px rgb(16 24 40 / 10%);
+
+  /* Interaction */
+  --mp-touch-min: 44px;
+  --mp-focus-ring: 0 0 0 3px rgb(31 95 191 / 40%);
+  --mp-content-width: 640px;
+}

@@ -10,9 +10,11 @@ defineProps<{ text?: string }>()
 
 <style scoped>
 .disclaimer {
-  font-size: 13px;
-  color: #555;
-  border-top: 1px solid #ddd;
-  padding-top: 12px;
+  margin: 0;
+  padding-top: var(--mp-space-3);
+  border-top: 1px solid var(--mp-color-border);
+  font-size: var(--mp-font-xs);
+  line-height: 1.5;
+  color: var(--mp-color-text-muted);
 }
 </style>

@@ -1,0 +1,7 @@
+# Retrain pipeline (T53). Same model stack as ml-service/requirements.txt; Airflow 3.4.0's
+# constraints file pins the same numpy/scikit-learn/joblib versions.
+pyspark==4.3.0
+scikit-learn==1.9.1
+numpy==2.5.4
+joblib==1.6.0
+kagglehub==1.0.3

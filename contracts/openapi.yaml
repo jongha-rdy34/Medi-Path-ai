@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care API
-  version: 0.4.0
+  version: 0.5.0
   summary: 증상 기반 진료과·병원 안내 서비스 공개 API (v0)
   description: |
     증상 기반 진료과·병원 안내 서비스의 공개 API 계약입니다.
@@ -128,6 +128,10 @@ paths:
                       - question_id: q2
                         text: 배의 어느 쪽이 가장 아픈가요?
                         choices: [윗배, 배꼽 주위, 오른쪽 아랫배, 왼쪽 아랫배, 배 전체]
+                      - question_id: q3
+                        text: 함께 있는 증상을 모두 골라 주세요.
+                        choices: [오한, 근육통, 메스꺼움, 없음]
+                        multi: true
                     emergency: false
                     emergency_notice: null
                 resultReady:
@@ -668,7 +672,10 @@ components:
           type: string
           minLength: 1
           maxLength: 500
-          description: 사용자의 자연어 증상 또는 추가 질문에 대한 답. 저장하지 않습니다.
+          description: |
+            사용자의 자연어 증상 또는 추가 질문에 대한 답. 저장하지 않습니다.
+            (0.5.0) 화면은 여러 질문의 답을 "질문 → 답 / 질문 → 답" 형식으로 이어 한 번에 보냅니다.
+            답하지 않은 질문은 넣지 않습니다(docs/perf/multi-answer-format.md).
 
     FollowUpQuestion:
       type: object
@@ -683,6 +690,12 @@ components:
           description: 선택지가 있으면 버튼으로 보여 줍니다. 사용자는 자유롭게 답해도 됩니다.
           items:
             type: string
+        multi:
+          type: boolean
+          default: false
+          description: |
+            (0.5.0 추가) true면 선택지를 여러 개 함께 고를 수 있습니다(예: 함께 있는 증상).
+            없거나 false면 하나만 고릅니다. 화면은 여러 질문의 답을 모아 한 번의 메시지로 보냅니다.
 
     MessageNeedsMoreInfo:
       type: object
