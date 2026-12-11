@@ -76,7 +76,9 @@ test('follow-up questions: answer per card, send once -> result', async ({ page 
   const when = cards.nth(0)
   const companions = cards.nth(1)
   await expect(when.locator('legend')).toHaveText('증상이 언제부터 시작됐나요?')
-  await expect(when.getByRole('button')).toHaveText(['오늘', '1~2일 전', '3일 이상'])
+  // "잘 모르겠어요" is on every card (2026-12-11).
+  await expect(when.getByRole('button')).toHaveText(['오늘', '1~2일 전', '3일 이상', '잘 모르겠어요'])
+  await expect(companions.getByRole('button', { name: '잘 모르겠어요' })).toHaveCount(1)
   await expect(companions).toContainText('여러 개 고를 수 있어요')
 
   // Choices toggle and are not sent on their own.
@@ -84,7 +86,9 @@ test('follow-up questions: answer per card, send once -> result', async ({ page 
   await when.getByRole('button', { name: '1~2일 전' }).click()
   await expect(when.getByRole('button', { name: '오늘' })).toHaveAttribute('aria-pressed', 'false')
   await expect(when.getByRole('button', { name: '1~2일 전' })).toHaveAttribute('aria-pressed', 'true')
-  await companions.getByRole('button', { name: '기침' }).click()
+  await companions.getByRole('button', { name: '잘 모르겠어요' }).click()
+  await companions.getByRole('button', { name: '기침' }).click() // clears "잘 모르겠어요"
+  await expect(companions.getByRole('button', { name: '잘 모르겠어요' })).toHaveAttribute('aria-pressed', 'false')
   await companions.getByRole('button', { name: '콧물' }).click()
   await expect(companions.getByRole('button', { name: '기침' })).toHaveAttribute('aria-pressed', 'true')
   await expect(companions.getByRole('button', { name: '콧물' })).toHaveAttribute('aria-pressed', 'true')

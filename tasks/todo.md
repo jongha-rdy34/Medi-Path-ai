@@ -180,20 +180,21 @@ PR 4개를 이 순서로 올립니다.
 ## Phase 3 — 데이터 트랙 고도화 (재계획 2026-12-09, [#30 결정](https://github.com/jongha-rdy34/Medi-Path-ai/issues/30#issuecomment-7540695354))
 
 > 담당이 바뀌었습니다. T50은 **@ley-21(필수)**, T53·T51은 **사용자(@jongha-rdy34)**, T60은 **@ley-21(선택)**. 일정은 `tasks/plan.md` "남은 기간 일정".
-> **제외(향후 계획)**: T52, T61, T62, Elasticsearch 병원 검색, Flink. 아래에 기록만 남깁니다.
+> **제외(향후 계획)**: T52, T61, T62, Elasticsearch·Logstash(2026-12-11 제외 확정). Flink는 T60(@ley-21)에서만 씁니다. T50은 폐기(2026-12-11), T51은 닫음.
 
-### T50 [@ley-21] AI Hub 증상 설명 → 진료과 분류(KLUE-RoBERTa) · M · **필수**
+### ~~T50 [@ley-21] AI Hub 증상 설명 → 진료과 분류(KLUE-RoBERTa)~~ · **폐기(2026-12-11)**
+> 일반인 59문장 진료과 정확도 **0.627**(현재 서비스 0.966). 서비스에 연결하지 않습니다. 결과·사유: `docs/perf/t50-bert-department.md`
 (2026-12-09 변경: 증상→질환이 아니라 **문장 → 진료과**. 데이터는 AI Hub 「초거대 AI 헬스케어 질의응답」 답변 Validation)
 - [x] 데이터 준비·노트북·평가 스크립트 준비(엔지니어링 agent) · _`data/aihub/build_symptom_texts.py`(증상 답변만, 질환명 가림, 질환 단위 분할, 진료과 → 심평원 코드), `notebooks/aihub_02_train_bert_department.ipynb`(로컬·Colab, 3080 Ti 권장 배치 32), `ml-service/triage/bert_eval.py`. 브랜치 `feat/triage-model/T50-bert-department` 머지 후 main에서 시작_
 - [x] AI Hub 분할 zip(`VL.zip.part*`)을 풀지 않고 바로 읽기 · _`data/aihub/_input.py`, 브랜치 `feat/data-foundation/aihub-zip-input`_
 - [ ] AI Hub 본인 계정으로 활용신청, **02.라벨링데이터 › 2.답변 › Validation(VL)만** 받기(원천·질문·필수의료 데이터는 받지 않음, 데이터를 서로 넘기지 않음)
-- [ ] 3080 Ti에서 노트북 실행 → 마지막 셀 요약 JSON을 #30에 전달 → `docs/perf/t50-bert-department.md` 비교표 완성
+- [x] 3080 Ti에서 노트북 실행 → 결과 0.627(현재 0.966) → 폐기 결정(2026-12-11)
 - [ ] 12/11까지 AI Hub 준비가 막히면 노트북 부록의 Kaggle 템플릿 대안으로 전환
 - **검증(수락 기준)**: `docs/perf/t50-bert-department.md` 비교표. 일반인 59문장 진료과 정확도를 **현재 서비스 경로(0.966)**와 비교하고 **응급의학과 정답 4건을 뺀 값**도 함께 적음. CPU 추론 p50/p95, 모델 크기, AI Hub 검증 세트(질환 단위 분리) 정확도·macro-F1. 모델 파일은 커밋하지 않고 공유 드라이브로 넘김
 - 이전 기준(증상→질환 Top-3 ≥ 0.80, CPU p95 < 300ms)은 이 방식에 맞지 않아 위 기준으로 바꿨습니다.
 - **의존**: T14(비교 기준), AI Hub 승인
 
-### T51 [사용자] 진료과 모델 연결 · S
+### ~~T51 [사용자] 진료과 모델 연결~~ · **닫음(2026-12-11, T50 폐기)**
 - [ ] T50이 기준을 넘을 때만: `ml-service/triage/`에서 진료과 결정 방식을 설정으로 고를 수 있게 함(제안: `DEPARTMENT_MODEL=sum|text`, 기본 `sum`). 질환 Top-3·위급 판정은 그대로
 - [ ] 새 의존성(torch, transformers)·이미지 크기·서버 CPU 지연 확인 후 결정(AGENTS.md 5절)
 - 기준 미달이면 연결하지 않고 비교 결과만 발표합니다.
@@ -227,14 +228,23 @@ PR 4개를 이 순서로 올립니다.
 - [x] 3. 웹 UI 다듬기(디자인 토큰, 접근성, 전후 캡처) · _브랜치 `feat/web-frontend/ui-polish`(2 위에서 시작). 토큰 `frontend/src/styles/tokens.css`, 캡처 `docs/perf/ui-polish/`, 팀원 요청 `docs/review/ui-tokens-hospitalfinder-issue.md`_
 - **검증**: 각 브랜치 vitest·lint·tsc·build·E2E 통과, 계약을 바꾸면 백엔드·ml-service 테스트도 통과
 
+### 2026-12-11 팀 회의 후속 [엔지니어링 agent] · 기능 동결 12/19
+(결정 요약: `tasks/plan.md` 마지막 절. 개인정보 원칙: AGENTS.md 4절, SPEC 6절)
+- [ ] A. 추가 질문 카드마다 "잘 모르겠어요" · 12/12 · _브랜치 `feat/web-frontend/dont-know-option`_
+- [ ] B. 증상 추출 근거(evidence, 입력에 없으면 버림) + T13 전후 비교 · 12/14 · _브랜치 `feat/llm-assistant/symptom-evidence`_
+- [ ] C. 상담 기록 일 단위 배치(T54): 상담 로그 테이블, 서버 Airflow + Spark + HDFS, `daily_consult_report` DAG · 12/16 · _스키마 승인 후_
+- [ ] D. 피드백(도움 여부·실제 방문 진료과·앱 의견), 동의 원문 30일 보관, 확인된 피드백만 재학습 입력 · 12/18 · _스키마 승인 후. 재학습 연결이 빠듯하면 발표에서 "향후 계획"_
+- **검증**: 브랜치마다 해당 모듈 테스트·lint 통과. C·D는 새 테이블이라 스키마 초안을 먼저 승인받음(AGENTS.md 5절)
+
 ### 제외(향후 계획, 2026-12-09)
 - ~~T52 (확장) 소형 LLM QLoRA 실험~~
 - ~~T61 증상 이벤트 스트림과 트렌드 대시보드(Kafka `symptom-events`, Flink 10분 윈도)~~
 - ~~T62 Airflow 병원정보 일일 갱신 DAG~~
-- ~~T60의 심평원 적재 + Elasticsearch `geo_point` 검색, Flink 병상 갱신 잡~~
+- ~~Elasticsearch·Logstash(심평원 적재, `geo_point` 검색)~~ · 2026-12-11 제외 확정(카카오맵으로 충분)
+- T60 응급실 실시간(응급실 API → Producer → Kafka → Flink → PostgreSQL)은 @ley-21 담당으로 진행(2026-12-11)
 
 ### ✅ Checkpoint 3 (12/15)
-- [ ] T50 비교표 완성(기준 통과 여부 포함)
+- [x] T50 비교표 완성(기준 통과 여부 포함) · _0.627 < 0.966, 폐기_
 - [ ] T60 계속/중단 판단
 - [ ] 공개 URL 정상 동작
 

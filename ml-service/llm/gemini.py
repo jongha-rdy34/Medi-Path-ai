@@ -27,6 +27,7 @@ from llm.provider import (
     FALLBACK_EXPLANATION,
     LIKELIHOOD_KO,
     Extraction,
+    drop_dont_know_answers,
     filter_questions,
     load_symptom_dictionary,
     sanitize_emergency_explanation,
@@ -239,6 +240,9 @@ class GeminiProvider:
         }
 
     def extract_symptoms(self, text: str) -> Extraction:
+        text = drop_dont_know_answers(text)
+        if not text.strip():  # only "잘 모르겠어요" answers: nothing to extract
+            return Extraction(symptoms=[], served_model=self.last_model)
         ids = (
             sorted(self.vocab)
             if self.candidate_k is None

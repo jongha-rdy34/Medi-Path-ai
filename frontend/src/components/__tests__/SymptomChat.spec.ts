@@ -43,7 +43,7 @@ describe('SymptomChat follow-up questions', () => {
 
     expect(cards(w)).toHaveLength(3)
     expect(cards(w)[0]!.find('legend').text()).toBe('설사나 구토가 있나요?')
-    expect(cards(w)[0]!.findAll('button').map((b) => b.text())).toEqual(['설사', '구토', '둘 다', '없음'])
+    expect(cards(w)[0]!.findAll('button').map((b) => b.text())).toEqual(['설사', '구토', '둘 다', '없음', '잘 모르겠어요'])
     expect(cards(w)[1]!.findAll('button').map((b) => b.text())).toContain('배꼽 주위')
     expect(cards(w)[2]!.text()).toContain('여러 개 고를 수 있어요')
     w.unmount()
@@ -100,6 +100,25 @@ describe('SymptomChat follow-up questions', () => {
     await vi.waitFor(() => expect(sent).toHaveLength(2))
 
     expect(sent[1]).toBe('잘 모르겠어요')
+    w.unmount()
+  })
+
+  it('has "잘 모르겠어요" on every card and sends it as the answer of that question', async () => {
+    const w = await askFirst()
+    for (const card of cards(w)) {
+      expect(card.findAll('button').filter((b) => b.text() === '잘 모르겠어요')).toHaveLength(1)
+    }
+
+    await chip(w, 2, '오한').trigger('click')
+    await chip(w, 2, '잘 모르겠어요').trigger('click')
+    expect(chip(w, 2, '오한').attributes('aria-pressed')).toBe('false')
+    await chip(w, 0, '잘 모르겠어요').trigger('click')
+    await w.find('form').trigger('submit')
+    await vi.waitFor(() => expect(sent).toHaveLength(2))
+
+    expect(sent[1]).toBe(
+      '설사나 구토가 있나요? → 잘 모르겠어요 / 함께 있는 증상을 모두 골라 주세요. → 잘 모르겠어요',
+    )
     w.unmount()
   })
 })

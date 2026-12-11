@@ -5,7 +5,7 @@
 
 ## 1. 프로젝트 한 줄 요약
 사용자가 증상을 자연어로 입력하면 가능성 높은 질환 Top-3, 권장 진료과, 주변 병원을 **안내**하는 웹 서비스입니다.
-스택: Django + DRF(backend), FastAPI(ml-service), Vue 3 + Vite + TS(frontend), PostgreSQL, docker compose. 병원 검색은 Kakao 로컬 API(MVP), Elasticsearch는 4~5주차.
+스택: Django + DRF(backend), FastAPI(ml-service), Vue 3 + Vite + TS(frontend), PostgreSQL, docker compose. 병원 검색은 공공데이터 + 카카오맵. Elasticsearch·Logstash는 **제외**(2026-12-11, 카카오맵으로 충분).
 
 ## 2. 모듈 경계: 자기 모듈 폴더만 수정합니다
 
@@ -16,7 +16,7 @@
 | `data-foundation` | `data/` | B |
 | `triage-model` | `ml-service/` (모델·추론) | B |
 | `llm-assistant` | `ml-service/llm/`, `ml-service/safety/` | B |
-| `hospital-search` | `prototypes/kakao-hospital-search/`, `backend/hospitals/`, `frontend/src/features/hospitals/` (NMC 공공데이터 + 카카오맵, T21) / `infra/elasticsearch/`(4~5주차) | **@ley-21** (hospital-search agent) |
+| `hospital-search` | `prototypes/kakao-hospital-search/`, `backend/hospitals/`, `frontend/src/features/hospitals/` (NMC 공공데이터 + 카카오맵, T21) | **@ley-21** (hospital-search agent) |
 | `backend-api` | `backend/` | A |
 | `web-frontend` | `frontend/` | A |
 | `data-pipeline` | `pipeline/` (kafka·flink: A / spark·airflow: B) | A + B |
@@ -57,8 +57,14 @@
 ## 4. 절대 하지 않을 것
 - **API 키·비밀값 커밋 금지.** 비밀값은 `.env`에만 두고, 키 이름만 `.env.example`에 적습니다.
 - **원본 데이터 커밋 금지.** `data/raw/`는 gitignore 대상입니다. 받는 스크립트만 커밋합니다.
-- **원문 증상 저장 금지.** 사용자가 입력한 문장은 DB, 파일, 로그, Kafka 어디에도 남기지 않습니다.
-  저장할 수 있는 것은 익명화한 **구조화 증상(표준 증상 ID)** 과 **시군구 단위 지역**뿐입니다.
+- **원문 저장 원칙(2026-12-11 팀 회의, 사용자 확정)**
+  - 사용자 입력 원문 **전체는 기본적으로 저장하지 않습니다.**
+  - 증상 근거 조각(증상 ID별 `evidence`, 30자 이내)은 **개인정보를 가린 뒤** 저장합니다.
+  - 원문 전체는 사용자가 **동의한 경우에만** 개인정보를 가린 뒤 **30일** 보관하고 자동 삭제합니다.
+  - 앱 의견(자유 서술 피드백)은 개인정보를 가린 뒤 저장하고, HDFS 저장·분석에 씁니다.
+  - **좌표, IP, 화면에서 숨긴 민감 질환 이름은 어디에도 저장하지 않습니다.** 위에서 저장한 것은 LLM에 다시 보내지 않습니다.
+  - 가리기(마스킹) 공통 규칙: 전화번호, 이메일, 주민등록번호, 카드번호, 상세 주소 형태. 정규식 하나를 공유하고 테스트를 붙입니다.
+  - 그 밖에 저장할 수 있는 것은 익명화한 **구조화 증상(표준 증상 ID)** 과 **시군구 단위 지역**입니다. 로그와 Kafka에는 원문을 남기지 않습니다.
 - **"진단" 표현 금지.** 결과는 "가능성 있는 질환", "권장 진료과", "안내"로 표현합니다.
   예외: 의료 고지 문구("의학적 진단이 아니며 정확한 판단은 의료진에게 받아야 합니다")
 - LLM API에 개인 식별 정보(이름, 연락처, 정확한 주소·좌표 등)를 보내지 않습니다.
