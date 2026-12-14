@@ -120,8 +120,12 @@ def _confirmed(new, current, spark=None) -> dict | None:
         if own:
             spark.stop()
     return confirmed.evaluate(
-        new, current, rows, confirmed.departments_by_disease(),
-        min_samples=confirmed.min_samples(), include_simulated=confirmed.include_simulated(),
+        new,
+        current,
+        rows,
+        confirmed.departments_by_disease(),
+        min_samples=confirmed.min_samples(),
+        include_simulated=confirmed.include_simulated(),
     )
 
 

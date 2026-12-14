@@ -36,13 +36,17 @@ def finished(client, *texts):
 
 
 def feedback(client, sid, **body):
-    return client.post(f"{SESSIONS}/{sid}/feedback", data=json.dumps(body),
-                       content_type="application/json")
+    return client.post(
+        f"{SESSIONS}/{sid}/feedback", data=json.dumps(body), content_type="application/json"
+    )
 
 
 def consent(client, sid, allow):
-    return client.post(f"{SESSIONS}/{sid}/consent", data=json.dumps({"allow": allow}),
-                       content_type="application/json")
+    return client.post(
+        f"{SESSIONS}/{sid}/consent",
+        data=json.dumps({"allow": allow}),
+        content_type="application/json",
+    )
 
 
 # --- feedback -----------------------------------------------------------------------------------
@@ -51,8 +55,13 @@ def consent(client, sid, allow):
 def test_feedback_is_saved_on_the_consult_log(client):
     sid = finished(client)
 
-    res = feedback(client, sid, rating=5, visited_department_code="01",
-                   opinion="결과가 빨리 나와요 test@example.com")
+    res = feedback(
+        client,
+        sid,
+        rating=5,
+        visited_department_code="01",
+        opinion="결과가 빨리 나와요 test@example.com",
+    )
 
     assert res.status_code == 200
     assert res.json() == {"saved": True, "ask_consent": False}
@@ -73,8 +82,16 @@ def test_not_helpful_asks_for_consent_and_again_replaces(client):
 
 @pytest.mark.parametrize(
     "body",
-    [{}, {"rating": 0}, {"rating": 6}, {"rating": "5"}, {"rating": True}, {"rating": 3, "visited_department_code": "99"},
-     {"rating": 3, "opinion": "가" * 501}, {"rating": 3, "extra": 1}],
+    [
+        {},
+        {"rating": 0},
+        {"rating": 6},
+        {"rating": "5"},
+        {"rating": True},
+        {"rating": 3, "visited_department_code": "99"},
+        {"rating": 3, "opinion": "가" * 501},
+        {"rating": 3, "extra": 1},
+    ],
 )
 def test_feedback_validation(client, body):
     sid = finished(client)
@@ -155,8 +172,9 @@ def test_consent_validation(client, body):
     sid = finished(client)
     feedback(client, sid, rating=1)
 
-    res = client.post(f"{SESSIONS}/{sid}/consent", data=json.dumps(body),
-                      content_type="application/json")
+    res = client.post(
+        f"{SESSIONS}/{sid}/consent", data=json.dumps(body), content_type="application/json"
+    )
 
     assert res.status_code == 422
 

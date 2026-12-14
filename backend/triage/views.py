@@ -28,10 +28,10 @@ class MessageSerializer(serializers.Serializer):
 
 class FeedbackSerializer(serializers.Serializer):
     rating = serializers.IntegerField(min_value=1, max_value=5)
-    visited_department_code = serializers.CharField(required=False, allow_blank=True,
-                                                    max_length=2)
-    opinion = serializers.CharField(required=False, allow_blank=True, max_length=500,
-                                    trim_whitespace=True)
+    visited_department_code = serializers.CharField(required=False, allow_blank=True, max_length=2)
+    opinion = serializers.CharField(
+        required=False, allow_blank=True, max_length=500, trim_whitespace=True
+    )
 
     def to_internal_value(self, data):
         if isinstance(data, dict) and not isinstance(data.get("rating"), int | type(None)):
@@ -151,8 +151,11 @@ def post_consent(request, session_id):
         raise ApiError(409, "consent_not_applicable", "동의 질문 대상이 아닙니다.")
     texts = ephemeral.pop_key(session.id, "texts")
     if not texts:
-        raise ApiError(409, "consent_expired",
-                       "시간이 지나 입력 문장이 이미 지워졌습니다. 저장할 내용이 없습니다.")
+        raise ApiError(
+            409,
+            "consent_expired",
+            "시간이 지나 입력 문장이 이미 지워졌습니다. 저장할 내용이 없습니다.",
+        )
     if not s.validated_data["allow"]:
         return Response({"saved": False})
     now = timezone.now()
