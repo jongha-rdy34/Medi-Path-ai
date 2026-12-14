@@ -18,6 +18,7 @@ class Extracted:
     emergency_reason: str | None = None
     # symptom_id -> evidence span (ml-service 0.6.0). In memory only; not part of the symptoms.
     evidence: dict[str, str] = field(default_factory=dict)
+    model: str = ""  # the model that answered (consult log)
 
 
 class StubLLMClient:
@@ -47,7 +48,7 @@ class StubLLMClient:
 
     def extract_symptoms(self, text: str) -> Extracted:
         found = [sid for kw, sid in self.KEYWORDS.items() if kw in text]
-        return Extracted(symptoms=[{"symptom_id": s} for s in dict.fromkeys(found)])
+        return Extracted(symptoms=[{"symptom_id": s} for s in dict.fromkeys(found)], model="stub")
 
     def next_questions(self, symptom_ids: list[str]) -> list[dict]:
         return [

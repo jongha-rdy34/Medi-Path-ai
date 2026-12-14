@@ -97,6 +97,22 @@ DATABASES = {
 }
 
 
+# Cache: Redis in deployment (REDIS_URL, approved 2026-12-11) for short-lived per-session
+# scratch data (triage/ephemeral.py); local memory otherwise (tests, local dev).
+# https://docs.djangoproject.com/en/5.2/topics/cache/#redis
+REDIS_URL = os.environ.get("REDIS_URL", "")
+CACHES = {
+    "default": (
+        {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}
+        if REDIS_URL
+        else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    )
+}
+SCRATCH_TTL_S = int(os.environ.get("SCRATCH_TTL_S", "1800"))  # 30 min
+# HMAC key for consult_log.session_hash (T54). Defaults to the Django secret key.
+CONSULT_HASH_KEY = os.environ.get("CONSULT_HASH_KEY", SECRET_KEY)
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 

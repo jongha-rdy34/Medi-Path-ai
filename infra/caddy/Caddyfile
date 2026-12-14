@@ -33,3 +33,7 @@
 	# No access log on purpose: request URLs carry the user's coordinates
 	# (/api/hospitals?lat=...&lng=...), which must never be stored (SPEC 6).
 }
+
+# Extra sites, e.g. the admin UIs (ops.caddy) mounted by infra/docker-compose.pipeline.yml.
+# No file -> nothing is imported (caddyfile/directives/import.md: glob patterns).
+import /etc/caddy/sites/*.caddy

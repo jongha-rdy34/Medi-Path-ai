@@ -246,6 +246,8 @@ jobs:
           python3 -m unittest discover -s infra/scripts/tests
       - name: Production compose syntax (T31; deployment itself is manual, docs/deploy.md)
         run: docker compose --env-file .env -f infra/docker-compose.prod.yml --profile train config -q
+      - name: Production + pipeline compose syntax (T54)
+        run: OPS_DOMAIN=ops.example.test OPS_PASSWORD_HASH=x docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml config -q
       - name: Start core profile and wait for healthchecks
         run: docker compose --env-file .env -f infra/docker-compose.yml --profile core up --build -d --wait --wait-timeout 300
       - name: Health endpoints return 200 (T02 acceptance)

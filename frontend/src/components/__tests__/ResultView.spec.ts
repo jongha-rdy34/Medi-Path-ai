@@ -26,6 +26,13 @@ describe('ResultView', () => {
     expect(w.find('[data-test="disclaimer"]').text()).toContain('의학적 진단이 아니며')
   })
 
+  it('asks for feedback on a normal result but not on an emergency one', () => {
+    expect(mount(ResultView, { props: { result: normal } }).find('[data-test="result-feedback"]').exists()).toBe(true)
+    expect(mount(ResultView, { props: { result: emergency } }).find('[data-test="result-feedback"]').exists()).toBe(
+      false,
+    )
+  })
+
   it('passes the recommended department code to the hospital finder slot', () => {
     const w = mount(ResultView, { props: { result: normal } })
 

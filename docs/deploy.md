@@ -216,4 +216,121 @@ curl "https://www.duckdns.org/update?domains=medi-path&token=<토큰>&ip="
 8. Kakao 콘솔에 https://medi-path.duckdns.org 등록(팀원, Issue #25)
 9. 휴대폰 LTE로 https://medi-path.duckdns.org 접속, 시연 대본대로 확인
 10. 업데이트: git pull && 6번 명령 / 쉴 때: VM 중지
+11. 파이프라인(T54): e2-standard-4로 변경 → .env에 OPS_*·CONSULT_HASH_KEY·AIRFLOW_UID → 12-3 켜기 명령(파일 두 개)
 ```
+
+## 12. 데이터 파이프라인 (T54): Airflow + Spark + HDFS
+
+상담 기록(`consult_log`, 피드백, 동의한 원문)을 매일 01:00(서울)에 전날 하루치로 모아 HDFS에 날짜별 Parquet으로 저장하고, Spark로 집계해 마크다운 리포트를 만듭니다. 같은 Airflow에 T53 재학습 DAG(`retrain_triage`, 수동 실행)도 들어 있습니다.
+
+- 파일: `infra/docker-compose.pipeline.yml`(운영 compose에 **덧붙여** 씁니다), `infra/caddy/ops.caddy`, DAG `pipeline/airflow/dags/daily_consult_report.py`, 코드 `pipeline/consult/`
+- 컨테이너: `namenode`·`datanode`(apache/hadoop:3.5.0), `airflow`(Airflow 3.4.0 + PySpark 4.3.0 local 모드), `hdfs-init`(처음 한 번 볼륨 권한만 맞추고 종료)
+- VM: **e2-standard-4(16GB)** 가 필요합니다(2026-12-11 회의 결정). 컨테이너별 메모리 상한과 실측값은 `docs/perf/server-memory.md`.
+- 외부에 열리는 포트는 여전히 80·443뿐입니다. Airflow(8080)·HDFS 화면(9870)은 서버 안 `127.0.0.1`에만 열리고, 밖에서는 **관리 도메인 + 비밀번호(basic auth)** 로만 들어갑니다.
+
+### 12-1. VM 사양 바꾸기 (한 번)
+
+GCP 콘솔 → VM 인스턴스 → `medipath` → **중지** → 수정 → 머신 유형 `e2-standard-4` → 저장 → **시작**. 고정 IP라 DuckDNS는 그대로입니다. 확인:
+
+```bash
+nproc && free -g
+```
+
+`4`와 `Mem: 15` 안팎이 나오면 됩니다.
+
+### 12-2. 관리 도메인과 `.env` (한 번)
+
+1. DuckDNS에서 도메인을 하나 더 만듭니다(예: `medi-path-ops`). current ip는 같은 외부 IP(`34.64.50.79`).
+2. 관리 화면 비밀번호를 정하고 해시를 만듭니다(비밀번호 원문은 어디에도 저장하지 않습니다). `<비밀번호>`만 바꿉니다.
+
+```bash
+docker run --rm caddy:2.10.2-alpine caddy hash-password --plaintext '<비밀번호>' | tr -d '\n' | base64 -w0; echo
+```
+
+3. `nano .env`에서 아래 줄을 채웁니다.
+
+| 키 | 값 |
+|---|---|
+| `OPS_DOMAIN` | `medi-path-ops.duckdns.org` (https 없이) |
+| `OPS_USER` | `admin` (원하면 변경) |
+| `OPS_PASSWORD_HASH` | 2번 출력 한 줄(base64라 `$`가 없어 따옴표가 필요 없음) |
+| `CONSULT_HASH_KEY` | `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` 출력(세션 해시 키, `DJANGO_SECRET_KEY`와 다른 값) |
+| `AIRFLOW_UID` | `id -u` 출력(저장소 폴더 쓰기 권한) |
+
+### 12-3. 켜기·끄기
+
+켜기(서비스 + 파이프라인 함께. 처음에는 Airflow 이미지 빌드로 5~10분):
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml up -d --build
+```
+
+끄기(파이프라인만 멈춤, 서비스와 데이터는 그대로):
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml stop airflow datanode namenode
+```
+
+파이프라인 없이 서비스만 다시 띄울 때는 7단계 명령(파일 하나)을 그대로 씁니다. 이때 관리 도메인 사이트도 꺼집니다. **같은 서버에서 두 방식을 섞지 않습니다**: 파이프라인을 켠 뒤 업데이트할 때도 위 "켜기" 명령(파일 두 개)을 씁니다.
+
+상태: `docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml ps` 에서 8개가 `healthy`/`running`이면 됩니다(`hdfs-init`은 `exited (0)`이 정상).
+
+### 12-4. 관리 화면 접속
+
+| 화면 | 주소 |
+|---|---|
+| Airflow | `https://<OPS_DOMAIN>/airflow/` |
+| HDFS NameNode | `https://<OPS_DOMAIN>/` (Utilities → Browse the file system → `/medipath`) |
+
+브라우저가 아이디·비밀번호를 물으면 `OPS_USER`와 12-2에서 정한 비밀번호를 넣습니다. Airflow 안에서는 따로 로그인하지 않습니다.
+
+SSH 터널로도 들어갈 수 있습니다(관리 도메인 없이, 내 PC에서): `gcloud compute ssh medipath -- -L 8080:127.0.0.1:8080 -L 9870:127.0.0.1:9870` 후 `http://localhost:8080/airflow/`.
+
+### 12-5. 리포트와 데이터 위치(HDFS)
+
+```text
+/medipath/consult/dt=YYYY-MM-DD/           상담 기록(마스킹된 근거 30자 이내, 원문·좌표·IP 없음)  180일
+/medipath/feedback/dt=.../                 1~5점, 방문 진료과, 마스킹된 앱 의견                      180일
+/medipath/opinions/dt=.../                 마스킹된 앱 의견 문장 + 유형                               180일
+/medipath/confirmed_labels/dt=.../         사람이 확인한 라벨(4~5점 또는 방문 진료과, 재학습 후보)     180일
+/medipath/review/dt=.../                   누락 증상 후보(동의 원문 기반, 사람 검토용)                 30일
+/medipath/reports/dt=.../report.md         일일 리포트(+ stats.json)                                  180일
+```
+
+리포트 보기(서버에서):
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml exec namenode hdfs dfs -cat /medipath/reports/dt=$(TZ=Asia/Seoul date -d yesterday +%F)/report.md
+```
+
+다른 날짜를 다시 만들기: Airflow → `daily_consult_report` → Trigger(▶) → Configuration JSON에 `{"day": "2026-12-10"}`.
+
+보존 기간 정리는 DAG의 `purge` 태스크가 매일 합니다(Postgres: 상담 기록 180일, 동의 원문 30일. HDFS: 위 표). 수동으로는 `docker compose ... exec backend python manage.py purge_consult_data`.
+
+### 12-6. 백업
+
+Postgres는 8단계와 같습니다. HDFS는 날짜 폴더째 서버 홈으로 내려받습니다.
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml exec namenode bash -c 'rm -rf /tmp/medipath && hdfs dfs -get /medipath /tmp/medipath && tar czf - -C /tmp medipath' > ~/medipath-hdfs-$(date +%F).tgz
+```
+
+HDFS는 복제 1개(단일 노드)라 볼륨(`hdfs-namenode`, `hdfs-datanode`)이 지워지면 데이터도 없어집니다. `down -v`는 쓰지 않습니다.
+
+### 12-7. 시연 데이터(가짜)
+
+발표 전 화면을 채울 때만 씁니다. 모든 행이 `source=simulated`로 표시되고, 지울 때도 그 행만 지웁니다.
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml exec backend python manage.py simulate_consults --days 5 --per-day 150
+```
+
+지우기: 같은 명령에 `--clear --days 0`.
+
+| 증상 | 확인할 것 |
+|---|---|
+| `airflow`가 계속 starting | 처음 DB 준비로 1~2분. `logs airflow`. 메모리 부족이면 `docker stats`에서 3GiB 근처인지 |
+| DAG의 `store` 실패 `Connection refused ... namenode` | `ps`에서 namenode·datanode가 떠 있는지. `exec namenode hdfs dfsadmin -report`의 `Live datanodes (1)` |
+| `store` 실패 `password authentication failed` | `.env`의 `POSTGRES_PASSWORD`를 바꾼 뒤 DB를 다시 만들지 않은 경우. 처음 만들 때의 비밀번호로 되돌립니다 |
+| 관리 도메인 401이 계속 | `OPS_PASSWORD_HASH`가 12-2 명령의 출력 그대로인지(줄바꿈·공백 없이). 바꾼 뒤 `up -d` |
+

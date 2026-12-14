@@ -34,5 +34,16 @@ export function createHandlers() {
       if (ready.has(id)) return HttpResponse.json(examples.result.normal)
       return HttpResponse.json(examples.resultNotReady, { status: 409 })
     }),
+
+    // 0.6.0: ask for consent after a 1-2 rating, like the server does while the text is kept.
+    http.post('*/api/triage/sessions/:id/feedback', async ({ request }) => {
+      const { rating } = (await request.json()) as { rating: number }
+      return HttpResponse.json({ ...examples.feedback, ask_consent: rating <= 2 })
+    }),
+
+    http.post('*/api/triage/sessions/:id/consent', async ({ request }) => {
+      const { allow } = (await request.json()) as { allow: boolean }
+      return HttpResponse.json({ ...examples.consent, saved: allow })
+    }),
   ]
 }

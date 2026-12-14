@@ -55,6 +55,7 @@ class HttpLLMClient(_Base):
         return Extracted(
             symptoms=symptoms,
             evidence=evidence,
+            model=data.get("model", ""),
             emergency_suspected=data["emergency_suspected"],
             emergency_reason=data.get("emergency_reason"),
         )

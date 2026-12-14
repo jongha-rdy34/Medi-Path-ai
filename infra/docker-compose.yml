@@ -55,6 +55,7 @@ services:
       LIKELIHOOD_MEDIUM: ${LIKELIHOOD_MEDIUM:-0.2}
       MIN_DISPLAY_PROB: ${MIN_DISPLAY_PROB:-0.02}
       MAPPINGS_DIR: /app/data/mappings
+      REDIS_URL: redis://redis:6379/0
     volumes:
       # 질환·진료과 매핑(T11). 결과의 질환명·권장 진료과에 씁니다.
       - ../data/mappings:/app/data/mappings:ro
@@ -62,6 +63,8 @@ services:
       - "8000:8000"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       ml-service:
         condition: service_healthy
@@ -112,6 +115,17 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
+      retries: 10
+
+  # 세션 임시 저장(마스킹된 근거, TTL 30분). 디스크 저장 없음, 64MB(2026-12-11 승인).
+  redis:
+    profiles: [core]
+    image: redis:8.4.0-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
       retries: 10
 
   elasticsearch:
