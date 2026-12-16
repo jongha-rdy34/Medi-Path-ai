@@ -72,8 +72,19 @@ FAKE_DOCKER = textwrap.dedent(
     #!/usr/bin/env bash
     # fake `docker compose ...` for server-check tests
     args="$*"
+    if [[ "$args" == *"pipeline.yml"* && "$args" == *" ps "* && "$FAKE_PIPELINE" != "1" ]]; then
+      exit 0
+    fi
     if [[ "$args" == *" ps "* ]]; then
       printf 'web running \\nbackend running healthy\\nml-service running healthy\\npostgres running healthy\\n'
+      [[ "$FAKE_NO_REDIS" == "1" ]] || printf 'redis running healthy\\n'
+      if [[ "$args" == *"pipeline.yml"* ]]; then
+        printf 'namenode running healthy\\ndatanode running healthy\\nairflow running healthy\\n'
+      fi
+      exit 0
+    fi
+    if [[ "$1" == "stats" ]]; then
+      printf 'medipath-backend-1 110MiB / 512MiB 0.5%%\\n'
       exit 0
     fi
     if [[ "$args" == *" exec -T ml-service "* ]]; then exit 0; fi
@@ -115,7 +126,13 @@ class ServerCheckTest(unittest.TestCase):
         Scenario.sdk_code, Scenario.sdk_referer = 200, None
 
     def run_script(
-        self, script, *args, keys=None, built_key=KEYS["VITE_KAKAO_MAP_JS_KEY"], bundle_name=False
+        self,
+        script,
+        *args,
+        keys=None,
+        built_key=KEYS["VITE_KAKAO_MAP_JS_KEY"],
+        bundle_name=False,
+        extra_env=None,
     ):
         env_file = Path(self.tmp.name) / "test.env"
         env_file.write_text("".join(f"{k}={v}\n" for k, v in (keys or KEYS).items()))
@@ -134,6 +151,7 @@ class ServerCheckTest(unittest.TestCase):
             "FAKE_BUNDLE_HAS_NAME": "1" if bundle_name else "0",
             "NO_PROXY": "127.0.0.1",
             "no_proxy": "127.0.0.1",
+            **(extra_env or {}),
         }
         res = subprocess.run(
             ["bash", str(REPO / "infra/scripts" / script), *args],
@@ -288,3 +306,37 @@ class EnvValueTest(ServerCheckTest):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ServerResourcesTest(ServerCheckTest):
+    """2026-12-16: disk, memory and the pipeline containers (T54) are part of the check."""
+
+    def test_disk_memory_and_container_memory_are_listed(self):
+        rc, out = self.run_script("server-check.sh", "--local")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("디스크·메모리", out)
+        self.assertRegex(out, r"CPU \d+개, 메모리 전체 \d+MiB")
+        self.assertRegex(out, r"디스크 / \d+% 사용")
+        self.assertIn("medipath-backend-1 110MiB / 512MiB", out)
+
+    def test_redis_is_a_required_container(self):
+        rc, out = self.run_script("server-check.sh", "--local", extra_env={"FAKE_NO_REDIS": "1"})
+        self.assertNotEqual(rc, 0)
+        self.assertIn("FAIL  redis: 실행 중이 아님", out)
+
+    def test_pipeline_containers_are_checked_when_it_is_on(self):
+        rc, out = self.run_script("server-check.sh", "--local", extra_env={"FAKE_PIPELINE": "1"})
+        self.assertEqual(rc, 0, out)
+        for svc in ("namenode", "datanode", "airflow"):
+            self.assertIn(f"OK    {svc}: running healthy", out)
+
+    def test_pipeline_off_is_not_a_failure(self):
+        rc, out = self.run_script("server-check.sh", "--local")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("파이프라인 꺼짐", out)
+
+    def test_full_disk_is_a_warning_with_cleanup_hint(self):
+        rc, out = self.run_script("server-check.sh", "--local", extra_env={"DISK_WARN_PCT": "0"})
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"WARN  디스크 / \d+% 사용")
+        self.assertIn("docker builder prune", out)

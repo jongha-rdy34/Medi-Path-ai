@@ -9,6 +9,8 @@
 #   선택(T60 이후): 심평원 병원정보, NMC 응급실 병상 → WARN만(check-public-apis.sh가 판정)
 # 키 값은 출력하지 않습니다(있는지, 빌드에 들어갔는지만).
 #
+# 2026-12-16: redis·파이프라인 컨테이너(켜져 있을 때)와 디스크·메모리도 봅니다. 디스크 사용률이
+#   DISK_WARN_PCT(기본 85)% 이상, 사용 가능 메모리가 MEM_WARN_MB(기본 1024) 미만이면 WARN.
 # 시험용 환경변수(평소에는 쓰지 않음): ENV_FILE, SITE_URL(기본 https://$DOMAIN),
 #   KAKAO_API_BASE(기본 https://dapi.kakao.com), GEMINI_API_BASE(기본 https://generativelanguage.googleapis.com)
 set -uo pipefail
@@ -20,6 +22,9 @@ ENV_FILE="${ENV_FILE:-.env}"
 KAKAO_API_BASE="${KAKAO_API_BASE:-https://dapi.kakao.com}"
 GEMINI_API_BASE="${GEMINI_API_BASE:-https://generativelanguage.googleapis.com}"
 COMPOSE=(docker compose --env-file "$ENV_FILE" -f infra/docker-compose.prod.yml)
+PIPELINE_COMPOSE=("${COMPOSE[@]}" -f infra/docker-compose.pipeline.yml)
+DISK_WARN_PCT="${DISK_WARN_PCT:-85}"
+MEM_WARN_MB="${MEM_WARN_MB:-1024}"
 failures=0
 warnings=0
 ok() { printf '  OK    %s\n' "$1"; }
@@ -75,7 +80,15 @@ DOMAIN="$(env_value DOMAIN)"
 SITE_URL="${SITE_URL:-https://$DOMAIN}"
 
 echo "2. 컨테이너"
-for svc in web backend ml-service postgres; do
+services=(web backend ml-service postgres redis)
+# The pipeline (docs/deploy.md 12) is optional: checked only when its airflow container exists.
+if [[ -n "$("${PIPELINE_COMPOSE[@]}" ps -q airflow 2>/dev/null)" ]]; then
+  COMPOSE=("${PIPELINE_COMPOSE[@]}")
+  services+=(namenode datanode airflow)
+else
+  echo "  (파이프라인 꺼짐: namenode·datanode·airflow 점검 생략)"
+fi
+for svc in "${services[@]}"; do
   state="$("${COMPOSE[@]}" ps --format '{{.Service}} {{.State}} {{.Health}}' 2>/dev/null | awk -v s="$svc" '$1 == s {print $2, $3}')"
   case "$state" in
     "running healthy" | "running ") ok "$svc: $state" ;;
@@ -176,6 +189,26 @@ else
     "$GEMINI_API_BASE/v1beta/models?pageSize=1")"
   if [[ "$code" == "200" ]]; then ok "Gemini API"; else bad "Gemini API HTTP $code(키 확인)"; fi
 fi
+
+echo "6. 디스크·메모리"
+mem_total="$(free -m | awk '/^Mem:/ {print $2}')"
+mem_avail="$(free -m | awk '/^Mem:/ {print $7}')"
+if (( mem_avail < MEM_WARN_MB )); then
+  warn "CPU $(nproc)개, 메모리 전체 ${mem_total}MiB, 사용 가능 ${mem_avail}MiB(${MEM_WARN_MB}MiB 미만)"
+  next "컨테이너별 사용량은 아래 표, 상한은 docs/perf/server-memory.md"
+else
+  ok "CPU $(nproc)개, 메모리 전체 ${mem_total}MiB, 사용 가능 ${mem_avail}MiB"
+fi
+disk_pct="$(df -P / | awk 'NR == 2 {gsub("%", "", $5); print $5}')"
+disk_left="$(df -h / | awk 'NR == 2 {print $4}')"
+if (( disk_pct >= DISK_WARN_PCT )); then
+  warn "디스크 / ${disk_pct}% 사용(남은 ${disk_left})"
+  next "오래된 이미지·빌드 캐시 정리: docker image prune -f && docker builder prune -f"
+else
+  ok "디스크 / ${disk_pct}% 사용(남은 ${disk_left})"
+fi
+echo "  컨테이너 메모리(이름 사용량 / 상한 CPU):"
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' 2>/dev/null | sed 's/^/        /'
 
 echo
 echo "필수 실패 ${failures}건 / 선택 경고 ${warnings}건"
