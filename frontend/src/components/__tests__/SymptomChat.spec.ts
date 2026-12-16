@@ -122,3 +122,20 @@ describe('SymptomChat follow-up questions', () => {
     w.unmount()
   })
 })
+
+// 2026-12-19 release: before typing, the user sees where the text goes and what to do in an emergency.
+describe('start notices', () => {
+  it('shows the privacy notice and a 119 call link before the first message', () => {
+    const w = mount(SymptomChat)
+    const notices = w.find('[data-test="start-notices"]')
+    expect(notices.text()).toContain('Google Gemini')
+    expect(notices.text()).toContain('원문은 저장하지 않습니다')
+    expect(notices.text()).toContain('이름·연락처·주소')
+    expect(notices.find('a[href="tel:119"]').exists()).toBe(true)
+  })
+
+  it('hides them once the conversation started', async () => {
+    const w = await askFirst()
+    expect(w.find('[data-test="start-notices"]').exists()).toBe(false)
+  })
+})
