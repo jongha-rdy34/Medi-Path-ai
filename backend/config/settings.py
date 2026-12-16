@@ -111,6 +111,10 @@ CACHES = {
 SCRATCH_TTL_S = int(os.environ.get("SCRATCH_TTL_S", "1800"))  # 30 min
 # HMAC key for consult_log.session_hash (T54). Defaults to the Django secret key.
 CONSULT_HASH_KEY = os.environ.get("CONSULT_HASH_KEY", SECRET_KEY)
+# Burst limit on messages per minute (triage/ratelimit.py, 2026-12-16). 0 = off.
+RATE_LIMIT_SESSION_PER_MIN = int(os.environ.get("RATE_LIMIT_SESSION_PER_MIN", "5"))
+RATE_LIMIT_IP_PER_MIN = int(os.environ.get("RATE_LIMIT_IP_PER_MIN", "30"))
+RATE_LIMIT_GLOBAL_PER_MIN = int(os.environ.get("RATE_LIMIT_GLOBAL_PER_MIN", "15"))
 
 
 # Password validation

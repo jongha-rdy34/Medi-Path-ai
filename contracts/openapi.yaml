@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care API
-  version: 0.6.0
+  version: 0.7.0
   summary: 증상 기반 진료과·병원 안내 서비스 공개 API (v0)
   description: |
     증상 기반 진료과·병원 안내 서비스의 공개 API 계약입니다.
@@ -178,6 +178,18 @@ paths:
                 message: 이 세션은 이미 결과가 확정됐습니다. 새 세션을 시작하세요.
         '422':
           $ref: '#/components/responses/ValidationError'
+        '429':
+          description: |
+            짧은 시간에 메시지가 너무 많음(0.7.0, 2026-12-16). 1분 단위로 세션별·접속별·서버 전체 횟수를 셉니다.
+            LLM을 부르기 전에 막으므로 세션은 바뀌지 않고, 1분 뒤 같은 메시지를 다시 보내면 됩니다.
+            접속 IP는 저장하지 않습니다(캐시 안에서만 HMAC 값으로, 60초 뒤 사라짐).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate_limited
+                message: 지금 요청이 많아요. 1분 뒤 다시 시도해 주세요.
         '503':
           description: |
             증상 분석(LLM) 또는 ml-service를 잠시 쓸 수 없음. 세션은 바뀌지 않으므로 같은 메시지를 다시 보내면 됩니다.

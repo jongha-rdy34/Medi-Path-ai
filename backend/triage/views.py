@@ -9,7 +9,7 @@ from rest_framework import serializers, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from triage import consult, ephemeral, mappings, service
+from triage import consult, ephemeral, mappings, ratelimit, service
 from triage.errors import ApiError
 from triage.masking import mask
 from triage.models import ConsentedText, ConsultFeedback, TriageSession
@@ -93,6 +93,7 @@ def post_message(request, session_id):
         raise ApiError(
             409, "session_completed", "이 세션은 이미 결과가 확정됐습니다. 새 세션을 시작하세요."
         )
+    ratelimit.check(request, session.id)  # before any LLM call
     return Response(service.handle_message(session, s.validated_data["text"]))
 
 
