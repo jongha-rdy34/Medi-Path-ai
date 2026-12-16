@@ -63,4 +63,4 @@ PR #58에서 메시지 전송(`POST /api/triage/sessions/{id}/messages`)에 분�
 |---|---|---|
 | 하루 한도 | 두 모델 합쳐 하루 1,000회 ≈ **결과까지 가는 대화 300~450번** | 1-1 숫자를 첫날 오후에 확인. 넘으면 유료 등급 또는 다음 날까지 안내 |
 | 분당 한도 | 두 모델 합쳐 분당 30회 ≈ **분당 대화 10번** | 2절 서버 전체 제한(PR #58)이 Gemini 호출 전에 안내 |
-| 동시 처리 | backend gunicorn `--workers 2`(동기). 한 메시지가 최대 40초쯤 걸리면 **동시에 2명**만 처리하고 나머지는 기다림 | `--workers 3 --threads 4`(gthread)로 바꾸는 것을 검토(메모리 실측 backend 119MiB / 상한 512MiB). 별도 승인 후 |
+| 동시 처리 | 12/16까지 backend gunicorn `--workers 2`(동기)라 **동시에 2명**만 처리 | **바꿈**: gthread 3 workers × 4 threads = 동시 12명. 로컬 실측(LLM 3초 가정, 8명 동시 전송): 마지막 사람 12.0 s → 3.1 s, 메모리 145 → 205MiB(상한 512MiB). `backend/Dockerfile` |
