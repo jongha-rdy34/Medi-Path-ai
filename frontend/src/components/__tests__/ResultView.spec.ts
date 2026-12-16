@@ -26,6 +26,12 @@ describe('ResultView', () => {
     expect(w.find('[data-test="disclaimer"]').text()).toContain('의학적 진단이 아니며')
   })
 
+  it('says it is not a medical judgement right under the diseases, not only at the bottom', () => {
+    const w = mount(ResultView, { props: { result: normal } })
+    const card = w.findAll('section.mp-card')[0]!
+    expect(card.find('[data-test="disclaimer-short"]').text()).toBe('의학적 진단이 아니며 정확한 판단은 의료진에게 받아야 합니다.')
+  })
+
   it('asks for feedback on a normal result but not on an emergency one', () => {
     expect(mount(ResultView, { props: { result: normal } }).find('[data-test="result-feedback"]').exists()).toBe(true)
     expect(mount(ResultView, { props: { result: emergency } }).find('[data-test="result-feedback"]').exists()).toBe(

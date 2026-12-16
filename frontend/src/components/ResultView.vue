@@ -33,6 +33,7 @@ const department = props.result.recommended_departments[0]
           <p v-if="p.note" class="note" data-test="prediction-note">{{ p.note }}</p>
         </li>
       </ul>
+      <p class="disclaimer-short" data-test="disclaimer-short">의학적 진단이 아니며 정확한 판단은 의료진에게 받아야 합니다.</p>
     </section>
 
     <section v-if="department" class="mp-card department">
@@ -56,6 +57,11 @@ const department = props.result.recommended_departments[0]
 </template>
 
 <style scoped>
+.disclaimer-short {
+  margin: var(--mp-space-2) 0 0;
+  font-size: var(--mp-font-xs);
+  color: var(--mp-color-text-muted);
+}
 .result {
   display: flex;
   flex-direction: column;

@@ -60,10 +60,38 @@ async function submit() {
         {{ answering ? '답변 보내기' : '보내기' }}
       </button>
     </form>
+    <ul v-if="store.chat.length === 0" class="start-notices" data-test="start-notices">
+      <li class="urgent">
+        가슴 통증, 숨이 참, 의식이 흐림처럼 위급해 보이면 입력하지 말고 바로
+        <a href="tel:119">119</a>에 전화하세요.
+      </li>
+      <li>
+        입력한 문장은 증상 분석을 위해 AI(Google Gemini)로 보내지며, 동의 없이 원문은 저장하지 않습니다.
+        이름·연락처·주소 같은 개인정보는 적지 마세요.
+      </li>
+    </ul>
   </section>
 </template>
 
 <style scoped>
+.start-notices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mp-space-2);
+  font-size: var(--mp-font-sm);
+  line-height: 1.5;
+  color: var(--mp-color-text-muted);
+}
+.start-notices .urgent {
+  color: var(--mp-color-text);
+}
+.start-notices a {
+  font-weight: 700;
+  color: var(--mp-color-danger);
+}
 .chat {
   display: flex;
   flex-direction: column;
