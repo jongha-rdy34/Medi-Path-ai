@@ -13,7 +13,7 @@
 | 학습 환경 | Colab, SSAFY 강의장 RTX 5060, 팀원 RTX 3080 Ti(12GB) |
 | 저장소 | 아직 없음. **1주차 첫 태스크(T00)에서 GitHub 저장소를 만듭니다.** 이유는 plan.md "리스크" 참고 |
 | 배포 | 공개 URL을 목표로 합니다(클라우드 VM 1대 + docker compose). 6절 참고 |
-| 병원 검색(MVP) | **국립중앙의료원 전국 병·의원 찾기 서비스**(공공데이터포털, `B552657/HsptlAsembySearchService/getHsptlMdcncListInfoInqire`) (2026-11-11 확정). Kakao 로컬 키워드 검색은 쓰지 않습니다. Kakao는 프론트 지도 SDK와 서버의 좌표 → 시도·시군구 변환(`coord2regioncode`)에만 씁니다. 공공데이터는 시도+시군구+진료과 단위로 6시간 캐시하고, Kakao 결과는 저장·캐시하지 않습니다(정책). 좌표는 캐시 키에도 넣지 않습니다. 진료과 코드는 서비스 전체에서 심평원 코드를 쓰고, NMC 코드(D001~D029) 변환은 `backend/hospitals/` 안에서만 합니다. Elasticsearch와 심평원 데이터는 T60(4~5주차) |
+| 병원 검색(MVP) | **국립중앙의료원 전국 병·의원 찾기 서비스**(공공데이터포털, `B552657/HsptlAsembySearchService/getHsptlMdcncListInfoInqire`) (2026-11-11 확정). Kakao 로컬 키워드 검색은 쓰지 않습니다. Kakao는 프론트 지도 SDK와 서버의 좌표 → 시도·시군구 변환(`coord2regioncode`)에만 씁니다. 공공데이터는 시도+시군구+진료과 단위로 6시간 캐시하고, Kakao 결과는 저장·캐시하지 않습니다(정책). 좌표는 캐시 키에도 넣지 않습니다. 진료과 코드는 서비스 전체에서 심평원 코드를 쓰고, NMC 코드(D001~D029) 변환은 `backend/hospitals/` 안에서만 합니다. 심평원 데이터는 T60(팀원, 아직 서버에 없음). Elasticsearch는 제외(2026-12-11) |
 
 ---
 
@@ -78,7 +78,7 @@ agent-skills 기준으로 이 요청은 독립적으로 테스트할 수 있는 
 | `hospital-search` | MVP: 국립중앙의료원 병·의원 공공데이터 + 카카오맵(팀원 @ley-21, T21). Elasticsearch geo 검색은 **제외**(2026-12-11, 카카오맵으로 충분) | `api-contract` | @ley-21 |
 | `backend-api` | 위 모듈을 엮는 메인 API(세션, 오케스트레이션, 로깅) | `api-contract`, `triage-model`, `llm-assistant`, `hospital-search` | A |
 | `web-frontend` | Vue 3 UI(증상 입력/대화, 결과, 지도) | `api-contract` (개발 중에는 Mock 사용) | A |
-| `data-pipeline` | 실시간: Kafka/Flink 응급실 병상 수집(A). 배치: Spark/Airflow 재학습(B) | `data-foundation`, `hospital-search`, `triage-model` | A + B |
+| `data-pipeline` | 실시간: Kafka 응급실 병상 수집(T60, @ley-21 위임). 배치: Airflow+Spark+HDFS 상담 기록 리포트(T54), 재학습(T53) | `data-foundation`, `hospital-search`, `triage-model` | A + B |
 
 **역할 분담 원칙**: A는 "서비스 트랙"(백엔드, 프론트, 검색, 배포), B는 "데이터·AI 트랙"(데이터, 모델, LLM)을 맡습니다. 두 사람이 같이 손대는 곳은 `contracts/openapi.yaml`, `infra/docker-compose.yml` 둘뿐이고, 둘 다 상대방의 PR 리뷰를 거쳐야 바꿀 수 있습니다.
 
@@ -103,12 +103,13 @@ api-contract, platform, data-foundation
                           ├──> [NMC 병·의원 API]       hospital-search (MVP, 6시간 캐시)
                           ├──> [Kakao coord2regioncode] 좌표 → 시도·시군구 (저장·캐시 안 함)
                           (Elasticsearch·Logstash는 제외, 2026-12-11)
-                          ├──> [PostgreSQL]            세션, 익명 로그, 매핑 테이블
-                          └──> [Kafka] 익명화된 증상 이벤트 발행
+                          ├──> [Redis]                 상담 중 임시 저장(30분, 디스크 저장 없음)
+                          └──> [PostgreSQL]            세션, 상담 기록(구조화·마스킹), 피드백, 동의 원문(30일)
 
-[공공 API: 응급실 실시간 병상] ─poll─> Producer ─> Kafka ─> Flink(좌표 결합·과밀 표시) ─> PostgreSQL (T60, @ley-21)
-[Kafka 증상 이벤트] ─> Flink(윈도 집계) ─> 지역별 증상 트렌드
-[Airflow] ─ 매일: 병원 정보 갱신 / 매주: Spark 배치 → 재학습 → 평가 → 모델 교체
+[Airflow] ─ 매일 01:00: PostgreSQL 상담 기록 → HDFS(Parquet) → Spark 집계 → 리포트 (T54)
+          ─ 수동: Spark 학습셋 → 재학습 → 평가 → 승격 후보 기록(모델 교체는 사람이, T53)
+[공공 API: 응급실 실시간 병상] ─poll─> Producer ─> Kafka ─> 저장 (T60, @ley-21, 아직 서버에 없음)
+(상담 기록은 Kafka를 거치지 않고 Django가 바로 저장합니다. 2026-12-11)
 ```
 
 ### 기술 스택 제안과 이유
@@ -121,7 +122,7 @@ api-contract, platform, data-foundation
 | 모델 | 베이스라인: TF-IDF/원핫 + LogisticRegression·LightGBM → 파인튜닝: 한국어 BERT 계열(KM-BERT, KLUE-RoBERTa 등) 다중 클래스 분류 | 베이스라인을 먼저 만들어야 파인튜닝 효과를 숫자로 증명할 수 있습니다. |
 | LLM | `LLMProvider` 인터페이스 뒤에 Gemini API / HF 오픈 모델(LoRA) 구현체를 둠 | 3.1절. 어떤 모델을 쓰든 출력은 JSON 스키마로 강제해 분류 모델 입력과 연결합니다. |
 | 검색 | MVP: 국립중앙의료원 병·의원 공공데이터를 시군구 단위로 조회 후 서버에서 거리·진료시간 필터. Elasticsearch는 **제외**(2026-12-11) | 공공데이터라 진료시간·진료과 정보가 있고 저장(캐시)이 허용됩니다. 팀원 프로토타입이 이미 동작합니다. 카카오맵으로 충분해 ES·Logstash는 쓰지 않습니다. |
-| 파이프라인 | Kafka, Flink(PyFlink), Spark(PySpark), Airflow | 과제 권고사항입니다. 아래 5절에서 각 도구에 실제 쓰임을 붙였습니다. |
+| 파이프라인 | 서버: Spark(PySpark local), Airflow, HDFS. Kafka는 T60(응급실 병상) 범위로 아직 서버에 없고, Flink는 쓰지 않습니다 | 과제 권고사항입니다. 아래 5절에서 각 도구에 실제 쓰임을 붙였습니다. |
 | 실험 관리 | MLflow (선택) | 재학습한 모델의 버전 관리와 비교에 씁니다. |
 
 ### 3.1 AI 모델 전략 (파인튜닝 + API)
@@ -181,10 +182,11 @@ api-contract, platform, data-foundation
 
 | 도구 | 실제 쓰임 |
 |---|---|
-| Kafka | `er-beds`(응급실 병상, 1~5분 폴링), `symptom-events`(익명 증상 이벤트) 토픽 |
-| Flink | 응급실 병상 스트림을 ES에 반영하고, 지역×증상 10분 윈도로 집계합니다(유행 신호 대시보드). |
+| Kafka | `er-beds`(응급실 병상, T60, 아직 서버에 없음). 증상 이벤트 토픽은 쓰지 않습니다(2026-12-11: 상담 기록은 Django가 바로 저장) |
+| ~~Flink~~ | 쓰지 않습니다. 지역별 집계는 Spark 일일 리포트(T54)가 합니다 |
 | Spark | **구현(T53)**: PySpark local 모드로 Kaggle 데이터에서 학습·평가셋을 다시 만듭니다(CSV → 증상 ID → 라벨 조인 → 중복 제거 → 시드 고정 분할·증강). 단계별 행·시간을 남기고, 기존 Python 경로와 행·해시가 같은지 확인합니다. |
-| Airflow | **구현(T53)**: DAG `retrain_triage` = 데이터 확인 → Spark 학습셋 → 학습 → 현재 모델과 같은 평가셋 비교 → 승격 후보 기록 → 보고서. 수동 실행이 기본이고 주간 실행은 설정으로 켭니다. **운영 모델은 자동으로 바꾸지 않고** 사람이 `MODEL_VERSION`을 바꿉니다. 로컬 시연 전용(`docs/pipeline.md`). 병원 정보 일일 갱신 DAG는 향후 계획 |
+| Airflow | **구현(T53)**: DAG `retrain_triage` = 데이터 확인 → Spark 학습셋 → 학습 → 현재 모델과 같은 평가셋 비교 → 승격 후보 기록 → 보고서. 수동 실행이 기본이고 주간 실행은 설정으로 켭니다. **운영 모델은 자동으로 바꾸지 않고** 사람이 `MODEL_VERSION`을 바꿉니다(`docs/pipeline.md`). **운영 서버에서 상시 실행(T54)**: DAG `daily_consult_report`(매일 01:00, 상담 기록 → HDFS → Spark 집계 → 리포트). 병원 정보 일일 갱신 DAG는 향후 계획 |
+| HDFS | **구현(T54)**: 단일 노드(`apache/hadoop:3.5.0`). 상담 기록·피드백·앱 의견(마스킹)을 날짜별 Parquet으로 180일, 놓친 증상 검토 목록 30일 보관(`docs/deploy.md` 12절) |
 | ~~Elasticsearch~~ | **제외**(2026-12-11, 카카오맵으로 충분). Logstash도 제외 |
 
 ---
@@ -192,8 +194,8 @@ api-contract, platform, data-foundation
 ## 5.1 배포 (공개 URL)
 
 - **구성**: 클라우드 VM 1대 + `docker compose` + Caddy(자동 HTTPS) + 도메인(무료 DuckDNS 또는 저가 도메인)
-- **VM 후보**: 크레딧이나 무료 등급이 있는 클라우드(GCP 신규 크레딧, AWS 프리티어, Oracle Cloud Always Free ARM 등). 어느 곳을 쓸지는 T40에서 비교해 정하고, 처음 쓰는 사람도 따라 할 수 있는 단계별 가이드(`docs/deploy.md`)를 함께 작성합니다.
-- **compose 프로필 분리**: 상시 공개용 `core`(frontend, backend, ml-service, postgres)는 RAM 4~8GB면 돌아갑니다. 반면 Kafka/Flink/Spark/Airflow/HDFS를 담은 `pipeline` 프로필까지 띄우면 16GB 이상이 필요합니다. 그래서 `pipeline`은 로컬이나 발표 시연 때만 켜는 것을 기본으로 하고, VM 여유가 있으면 상시로 올립니다.
+- **VM**: GCP Compute Engine 서울 `e2-standard-4`(4 vCPU·16GB, 2026-12-11 회의에서 e2-standard-2에서 변경, `docs/adr/0002-hosting.md`). 가이드 `docs/deploy.md`.
+- **compose 파일**: 운영 서버는 `infra/docker-compose.prod.yml`(web·backend·ml-service·postgres·redis)에 `infra/docker-compose.pipeline.yml`(namenode·datanode·airflow)을 **덧붙여 상시** 띄웁니다. 외부에는 80·443만 열고, Airflow·HDFS 화면은 관리 도메인 + 비밀번호로만 들어갑니다. 실측 메모리는 `docs/perf/server-memory.md`. 로컬 개발용 `infra/docker-compose.yml`의 프로필은 그대로입니다.
 
 ## 6. 안전·법적 경계 (필수)
 
@@ -264,7 +266,7 @@ ML 테스트:    cd ml-service && pytest
 
 - **항상**: PR 전에 테스트를 실행합니다. OpenAPI를 바꾸면 프론트와 백엔드 담당 모두에게 리뷰를 받습니다. 결과 화면에 의료 고지를 표시합니다.
 - **먼저 물어보기**: DB 스키마 변경, 새 외부 의존성 추가, 모델 교체 기준 변경
-- **절대 안 함**: API 키나 개인정보 커밋, 원문 증상 저장, "진단"이라는 표현 사용
+- **절대 안 함**: API 키나 개인정보 커밋, 동의 없는 원문 증상 저장(6절), "진단"이라는 표현 사용
 
 ---
 

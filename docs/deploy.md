@@ -2,9 +2,9 @@
 
 처음 GCP를 쓰는 사람도 위에서부터 따라 하면 되도록 썼습니다. 회색 상자의 명령은 **그대로 복사해서 실행**합니다. `<...>`로 표시한 곳만 자기 값으로 바꿉니다.
 
-- 구성: VM 1대(`e2-standard-2`, Ubuntu 24.04 LTS, 디스크 30GB, 리전 `asia-northeast3` 서울) 위에서 docker compose로 5개 컨테이너를 띄웁니다.
+- 구성: VM 1대(`e2-standard-4`, 4 vCPU·16GB, Ubuntu 24.04 LTS, 디스크 30GB, 리전 `asia-northeast3` 서울. 2026-12-11에 e2-standard-2에서 변경) 위에서 docker compose로 운영 컨테이너 5개를 띄우고, 데이터 파이프라인 컨테이너 3개(12절)를 덧붙입니다.
   - `web`(Caddy): 80·443만 외부에 열고, 빌드된 화면을 보여 주며 `/api/*`를 백엔드로 넘깁니다. HTTPS 인증서를 자동으로 받습니다.
-  - `backend`(Django + gunicorn), `ml-service`(FastAPI), `postgres`: 외부에 열지 않습니다.
+  - `backend`(Django + gunicorn), `ml-service`(FastAPI), `postgres`, `redis`(상담 중 임시 저장, 디스크 저장 없음·64MB): 외부에 열지 않습니다.
   - `trainer`: 분류 모델을 한 번 학습해 `models` 볼륨에 저장합니다(필요할 때만 실행).
 - 파일: `infra/docker-compose.prod.yml`, `infra/caddy/Caddyfile`, `infra/caddy/Dockerfile`, 점검 `infra/scripts/server-check.sh`
 - 도메인: 무료 DuckDNS. 이 프로젝트는 **`medi-path.duckdns.org`**(고정 외부 IP `34.64.50.79`에 연결됨, 2026-12-08). 다른 이름을 쓰면 아래 `medi-path`를 바꿉니다.
@@ -24,7 +24,7 @@
 > 이 프로젝트의 VM은 2026-12-08에 만들어졌습니다(서울, Ubuntu 24.04.5 LTS, 고정 외부 IP `34.64.50.79`, HTTP·HTTPS 허용, `medi-path.duckdns.org` 연결). 그 경우 1단계는 건너뛰고 2단계부터 합니다.
 
 1. Compute Engine → VM 인스턴스 → **인스턴스 만들기**
-2. 이름 `medipath`, 리전 `asia-northeast3 (서울)`, 머신 `e2-standard-2`
+2. 이름 `medipath`, 리전 `asia-northeast3 (서울)`, 머신 `e2-standard-4`(파이프라인까지 띄우는 사양. 이미 e2-standard-2로 만들었다면 12-1)
 3. 부팅 디스크: **Ubuntu 24.04 LTS (x86/64)**, 크기 **30GB**
 4. 방화벽: **HTTP 트래픽 허용**, **HTTPS 트래픽 허용** 둘 다 체크
 5. 만들기 → 목록의 **외부 IP**를 적어 둡니다.
@@ -149,8 +149,10 @@ bash infra/scripts/server-check.sh
 ## 7. 업데이트 (새 코드 배포)
 
 ```bash
-cd ~/medipath && git pull && docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+cd ~/medipath && git pull && docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.pipeline.yml up -d --build
 ```
+
+지금 운영 서버는 파이프라인(12절)을 켜 두었으므로 **파일 두 개**로 실행합니다. 파이프라인을 끈 서버라면 `-f infra/docker-compose.pipeline.yml`을 뺍니다. 켜 둔 서버에서 파일 하나로 `up`을 하면 `web`이 관리 도메인 설정 없이 다시 만들어져 Airflow·HDFS 화면이 열리지 않습니다.
 
 DB 데이터(`postgres-data`), 모델(`models`), 인증서(`caddy-data`)는 볼륨에 남습니다. `VITE_KAKAO_MAP_JS_KEY`를 바꿨다면 화면을 다시 빌드해야 하므로 같은 명령을 실행합니다.
 
@@ -163,6 +165,8 @@ DB 데이터(`postgres-data`), 모델(`models`), 인증서(`caddy-data`)는 볼�
 | 로그(한 서비스, 따라가기) | `docker compose --env-file .env -f infra/docker-compose.prod.yml logs -f backend` |
 | 한 서비스 재시작 | `docker compose --env-file .env -f infra/docker-compose.prod.yml restart backend` |
 | 전체 중지(데이터 유지) | `docker compose --env-file .env -f infra/docker-compose.prod.yml down` |
+
+파이프라인을 켠 서버(지금 운영 서버)에서는 위 명령마다 `-f infra/docker-compose.prod.yml` 뒤에 `-f infra/docker-compose.pipeline.yml`을 붙입니다(그래야 `ps`·`logs`에 airflow·namenode·datanode도 나오고, `down`이 모두 멈춥니다).
 
 로그에는 원문 증상과 좌표가 남지 않습니다(SPEC 6절. Caddy는 접근 로그를 켜지 않았습니다).
 
@@ -206,7 +210,7 @@ curl "https://www.duckdns.org/update?domains=medi-path&token=<토큰>&ip="
 ## 11. 한 번에 보기 (서버에서 할 명령 순서)
 
 ```text
-1. GCP: VM 만들기(서울, e2-standard-2, Ubuntu 24.04, 30GB, HTTP·HTTPS 허용) → 외부 IP 고정 → DuckDNS에 IP 등록 (이 프로젝트는 완료: 34.64.50.79 → medi-path.duckdns.org)
+1. GCP: VM 만들기(서울, e2-standard-4, Ubuntu 24.04, 30GB, HTTP·HTTPS 허용) → 외부 IP 고정 → DuckDNS에 IP 등록 (이 프로젝트는 완료: 34.64.50.79 → medi-path.duckdns.org)
 2. SSH → Docker 설치(2단계 명령 5개) → 다시 접속
 3. git clone https://github.com/jongha-rdy34/Medi-Path-ai.git ~/medipath && cd ~/medipath
 4. cp .env.example .env && chmod 600 .env → 비밀값 생성 → nano .env (DOMAIN과 키 7개)
@@ -215,8 +219,8 @@ curl "https://www.duckdns.org/update?domains=medi-path&token=<토큰>&ip="
 7. bash infra/scripts/server-check.sh
 8. Kakao 콘솔에 https://medi-path.duckdns.org 등록(팀원, Issue #25)
 9. 휴대폰 LTE로 https://medi-path.duckdns.org 접속, 시연 대본대로 확인
-10. 업데이트: git pull && 6번 명령 / 쉴 때: VM 중지
-11. 파이프라인(T54): e2-standard-4로 변경 → .env에 OPS_*·CONSULT_HASH_KEY·AIRFLOW_UID → 12-3 켜기 명령(파일 두 개)
+10. 파이프라인(T54): .env에 OPS_*·CONSULT_HASH_KEY·AIRFLOW_UID → 12-3 켜기 명령(파일 두 개). e2-standard-2로 만든 VM이면 먼저 12-1
+11. 업데이트: 7단계 명령(파일 두 개) / 쉴 때: VM 중지
 ```
 
 ## 12. 데이터 파이프라인 (T54): Airflow + Spark + HDFS
