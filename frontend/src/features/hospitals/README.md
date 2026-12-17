@@ -39,3 +39,8 @@ cd frontend && npm run test    # 지도 SDK와 API는 가짜로 대체
 2. 백엔드: `cd backend && set -a; source .env; set +a` 후 `DJANGO_SETTINGS_MODULE=config.test_settings python manage.py runserver`
 3. 프론트: `cd frontend && npm ci && VITE_KAKAO_MAP_JS_KEY=<JavaScript 키> npm run dev`
 4. http://localhost:5173/src/features/hospitals/demo.html?department=01 (진료과 코드는 바꿔 가며)
+
+## 가까운 응급실 (T60)
+- `NearbyEmergencyRooms.vue`: 위급 결과에서 119 배너 바로 아래에 나옵니다(`ResultView.vue` 두 줄). 현재 위치로 `GET /api/emergency-rooms`(계약 0.6.0)를 불러 가까운 순으로 보여 줍니다.
+- 병상 표시는 `bed_status`만 봅니다: 남은 병상 N, 만석, 과밀(음수는 숫자로 보여 주지 않음), 병상 정보 없음. 병원이 입력한 시각과 응급실 전화(번호를 글자로도 표시)를 함께 보여 줍니다.
+- 안내 문구(실시간과 다를 수 있음, 방문 전 확인, 119)는 항상, `stale`이면 경고를 더합니다. 위치 거부·오류·결과 없음에도 119 안내를 남깁니다.

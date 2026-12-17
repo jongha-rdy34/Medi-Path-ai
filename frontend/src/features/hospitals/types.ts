@@ -50,3 +50,30 @@ export interface ApiErrorBody {
   message: string
   details?: { field: string; message: string }[]
 }
+
+// GET /api/emergency-rooms (contracts/openapi.yaml, searchEmergencyRooms, contract 0.6.0, T60).
+export type BedStatus = 'available' | 'full' | 'overcrowded' | 'unknown'
+
+export interface EmergencyRoom {
+  emergency_room_id: string
+  name: string
+  level: string | null
+  address: string
+  phone: string | null
+  er_phone: string | null
+  location: { lat: number; lng: number }
+  distance_m: number
+  bed_status: BedStatus
+  beds: { available: number | null; total: number | null; pediatric_available: number | null }
+  equipment: { ct: boolean | null; mri: boolean | null; angiography: boolean | null; ventilator: boolean | null }
+  ambulance: boolean | null
+  updated_at: string | null
+}
+
+export interface EmergencyRoomSearchResponse {
+  total: number
+  items: EmergencyRoom[]
+  collected_at: string
+  stale: boolean
+  notice: string
+}
