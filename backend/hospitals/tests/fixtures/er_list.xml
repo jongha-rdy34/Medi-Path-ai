@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<response><header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header>
+<body><items>
+<item><dutyAddr>서울특별시 테스트구 가짜로 1</dutyAddr><dutyEmcls>G001</dutyEmcls><dutyEmclsName>권역응급의료센터</dutyEmclsName><dutyName>테스트권역응급센터</dutyName><dutyTel1>02-000-1000</dutyTel1><dutyTel3>02-000-0001</dutyTel3><hpid>E0000001</hpid><phpid>E0000001</phpid><rnum>1</rnum><wgs84Lat>37.5000</wgs84Lat><wgs84Lon>127.0300</wgs84Lon></item>
+<item><dutyAddr>서울특별시 테스트구 가짜로 2</dutyAddr><dutyEmcls>G006</dutyEmcls><dutyEmclsName>지역응급의료센터</dutyEmclsName><dutyName>테스트지역응급센터</dutyName><dutyTel1>02-000-2000</dutyTel1><dutyTel3>02-000-0002</dutyTel3><hpid>E0000002</hpid><phpid>E0000002</phpid><rnum>2</rnum><wgs84Lat>37.5100</wgs84Lat><wgs84Lon>127.0400</wgs84Lon></item>
+<item><dutyAddr>서울특별시 테스트구 가짜로 4</dutyAddr><dutyEmcls>G009</dutyEmcls><dutyEmclsName>지역응급의료기관</dutyEmclsName><dutyName>테스트목록전용병원</dutyName><dutyTel1>02-000-4000</dutyTel1><dutyTel3>02-000-0004</dutyTel3><hpid>E0000004</hpid><phpid>E0000004</phpid><rnum>3</rnum><wgs84Lat>37.5200</wgs84Lat><wgs84Lon>127.0500</wgs84Lon></item>
+</items><numOfRows>100</numOfRows><pageNo>1</pageNo><totalCount>3</totalCount></body></response>

@@ -1,4 +1,5 @@
-"""GET /api/hospitals. Contract: contracts/openapi.yaml (searchHospitals, T21 PR 2)."""
+"""GET /api/hospitals and GET /api/emergency-rooms. Contract: contracts/openapi.yaml
+(searchHospitals, T21 PR 2; searchEmergencyRooms, T60)."""
 
 import logging
 
@@ -6,7 +7,7 @@ from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from hospitals import departments, service
+from hospitals import departments, emergency_rooms, service
 from hospitals.http import SourceUnavailable
 
 log = logging.getLogger(__name__)
@@ -53,5 +54,29 @@ def search(request):
             503,
             "hospital_source_unavailable",
             "병원 정보를 잠시 불러올 수 없습니다. 잠시 후 다시 시도하세요.",
+        )
+    return Response(body)
+
+
+class EmergencyParams(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lng = serializers.FloatField(min_value=-180, max_value=180)
+    radius = serializers.IntegerField(min_value=1000, max_value=50000, default=10000)
+    limit = serializers.IntegerField(min_value=1, max_value=50, default=10)
+
+
+@api_view(["GET"])
+def emergency(request):
+    """GET /api/emergency-rooms (contract 0.6.0, searchEmergencyRooms, T60)."""
+    params = EmergencyParams(data=request.query_params)
+    params.is_valid(raise_exception=True)
+    try:
+        body = emergency_rooms.search(emergency_rooms.Query(**params.validated_data))
+    except emergency_rooms.NoData:
+        log.warning("emergency rooms: nothing collected yet")  # no coords
+        return _error(
+            503,
+            "emergency_source_unavailable",
+            "응급실 정보를 잠시 불러올 수 없습니다. 위급하면 바로 119에 연락하세요.",
         )
     return Response(body)
