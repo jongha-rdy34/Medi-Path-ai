@@ -2,6 +2,9 @@
 // Nearby emergency rooms with realtime beds (T60, @ley-21). Shown on an emergency result under
 // the 119 banner. Data: GET /api/emergency-rooms (contract 0.8.0), filled by the Kafka/Flink stream.
 // The position is only used for this request; it is not stored.
+// The production server runs without the Kafka/Flink stream, so the table is empty and the API
+// answers 503 emergency_source_unavailable. Before asking for the location we check that data
+// exists with a fixed point (0, 0); on 503 the card hides itself (the 119 banner above stays).
 import { computed, onMounted, ref } from 'vue'
 
 import { HospitalSearchError, searchEmergencyRooms } from './api'
@@ -15,7 +18,8 @@ const GEO_ERRORS: Record<number, string> = {
 }
 const CALL_119 = '위급하면 바로 119에 전화하세요.'
 
-const state = ref<'locating' | 'loading' | 'done' | 'error'>('locating')
+const UNAVAILABLE = 'emergency_source_unavailable'
+const state = ref<'checking' | 'hidden' | 'locating' | 'loading' | 'done' | 'error'>('checking')
 const error = ref('')
 const data = ref<EmergencyRoomSearchResponse | null>(null)
 
@@ -55,8 +59,22 @@ async function load(lat: number, lng: number) {
     data.value = await searchEmergencyRooms({ lat, lng })
     state.value = 'done'
   } catch (e) {
+    if (e instanceof HospitalSearchError && e.code === UNAVAILABLE) {
+      state.value = 'hidden'
+      return
+    }
     error.value = e instanceof HospitalSearchError ? e.message : `응급실 정보를 불러오지 못했어요. ${CALL_119}`
     state.value = 'error'
+  }
+}
+
+/** True when the server has collected ER data. Uses a fixed point, never the user's position. */
+async function hasData(): Promise<boolean> {
+  try {
+    await searchEmergencyRooms({ lat: 0, lng: 0, limit: 1 })
+    return true
+  } catch (e) {
+    return !(e instanceof HospitalSearchError && e.code === UNAVAILABLE)
   }
 }
 
@@ -78,11 +96,14 @@ function locate() {
   )
 }
 
-onMounted(locate)
+onMounted(async () => {
+  if (await hasData()) locate()
+  else state.value = 'hidden'
+})
 </script>
 
 <template>
-  <section class="mp-card er" aria-labelledby="er-title" data-test="nearby-er">
+  <section v-if="state !== 'hidden' && state !== 'checking'" class="mp-card er" aria-labelledby="er-title" data-test="nearby-er">
     <header class="head">
       <h2 id="er-title">가까운 응급실</h2>
       <span v-if="state === 'done'" class="time">{{ collectedAt }} 기준</span>

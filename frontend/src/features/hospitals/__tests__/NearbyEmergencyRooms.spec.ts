@@ -59,6 +59,15 @@ function replyWith(body: unknown, status = 200) {
   fetchMock.mockResolvedValue({ ok: status < 400, status, json: async () => body })
 }
 
+const UNAVAILABLE = {
+  code: 'emergency_source_unavailable',
+  message: '응급실 정보를 잠시 불러올 수 없습니다. 위급하면 바로 119에 연락하세요.',
+}
+
+function searchUrl(call = 1) {
+  return new URL(String(fetchMock.mock.calls[call]?.[0]), 'http://test')
+}
+
 function geolocation(result: 'ok' | 'denied' | 'missing') {
   Object.defineProperty(navigator, 'geolocation', {
     configurable: true,
@@ -91,7 +100,7 @@ describe('NearbyEmergencyRooms', () => {
   it('asks the API with the current position and lists rooms nearest first', async () => {
     const w = await mountList()
 
-    const url = new URL(String(fetchMock.mock.calls[0]?.[0]), 'http://test')
+    const url = searchUrl()
     expect(url.pathname).toBe('/api/emergency-rooms')
     expect(url.searchParams.get('lat')).toBe('37.4979')
     expect(url.searchParams.get('lng')).toBe('127.0276')
@@ -156,18 +165,52 @@ describe('NearbyEmergencyRooms', () => {
     expect(w.find('[data-test="er-empty"]').text()).toContain('119')
   })
 
-  it('shows the server message on 503', async () => {
-    replyWith({ code: 'emergency_source_unavailable', message: '응급실 정보를 잠시 불러올 수 없습니다. 위급하면 바로 119에 연락하세요.' }, 503)
+  it('first checks that data exists with a fixed point, not the user position', async () => {
+    await mountList()
+
+    const probe = searchUrl(0)
+    expect(probe.pathname).toBe('/api/emergency-rooms')
+    expect([probe.searchParams.get('lat'), probe.searchParams.get('lng')]).toEqual(['0', '0'])
+  })
+
+  it('hides itself and never asks for location when nothing is collected (503)', async () => {
+    replyWith(UNAVAILABLE, 503)
+    const ask = vi.fn<(ok: PositionCallback) => void>()
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: ask } })
     const w = await mountList()
 
-    expect(w.find('[data-test="er-error"]').text()).toContain('응급실 정보를 잠시 불러올 수 없습니다')
+    expect(ask).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(w.find('[data-test="nearby-er"]').exists()).toBe(false)
+  })
+
+  it('hides itself when the search itself returns 503', async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => response({ total: 0, items: [] }) })
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => UNAVAILABLE })
+    const w = await mountList()
+
+    expect(w.find('[data-test="nearby-er"]').exists()).toBe(false)
+  })
+
+  it('shows other server errors with the 119 message', async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => response({ total: 0, items: [] }) })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        json: async () => ({ code: 'internal_error', message: '응급실 정보를 불러오지 못했어요. 위급하면 바로 119에 연락하세요.' }),
+      })
+    const w = await mountList()
+
+    expect(w.find('[data-test="er-error"]').text()).toContain('119')
   })
 
   it('explains a denied location and still points to 119', async () => {
     geolocation('denied')
     const w = await mountList()
 
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1) // only the data check, never with a position
     expect(w.find('[data-test="er-error"]').text()).toContain('위치 권한')
     expect(w.find('[data-test="er-error"]').text()).toContain('119')
   })
