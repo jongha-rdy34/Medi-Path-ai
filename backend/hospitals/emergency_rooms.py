@@ -1,4 +1,4 @@
-"""Nearby emergency rooms from the `emergency_rooms` table (contract 0.6.0, searchEmergencyRooms).
+"""Nearby emergency rooms from the `emergency_rooms` table (contract 0.8.0, searchEmergencyRooms).
 
 The table is filled by Producer -> Kafka -> Flink (pipeline/), so a request never calls the public
 API. Coordinates are only used for the distance here and are not stored or logged.

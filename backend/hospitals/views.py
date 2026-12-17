@@ -67,7 +67,7 @@ class EmergencyParams(serializers.Serializer):
 
 @api_view(["GET"])
 def emergency(request):
-    """GET /api/emergency-rooms (contract 0.6.0, searchEmergencyRooms, T60)."""
+    """GET /api/emergency-rooms (contract 0.8.0, searchEmergencyRooms, T60)."""
     params = EmergencyParams(data=request.query_params)
     params.is_valid(raise_exception=True)
     try:

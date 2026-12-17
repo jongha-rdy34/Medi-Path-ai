@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Nearby emergency rooms with realtime beds (T60, @ley-21). Shown on an emergency result under
-// the 119 banner. Data: GET /api/emergency-rooms (contract 0.6.0), filled by the Kafka/Flink stream.
+// the 119 banner. Data: GET /api/emergency-rooms (contract 0.8.0), filled by the Kafka/Flink stream.
 // The position is only used for this request; it is not stored.
 import { computed, onMounted, ref } from 'vue'
 

@@ -1,4 +1,4 @@
-"""GET /api/emergency-rooms (contract 0.6.0, searchEmergencyRooms). Reads the table the
+"""GET /api/emergency-rooms (contract 0.8.0, searchEmergencyRooms). Reads the table the
 Producer -> Kafka -> Flink stream fills; no public API call per request."""
 
 from datetime import datetime, timedelta, timezone
