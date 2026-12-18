@@ -1,4 +1,9 @@
-import type { ApiErrorBody, HospitalSearchParams, HospitalSearchResponse } from './types'
+import type {
+  ApiErrorBody,
+  EmergencyRoomSearchResponse,
+  HospitalSearchParams,
+  HospitalSearchResponse,
+} from './types'
 
 const BASE = import.meta.env.VITE_API_BASE_URL ?? ''
 
@@ -39,4 +44,32 @@ export async function searchHospitals(
     )
   }
   return body as HospitalSearchResponse
+}
+
+/** GET /api/emergency-rooms (T60). The position is only sent as query parameters, never stored. */
+export async function searchEmergencyRooms(
+  params: { lat: number; lng: number; radius?: number; limit?: number },
+  signal?: AbortSignal,
+): Promise<EmergencyRoomSearchResponse> {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) query.set(key, String(value))
+  }
+  let res: Response
+  try {
+    res = await fetch(`${BASE}/api/emergency-rooms?${query}`, { signal })
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e
+    throw new HospitalSearchError(0, 'network_error', '네트워크 연결을 확인한 뒤 다시 시도하세요.')
+  }
+  const body = (await res.json().catch(() => null)) as EmergencyRoomSearchResponse | ApiErrorBody | null
+  if (!res.ok) {
+    const err = body as ApiErrorBody | null
+    throw new HospitalSearchError(
+      res.status,
+      err?.code ?? 'unknown_error',
+      err?.message ?? '응급실 정보를 불러오지 못했어요. 위급하면 바로 119에 연락하세요.',
+    )
+  }
+  return body as EmergencyRoomSearchResponse
 }
