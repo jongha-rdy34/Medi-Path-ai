@@ -15,8 +15,9 @@ const draftLimit = computed(() => {
   return picked ? Math.max(0, MAX_MESSAGE - picked.length - 3) : MAX_MESSAGE
 })
 
-// Quick symptom chips on the first screen: each adds its word to the text box.
-const QUICK_SYMPTOMS = ['열', '기침', '두통', '복통', '어지러움', '치통', '관절 통증']
+// Quick symptom chips on the first screen: each adds its word to the text box. No 치통: the model
+// has no dental diseases, so it led straight to TS_1 (PR #72 review).
+const QUICK_SYMPTOMS = ['열', '기침', '콧물', '두통', '복통', '어지러움', '관절 통증']
 function addSymptom(word: string) {
   const next = draft.value.trim() ? `${draft.value.trim()}, ${word}` : word
   if (next.length <= draftLimit.value) draft.value = next

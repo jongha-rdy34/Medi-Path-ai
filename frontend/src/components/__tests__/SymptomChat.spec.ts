@@ -142,6 +142,13 @@ describe('start notices', () => {
     expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe('열, 기침')
   })
 
+  it('offers only symptoms the model knows (no 치통)', () => {
+    const w = mount(SymptomChat)
+    const labels = w.findAll('[data-test="symptom-chip"]').map((b) => b.text())
+    expect(labels).toContain('+ 콧물')
+    expect(labels.some((l) => l.includes('치통'))).toBe(false)
+  })
+
   it('hides them once the conversation started', async () => {
     const w = await askFirst()
     expect(w.find('[data-test="start-notices"]').exists()).toBe(false)
