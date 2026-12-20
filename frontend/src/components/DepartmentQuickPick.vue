@@ -50,19 +50,23 @@ const expanded = ref(false)
   margin: 0 0 var(--mp-space-2);
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  /* 136px fits the longest names (7 chars, e.g. 정신건강의학과) on one line.
+     On very narrow phones min() keeps two columns instead of dropping to one. */
+  grid-template-columns: repeat(auto-fill, minmax(min(136px, calc((100% - var(--mp-space-2)) / 2)), 1fr));
   gap: var(--mp-space-2);
 }
 .departments button {
   width: 100%;
   min-height: var(--mp-touch-min);
-  padding: var(--mp-space-2);
+  padding: var(--mp-space-2) var(--mp-space-1);
   border-radius: var(--mp-radius-md);
   border: 1px solid var(--mp-gray-300);
   background: var(--mp-color-surface);
   color: var(--mp-color-text);
   cursor: pointer;
   word-break: keep-all;
+  /* Last resort: wrap inside the button rather than spill out of it. */
+  overflow-wrap: anywhere;
 }
 .departments button:hover {
   border-color: var(--mp-color-primary);
