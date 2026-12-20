@@ -1,0 +1,382 @@
+{
+  "passed": 3,
+  "total": 11,
+  "cases": [
+    {
+      "id": "C1-fever-cough",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "기침을 하신지 얼마나 되었나요? ['며칠 안 됨', '1주일 이상~2주일 미만', '2주일 이상 지속됨']",
+          "기침과 함께 어떤 증상이 동반되나요? ['가래', '목 통증', '콧물 또는 코막힘', '호흡곤란']",
+          "열감이나 발열은 어느 정도인가요? ['미열만 있음', '고열이 동반됨', '열은 내렸음']"
+        ]
+      ],
+      "symptoms": [
+        "mild_fever",
+        "cough"
+      ],
+      "top": [
+        "tuberculosis",
+        "bronchial_asthma",
+        "hepatitis_a"
+      ],
+      "top_ko": [
+        "결핵(medium)",
+        "기관지 천식(low)",
+        "A형 간염(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "미열과 기침이 지속되는 증상은 결핵이나 기관지 천식과 관련이 있을 수 있습니다. 다만, 이러한 증상만으로는 정확한 원인을 알기 어렵습니다. 증상이 나아지지 않거나 심해진다면 의료기관을 방문해 정확한 검사를 받아보는 것이 좋습니다.",
+      "failed": [
+        "top_any",
+        "top_none"
+      ],
+      "passed": false
+    },
+    {
+      "id": "C2-rlq-pain",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "복통이 시작된 지 얼마나 되었나요? ['오늘 갑자기 시작됨', '2~3일 전부터 아픔', '일주일 이상 지속됨']",
+          "복통이 주로 어느 부위에서 느껴지나요? ['명치 쪽', '아랫배 전체', '오른쪽 아랫배', '배꼽 주변']",
+          "다음 중 함께 나타나는 증상이 있나요? ['설사', '구토', '메스꺼움', '변비']"
+        ]
+      ],
+      "symptoms": [
+        "abdominal_pain",
+        "mild_fever",
+        "nausea"
+      ],
+      "top": [
+        "hepatitis_a",
+        "chronic_cholestasis",
+        "typhoid"
+      ],
+      "top_ko": [
+        "A형 간염(high)",
+        "만성 담즙정체(low)",
+        "장티푸스(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "복통과 미열, 메스꺼움이 나타날 때는 A형 간염과 같은 간 질환이나 장염 계통의 문제가 원일일 수 있습니다. 이러한 증상은 소화기 계통의 염증이나 기능 저하로 인해 발생하기 쉽습니다. 증상이 지속되거나 심해진다면 병원에 방문하여 정확한 검사를 받아보시는 것이 좋습니다.",
+      "failed": [
+        "department_any"
+      ],
+      "passed": false
+    },
+    {
+      "id": "C3-mild-headache",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "두통이 시작된 시점이 언제인가요? ['오늘 갑자기 시작됨', '최근 며칠 내에 발생함', '몇 주 이상 지속됨']",
+          "두통이 주로 발생하는 부위는 어디인가요? ['이마와 관자놀이', '머리 전체', '뒷머리와 목덜미', '한쪽 눈 주변']",
+          "두통과 함께 나타나는 증상을 모두 골라주세요. ['메스꺼움 또는 구토', '빛이나 소리 공포증', '어지러움', '열감']"
+        ]
+      ],
+      "symptoms": [
+        "headache"
+      ],
+      "top": [
+        "hypertension",
+        "paralysis_brain_hemorrhage",
+        "bppv"
+      ],
+      "top_ko": [
+        "고혈압(low)",
+        "뇌출혈로 인한 마비(low)",
+        "양성 돌발성 두위 현훈(이석증)(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "현재 겪고 계신 두통은 귀 안쪽의 평형기관 문제나 혈압 변화 등과 관련이 있을 수 있으며, 드물게는 뇌혈관에 문제가 생겼을 가능성도 배제할 수 없습니다. 다만 증상이 지속되거나 평소와 다른 심한 두통이 느껴진다면 병원을 방문해 정확한 원인을 확인해보시는 것이 좋습니다.",
+      "failed": [
+        "top_any",
+        "top_none",
+        "department_any"
+      ],
+      "passed": false
+    },
+    {
+      "id": "C4-hives",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "발진이 처음 나타난 시점은 언제인가요? ['최근 1~2일 내', '일주일 이내', '한 달 이상']",
+          "발진이 주로 발생한 신체 부위는 어디인가요? ['얼굴 및 목', '몸통(가슴, 등, 복부)', '팔다리 및 관절 부위', '전신']",
+          "피부 발진과 함께 나타나는 동반 증상이 있나요? ['진물 또는 물집', '피부 각질 또는 껍질 벗김', '열감 또는 따가움', '부어오름']"
+        ]
+      ],
+      "symptoms": [
+        "skin_rash",
+        "itching"
+      ],
+      "top": [
+        "fungal_infection",
+        "drug_reaction",
+        "chicken_pox"
+      ],
+      "top_ko": [
+        "진균 감염(피부 곰팡이)(medium)",
+        "약물 이상반응(medium)",
+        "수두(low)"
+      ],
+      "department": "14",
+      "department_ko": "피부과",
+      "emergency": false,
+      "explanation": "피부에 생긴 발진과 가려움은 피부 곰팡이 같은 진균 감염이나 복용 중인 약물에 대한 반응으로 나타날 수 있습니다. 혹은 드물게 수두와 같은 다른 원인일 가능성도 완전히 배제하기는 어렵습니다. 증상이 지속되거나 불편감이 심해진다면 병원을 방문해 정확한 원인을 확인해 보시는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "C5-child-ear",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "미열이 시작된 지 얼마나 되셨나요? ['1일 이내', '2~3일', '4일 이상']",
+          "미열과 함께 나타나는 다른 증상이 있으신가요? ['기침 및 콧물', '인후통', '근육통 및 오한', '소화불량 및 복통', '없음']",
+          "현재 체온이 어느 정도인가요? ['37.5도 미만', '37.5도 ~ 38도 사이', '38도 이상']"
+        ]
+      ],
+      "symptoms": [
+        "mild_fever"
+      ],
+      "top": [
+        "chicken_pox",
+        "hepatitis_a",
+        "tuberculosis"
+      ],
+      "top_ko": [
+        "수두(medium)",
+        "A형 간염(low)",
+        "결핵(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "현재 겪고 계신 미열은 수두의 초기 증상으로 나타날 수 있으며, 드물게는 A형 간염이나 결핵과 같은 질환의 신호일 가능성도 있습니다. 다만 미열은 매우 다양한 원인으로 발생할 수 있으므로 현재 증상만으로 특정하기는 어렵습니다. 만약 열이 지속되거나 발진, 피로감, 기침 등 다른 동반 증상이 나타난다면 가까운 병원을 방문하여 정확한 상태를 확인하시기 바랍니다.",
+      "failed": [
+        "department_any"
+      ],
+      "passed": false
+    },
+    {
+      "id": "C6-low-back",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "통증이 시작된 지 얼마나 되셨나요? ['며칠 이내', '수주 전', '수개월 이상']",
+          "통증과 함께 나타나는 다른 증상이 있나요? ['다리 저림 및 방사통', '발열 및 오한', '배뇨 또는 배변 장애', '없음']",
+          "통증의 정도는 어느 정도인가요? ['일상생활이 가능한 정도', '움직이기 힘들 정도', '가만히 있어도 극심한 통증']"
+        ]
+      ],
+      "symptoms": [
+        "back_pain"
+      ],
+      "top": [
+        "cervical_spondylosis",
+        "dengue",
+        "migraine"
+      ],
+      "top_ko": [
+        "경추증(medium)",
+        "뎅기열(low)",
+        "편두통(low)"
+      ],
+      "department": "05",
+      "department_ko": "정형외과",
+      "emergency": false,
+      "explanation": "허리나 등 부위의 통증은 목뼈의 퇴행성 변화인 경추증으로 인해 신경이 자극받아 나타날 수 있습니다. 드물게는 전신적인 감염 질환이나 두통을 동반하는 신경계 문제와 관련이 있을 가능성도 있습니다. 통증이 지속되거나 다리 저림, 감각 이상 등 일상생활에 불편함이 느껴진다면 병원을 방문하여 정확한 상태를 확인해 보시기 바랍니다.",
+      "failed": [
+        "top_none"
+      ],
+      "passed": false
+    },
+    {
+      "id": "C7-dysuria",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "이 증상들이 시작된 지 얼마나 되었나요? ['1~2일 이내', '3~7일', '일주일 이상']",
+          "통증이나 작열감이 느껴지는 정확한 부위는 어디인가요? ['아랫배', '소변이 나오는 요도 부위', '옆구리']",
+          "소변을 볼 때와 관련하여 함께 나타나는 증상이 있나요? ['혈뇨', '잔뇨감', '발열 및 오한']"
+        ]
+      ],
+      "symptoms": [
+        "burning_micturition",
+        "polyuria",
+        "continuous_feel_of_urine"
+      ],
+      "top": [
+        "urinary_tract_infection",
+        "drug_reaction",
+        "diabetes"
+      ],
+      "top_ko": [
+        "요로감염(high)",
+        "약물 이상반응(low)",
+        "당뇨병(low)"
+      ],
+      "department": "15",
+      "department_ko": "비뇨의학과",
+      "emergency": false,
+      "explanation": "소변을 볼 때 따끔거리는 통증과 함께 소변을 자주 보거나 다 보고 나서도 찝찝한 느낌이 드는 것은 요로감염과 같은 비뇨기계 염증에서 흔히 나타나는 증상입니다. 드물게 당뇨병이나 특정 약물에 대한 반응으로도 이러한 불편함이 생길 수 있습니다. 증상이 지속되거나 열이 나는 등 몸 상태가 좋지 않다면, 가까운 내과나 비뇨의학과를 방문하여 정확한 검사를 받아보시는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "C8-chest-pain",
+      "reached_result": true,
+      "question_turns": 0,
+      "questions": [],
+      "symptoms": [
+        "chest_pain",
+        "sweating"
+      ],
+      "top": [
+        "heart_attack",
+        "pneumonia",
+        "hypertension"
+      ],
+      "top_ko": [
+        "심근경색(high)",
+        "폐렴(low)",
+        "고혈압(low)"
+      ],
+      "department": "24",
+      "department_ko": "응급의학과",
+      "emergency": true,
+      "explanation": "심장 혈관이 막혀 심장에 큰 무리가 생겼을 가능성이 있습니다. 지금 바로 119에 연락하거나 가까운 응급실로 가세요.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "TS1-gum-swelling",
+      "reached_result": false,
+      "question_turns": 7,
+      "questions": [
+        [
+          "증상이 언제부터 시작되었나요? ['오늘 갑자기', '최근 며칠 내', '수주 이상 지속됨']",
+          "통증이나 불편감의 정도가 어느 정도인가요? ['참을 만한 가벼운 정도', '일상생활에 지장을 주는 정도', '매우 심한 정도']",
+          "동반되는 증상이 있다면 모두 골라주세요. ['발열', '어지러움', '메스꺼움', '피로감']"
+        ],
+        [
+          "증상이 언제부터 시작되었나요? ['오늘 갑자기', '최근 며칠 내', '1주일 이상 됨']",
+          "통증이나 불편감의 정도가 어느 정도인가요? ['일상생활이 가능할 정도', '참기 힘들 정도로 심함']",
+          "동반되는 증상이 있나요? ['열이 남', '어지러움이 있음', '소화가 안 됨']"
+        ],
+        [
+          "증상이 언제부터 시작되었나요? ['오늘 갑자기', '며칠 전부터', '수주 이상 지속됨']",
+          "증상의 부위가 어디인가요? ['상체', '하체', '전신']",
+          "동반되는 증상이 있나요? ['발열', '통증', '어지러움', '피로감']"
+        ],
+        [
+          "증상이 언제부터 시작되었나요? ['오늘 갑자기', '최근 며칠 이내', '일주일 이상', '한 달 이상']",
+          "불편함이 느껴지는 정확한 신체 부위는 어디인가요? ['머리 및 얼굴', '가슴 및 상체', '복부 및 소화기 부위', '관절 및 팔다리']",
+          "현재 함께 나타나는 동반 증상을 모두 골라주세요. ['발열 및 오한', '어지러움 또는 두통', '메스꺼움 또는 구토', '피로감 및 무기력']"
+        ],
+        [
+          "증상이 언제부터 시작되었나요? ['1~2일 내', '수일에서 일주일 이내', '일주일 이상']",
+          "통증이나 불편감의 정도가 어느 정도인가요? ['참을 만한 가벼운 정도', '일상생활에 지장이 있는 정도', '매우 심한 정도']",
+          "동반되는 증상이 있나요? (해당되는 것을 모두 골라주세요) ['발열', '어지러움', '메스꺼움', '피로감']"
+        ],
+        [
+          "증상이 언제부터 시작되었나요? ['오늘 갑자기', '최근 며칠 이내', '일주일 이상', '한 달 이상']",
+          "불편함이 느껴지는 정확한 신체 부위는 어디인가요? ['머리 및 얼굴', '가슴 및 상체', '복부 및 소화기 부위', '팔다리 또는 관절']",
+          "현재 함께 나타나는 증상을 모두 골라주세요. ['발열 또는 오한', '어지러움', '메스꺼움', '피로감']"
+        ],
+        [
+          "증상이 언제부터 시작되었나요? ['오늘 갑자기', '최근 며칠 내', '1주일 이상 됨']",
+          "통증이나 불편감의 정도가 어느 정도인가요? ['일상생활이 가능할 정도', '참기 힘들 정도', '매우 심함']",
+          "동반되는 증상이 있으신가요? ['발열', '두통', '어지러움', '기타']"
+        ]
+      ],
+      "symptoms": [],
+      "top": [],
+      "top_ko": [],
+      "department": null,
+      "department_ko": null,
+      "emergency": false,
+      "explanation": null,
+      "failed": [
+        "department_any",
+        "max_question_turns",
+        "no_result"
+      ],
+      "passed": false
+    },
+    {
+      "id": "TS2-hypoglycemia",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "이러한 증상이 언제부터 시작되었나요? ['오늘 갑자기', '최근 며칠 이내', '수주 이상 지속됨']",
+          "어지럼과 땀이 날 때 어떤 상황인가요? ['가만히 서 있거나 일어설 때', '운동이나 활동 중', '식사 전후나 공복 시', '특별한 이유 없이 무작위로']",
+          "동반되는 증상이 있나요? ['두근거림', '메스꺼움 또는 구토', '손떨림', '두통']"
+        ]
+      ],
+      "symptoms": [
+        "sweating",
+        "dizziness",
+        "palpitations"
+      ],
+      "top": [
+        "heart_attack",
+        "cervical_spondylosis",
+        "hypoglycemia"
+      ],
+      "top_ko": [
+        "심근경색(low)",
+        "경추증(low)",
+        "저혈당(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "땀이 많이 나고 어지러우며 가슴 두근거림이 나타나는 것은 일시적인 신체 변화나 저혈당 등으로 인해 생길 수 있습니다 드물게는 심장이나 목 부근의 문제와 관련이 있을 가능성도 열어둘 수 있습니다. 증상이 자주 반복되거나 일상생활에 지장을 준다면 의료기관을 방문해 정확한 상태를 확인해 보시는 것이 좋습니다.",
+      "failed": [
+        "top_none"
+      ],
+      "passed": false
+    },
+    {
+      "id": "TS3-drowsy",
+      "reached_result": true,
+      "question_turns": 0,
+      "questions": [],
+      "symptoms": [
+        "altered_sensorium"
+      ],
+      "top": [
+        "paralysis_brain_hemorrhage"
+      ],
+      "top_ko": [
+        "뇌출혈로 인한 마비(medium)"
+      ],
+      "department": "24",
+      "department_ko": "응급의학과",
+      "emergency": true,
+      "explanation": "의식 변화는 뇌에 심각한 문제가 생겼다는 위험한 신호일 수 있습니다.\n지금 바로 119에 연락하거나 가까운 응급실로 가세요.",
+      "failed": [
+        "top_none",
+        "emergency"
+      ],
+      "passed": false
+    }
+  ]
+}
