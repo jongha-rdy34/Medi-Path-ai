@@ -185,3 +185,32 @@ test('feedback: 2 points -> consent question -> allow, against the real backend 
   expect(await (await consent).json()).toEqual({ saved: true })
   await expect(box.locator('[data-test="feedback-thanks"]')).toBeVisible()
 })
+
+// v1.1.0: "정신건강의학과" spilled out of its button on laptop widths (grid min 104px).
+// Every department name must fit inside its button's content box, on one line, at each width.
+for (const width of [1366, 1280, 360, 320]) {
+  test(`department quick pick: names fit their buttons at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await page.locator('[data-test="more-departments"]').click()
+    const buttons = page.locator('[data-test="department"]')
+    await expect(buttons.filter({ hasText: '정신건강의학과' })).toHaveCount(1)
+    const misfits = await buttons.evaluateAll((els) =>
+      els
+        .map((e) => {
+          const cs = getComputedStyle(e)
+          const box = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+          const range = document.createRange()
+          range.selectNodeContents(e)
+          const rects = [...range.getClientRects()]
+          const text = Math.max(...rects.map((r) => r.width))
+          const lines = new Set(rects.map((r) => Math.round(r.top))).size
+          return { name: e.textContent?.trim(), fits: text <= box + 0.5 && lines === 1 }
+        })
+        .filter((r) => !r.fits)
+        .map((r) => r.name),
+    )
+    expect(misfits).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+}
