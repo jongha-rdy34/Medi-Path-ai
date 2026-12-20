@@ -5,7 +5,7 @@ import { DEPARTMENTS } from '../../features/hospitals/departments'
 import DepartmentQuickPick from '../DepartmentQuickPick.vue'
 import { COMMON_DEPARTMENTS, MORE_DEPARTMENTS } from '../../stores/departments'
 
-const names = (w: ReturnType<typeof mount>) => w.findAll('[data-test="department"]').map((b) => b.text())
+const names = (w: ReturnType<typeof mount>) => w.findAll('[data-test="department"]').map((b) => b.find('.name').text())
 
 describe('DepartmentQuickPick', () => {
   it('shows the common departments first', () => {
@@ -40,10 +40,18 @@ describe('DepartmentQuickPick', () => {
     expect(names(w)).not.toContain('응급의학과')
   })
 
+  it('describes each common department with an icon and typical symptoms', () => {
+    const w = mount(DepartmentQuickPick)
+    const first = w.findAll('[data-test="department"]')[0]!
+    expect(first.find('.desc').text()).toContain('감기')
+    expect(first.find('svg').attributes('aria-hidden')).toBe('true')
+    expect(w.findAll('[data-test="department"] .desc')).toHaveLength(COMMON_DEPARTMENTS.length)
+  })
+
   it('emits the department code', async () => {
     const w = mount(DepartmentQuickPick)
 
-    await w.findAll('[data-test="department"]').find((b) => b.text() === '안과')!.trigger('click')
+    await w.findAll('[data-test="department"]').find((b) => b.find('.name').text() === '안과')!.trigger('click')
 
     expect(w.emitted('pick')).toEqual([['12']])
   })

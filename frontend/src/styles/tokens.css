@@ -1,15 +1,15 @@
 /*
- * MediPath design tokens (2026-12-10). Global CSS variables, so any component can use them,
- * including features/hospitals/ (@ley-21) later. Contrast (WCAG 2.1, checked):
- *   primary on white 6.1:1, muted text on page 5.6:1, white on danger 6.5:1,
- *   notice text on notice 8.4:1, primary-strong on primary-soft 7.5:1.
+ * MediPath design tokens (2026-12-10; teal and cream palette proposed 2026-12-20). Global CSS
+ * variables, so any component can use them, including features/hospitals/. Contrast (WCAG 2.1,
+ * checked): primary on white 6.3:1, primary on page 5.7:1, muted text on page 5.4:1, white on
+ * danger 6.5:1, notice text on notice 8.4:1, primary-strong on primary-soft 8.2:1.
  * Light theme only for now (dark mode is optional and not done).
  */
 :root {
   /* Color: one primary, a gray scale, red for emergencies, yellow for notices */
-  --mp-color-primary: #1f5fbf;
-  --mp-color-primary-strong: #174a96;
-  --mp-color-primary-soft: #e8f0fc;
+  --mp-color-primary: #1e6b66;
+  --mp-color-primary-strong: #164e4a;
+  --mp-color-primary-soft: #e6f2ef;
   --mp-color-on-primary: #ffffff;
 
   --mp-gray-0: #ffffff;
@@ -21,11 +21,16 @@
   --mp-gray-700: #3d444d;
   --mp-gray-900: #1b1f24;
 
-  --mp-color-bg: var(--mp-gray-50);
+  --mp-color-bg: #f6f3ec;
+  /* Soft warm wash behind the page (a hint of teal top left, peach right). */
+  --mp-page-wash:
+    radial-gradient(900px 520px at 12% 0%, rgb(92 194 179 / 10%), transparent 70%),
+    radial-gradient(800px 600px at 95% 35%, rgb(244 190 150 / 16%), transparent 70%),
+    linear-gradient(135deg, #faf8f3 0%, #f8f3eb 55%, #f7eee4 100%);
   --mp-color-surface: var(--mp-gray-0);
   --mp-color-text: var(--mp-gray-900);
   --mp-color-text-muted: var(--mp-gray-500);
-  --mp-color-border: var(--mp-gray-200);
+  --mp-color-border: #e7e2d8;
 
   --mp-color-danger: #b3261e;
   --mp-color-danger-strong: #8c1d17;
@@ -62,6 +67,7 @@
 
   /* Interaction */
   --mp-touch-min: 44px;
-  --mp-focus-ring: 0 0 0 3px rgb(31 95 191 / 40%);
+  --mp-focus-ring: 0 0 0 3px rgb(30 107 102 / 40%);
   --mp-content-width: 640px;
+  --mp-page-width: 1200px;
 }

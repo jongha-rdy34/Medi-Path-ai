@@ -134,7 +134,8 @@ test('department quick pick -> hospitals at once, no triage call, back to start'
   await pick.getByRole('button', { name: '더 보기' }).click()
   await expect(pick.getByRole('button', { name: '가정의학과' })).toBeVisible()
   await expect(pick.getByRole('button', { name: '응급의학과' })).toHaveCount(0)
-  await pick.getByRole('button', { name: '안과', exact: true }).click()
+  // Common departments are cards (icon, name, typical symptoms): pick by the card's name.
+  await pick.locator('[data-test="department"]', { has: page.locator('.name', { hasText: /^안과$/ }) }).click()
 
   await expect(page.getByRole('heading', { name: '안과 주변 병원' })).toBeVisible()
   await expect(page.locator('[data-test="department-notice"]')).toContainText('119')
@@ -147,7 +148,7 @@ test('department quick pick -> hospitals at once, no triage call, back to start'
   // Browser back returns to the first screen; so does our own back button.
   await page.goBack()
   await expect(page.getByLabel('증상 입력')).toBeVisible()
-  await pick.getByRole('button', { name: '피부과' }).click()
+  await pick.locator('[data-test="department"]', { has: page.locator('.name', { hasText: /^피부과$/ }) }).click()
   await expect(finder).toHaveAttribute('data-department', '14')
   await page.locator('[data-test="back"]').click()
   await expect(page.getByLabel('증상 입력')).toBeVisible()
@@ -188,6 +189,7 @@ test('feedback: 2 points -> consent question -> allow, against the real backend 
 
 // v1.1.0: "정신건강의학과" spilled out of its button on laptop widths (grid min 104px).
 // Every department name must fit inside its button's content box, on one line, at each width.
+// 2026-12-20: buttons also hold typical symptoms, which may wrap; the name itself may not.
 for (const width of [1366, 1280, 360, 320]) {
   test(`department quick pick: names fit their buttons at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
@@ -201,11 +203,11 @@ for (const width of [1366, 1280, 360, 320]) {
           const cs = getComputedStyle(e)
           const box = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
           const range = document.createRange()
-          range.selectNodeContents(e)
+          range.selectNodeContents(e.querySelector('.name') ?? e)
           const rects = [...range.getClientRects()]
           const text = Math.max(...rects.map((r) => r.width))
           const lines = new Set(rects.map((r) => Math.round(r.top))).size
-          return { name: e.textContent?.trim(), fits: text <= box + 0.5 && lines === 1 }
+          return { name: e.querySelector('.name')?.textContent?.trim(), fits: text <= box + 0.5 && lines === 1 }
         })
         .filter((r) => !r.fits)
         .map((r) => r.name),

@@ -134,6 +134,14 @@ describe('start notices', () => {
     expect(notices.find('a[href="tel:119"]').exists()).toBe(true)
   })
 
+  it('adds a symptom chip to the text box', async () => {
+    const w = mount(SymptomChat)
+    const chip = (label: string) => w.findAll('[data-test="symptom-chip"]').find((b) => b.text().includes(label))!
+    await chip('열').trigger('click')
+    await chip('기침').trigger('click')
+    expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe('열, 기침')
+  })
+
   it('hides them once the conversation started', async () => {
     const w = await askFirst()
     expect(w.find('[data-test="start-notices"]').exists()).toBe(false)

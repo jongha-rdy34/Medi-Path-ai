@@ -1,15 +1,30 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted } from 'vue'
 
 import DepartmentHospitals from './components/DepartmentHospitals.vue'
 import DepartmentQuickPick from './components/DepartmentQuickPick.vue'
 import EmergencyBanner from './components/EmergencyBanner.vue'
+import GuideCard from './components/GuideCard.vue'
 import MedicalDisclaimer from './components/MedicalDisclaimer.vue'
 import ResultView from './components/ResultView.vue'
 import SymptomChat from './components/SymptomChat.vue'
+import LocationChip from './features/hospitals/LocationChip.vue'
+import NearbyMapCard from './features/hospitals/NearbyMapCard.vue'
 import { useTriageStore } from './stores/triage'
 
 const store = useTriageStore()
+
+// The first screen (nothing typed yet) uses the wide layout; the conversation, the result and the
+// department view keep the narrow reading column.
+const home = computed(() => store.stage === 'chat' && store.chat.length === 0)
+
+// "진료과 골라 병원 찾기" on the map card: the hospital search needs a department, so go there.
+async function toDepartments() {
+  await nextTick()
+  const heading = document.getElementById('quick-pick-title')
+  heading?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  heading?.focus({ preventScroll: true })
+}
 
 // The department view is one browser history entry, so the browser's back button (and ours,
 // which calls history.back()) returns to the first screen. There is no router in this app.
@@ -35,17 +50,27 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 </script>
 
 <template>
+  <p class="urgent-strip" role="note" data-test="urgent-strip">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01" /></svg>
+    <span>가슴 통증, 숨이 참, 의식 흐림 등 위급한 증상은 입력하지 말고 즉시 <a href="tel:119">119</a>에 전화하세요.</span>
+  </p>
   <header class="app-header">
-    <h1 class="logo">
-      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <rect width="24" height="24" rx="7" />
-        <path d="M10.5 6.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z" />
-      </svg>
-      MediPath
-    </h1>
-    <p class="slogan">증상에서 진료까지, 더 나은 의료 선택의 시작</p>
+    <div class="bar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="8.5" y="2" width="7" height="20" rx="2" class="v" />
+          <rect x="2" y="8.5" width="20" height="7" rx="2" class="h" />
+          <rect x="8.5" y="8.5" width="7" height="7" class="c" />
+        </svg>
+        <div class="names">
+          <h1 class="logo">MediPath</h1>
+          <span class="ko" aria-hidden="true">메디패스</span>
+        </div>
+      </div>
+      <LocationChip />
+    </div>
   </header>
-  <main>
+  <main :class="{ wide: home }">
     <DepartmentHospitals
       v-if="store.stage === 'department' && store.department"
       :department="store.department"
@@ -56,9 +81,21 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
       <button type="button" class="mp-button mp-button--secondary restart" @click="store.reset()">처음부터 다시</button>
     </template>
     <template v-else>
+      <section v-if="home" class="hero">
+        <p class="title"><span>증상에서 진료까지,</span> <span>더 나은 의료 선택의 시작</span></p>
+        <p class="sub">어디가 어떻게 불편하신가요? 지금 겪고 있는 증상을 편하게 적어 보세요.</p>
+      </section>
       <EmergencyBanner v-if="store.emergency && store.emergencyNotice" :notice="store.emergencyNotice" />
-      <SymptomChat />
-      <DepartmentQuickPick v-if="store.chat.length === 0" @pick="pickDepartment" />
+      <div :class="{ 'chat-column': home }">
+        <SymptomChat />
+      </div>
+      <template v-if="home">
+        <DepartmentQuickPick @pick="pickDepartment" />
+        <div class="cards">
+          <NearbyMapCard @find="toDepartments" />
+          <GuideCard />
+        </div>
+      </template>
       <MedicalDisclaimer />
     </template>
   </main>
@@ -66,51 +103,133 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 
 <style>
 #app {
-  max-width: var(--mp-content-width);
-  margin: 0 auto;
-  padding: var(--mp-space-4) var(--mp-space-4) var(--mp-space-6);
-}
-@media (min-width: 768px) {
-  #app {
-    padding-top: var(--mp-space-6);
-  }
+  min-height: 100vh;
 }
 </style>
 
 <style scoped>
-.app-header {
-  margin-bottom: var(--mp-space-5);
-}
-.logo {
+.urgent-strip {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: var(--mp-space-2);
   margin: 0;
-  font-size: var(--mp-font-xl);
+  padding: 10px var(--mp-space-4);
+  background: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  color: var(--mp-color-danger);
+  font-size: var(--mp-font-sm);
+  font-weight: 500;
+  text-align: center;
+}
+.urgent-strip svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.urgent-strip a {
   font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--mp-color-text);
+  color: inherit;
+}
+.app-header {
+  border-bottom: 1px solid var(--mp-color-border);
+  background: rgb(251 249 244 / 75%);
+}
+.bar {
+  max-width: var(--mp-page-width);
+  margin: 0 auto;
+  padding: var(--mp-space-3) var(--mp-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mp-space-3);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .mark {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   flex: none;
 }
-.mark rect {
+.mark .v {
+  fill: #35a99a;
+}
+.mark .h {
   fill: var(--mp-color-primary);
 }
-.mark path {
-  fill: var(--mp-color-on-primary);
+.mark .c {
+  fill: #5cc2b3;
 }
-.slogan {
-  margin: var(--mp-space-1) 0 0;
-  font-size: var(--mp-font-sm);
+.names {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.logo {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--mp-color-primary-strong);
+}
+.ko {
+  font-size: 11px;
   color: var(--mp-color-text-muted);
 }
 main {
+  max-width: var(--mp-content-width);
+  margin: 0 auto;
+  padding: var(--mp-space-5) var(--mp-space-4) var(--mp-space-6);
   display: flex;
   flex-direction: column;
   gap: var(--mp-space-4);
+}
+main.wide {
+  max-width: var(--mp-page-width);
+  gap: var(--mp-space-6);
+}
+.hero {
+  margin-top: var(--mp-space-6);
+  text-align: center;
+}
+.hero .title {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.hero .title span {
+  display: block;
+}
+.hero .sub {
+  margin: var(--mp-space-4) 0 0;
+  font-size: 17px;
+  color: var(--mp-color-text-muted);
+  word-break: keep-all;
+}
+.chat-column {
+  width: 100%;
+  max-width: 720px;
+  margin: calc(-1 * var(--mp-space-3)) auto 0;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mp-space-3);
+}
+@media (max-width: 760px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .restart {
   width: 100%;

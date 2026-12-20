@@ -11,6 +11,8 @@ body {
   line-height: var(--mp-line-height);
   color: var(--mp-color-text);
   background: var(--mp-color-bg);
+  background-image: var(--mp-page-wash);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 button,
