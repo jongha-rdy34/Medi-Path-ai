@@ -1,5 +1,8 @@
 // Kakao Maps JavaScript SDK wrapper (ported from prototypes/kakao-hospital-search/public/index.html).
 // Docs: https://apis.map.kakao.com/web/guide/ (sdk.js?appkey=...&autoload=false, then kakao.maps.load)
+// Region names: services library (&libraries=services), Geocoder.coord2RegionCode(lng, lat, cb).
+// Fields: https://developers.kakao.com/docs/latest/ko/local/dev-guide (region_type H 행정동 / B 법정동,
+// region_1depth_name 시도, region_2depth_name 시군구).
 // The JavaScript key is visible to browsers; it is protected by the site domains registered in the
 // Kakao Developers console (http://localhost:5173 for development).
 
@@ -31,6 +34,16 @@ interface KMap {
   setCenter(p: KLatLng): void
   panTo(p: KLatLng): void
   relayout(): void
+  setDraggable(on: boolean): void
+  setZoomable(on: boolean): void
+}
+interface KRegion {
+  region_type: string
+  region_1depth_name: string
+  region_2depth_name: string
+}
+interface KGeocoder {
+  coord2RegionCode(lng: number, lat: number, cb: (result: KRegion[], status: string) => void): void
 }
 interface KCircle extends KOverlay {
   setPosition(p: KLatLng): void
@@ -51,6 +64,10 @@ interface KakaoMaps {
   event: {
     addListener(target: unknown, type: string, cb: (e: { latLng: KLatLng }) => void): void
   }
+  services: {
+    Geocoder: new () => KGeocoder
+    Status: { OK: string }
+  }
 }
 declare global {
   interface Window {
@@ -67,7 +84,7 @@ function loadSdk(key: string): Promise<KakaoMaps> {
   }
   loading ??= new Promise<KakaoMaps>((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false`
+    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&libraries=services&autoload=false`
     script.async = true
     script.onload = () => {
       const maps = window.kakao?.maps
@@ -151,6 +168,53 @@ export async function createMapView(
       info.close()
       markers.forEach(({ marker }) => marker.setMap(null))
       markers.clear()
+    },
+  }
+}
+
+export interface Region {
+  sido: string
+  sigungu: string
+}
+
+/** 시도·시군구 for a point (행정동 result first), from the Kakao services library. */
+export async function regionOf(
+  p: LatLng,
+  key: string | undefined = import.meta.env.VITE_KAKAO_MAP_JS_KEY,
+): Promise<Region> {
+  if (!key) throw new Error('VITE_KAKAO_MAP_JS_KEY가 설정되지 않았어요.')
+  const k = await loadSdk(key)
+  return new Promise((resolve, reject) => {
+    new k.services.Geocoder().coord2RegionCode(p.lng, p.lat, (result, status) => {
+      const r = result?.find((x) => x.region_type === 'H') ?? result?.[0]
+      if (status !== k.services.Status.OK || !r) return reject(new Error('지역 이름을 찾지 못했어요.'))
+      resolve({ sido: r.region_1depth_name, sigungu: r.region_2depth_name })
+    })
+  })
+}
+
+export interface MiniMap {
+  setCenter(p: LatLng): void
+}
+
+/** A small map that only shows a point: no dragging or wheel zoom, so the page keeps scrolling. */
+export async function createMiniMap(
+  el: HTMLElement,
+  center: LatLng,
+  key: string | undefined = import.meta.env.VITE_KAKAO_MAP_JS_KEY,
+): Promise<MiniMap> {
+  if (!key) throw new Error('VITE_KAKAO_MAP_JS_KEY가 설정되지 않았어요.')
+  const k = await loadSdk(key)
+  const at = (p: LatLng) => new k.LatLng(p.lat, p.lng)
+  const map = new k.Map(el, { center: at(center), level: 4 })
+  map.setDraggable(false)
+  map.setZoomable(false)
+  let marker = new k.Marker({ map, position: at(center), title: '내 위치' })
+  return {
+    setCenter(p) {
+      marker.setMap(null)
+      marker = new k.Marker({ map, position: at(p), title: '내 위치' })
+      map.setCenter(at(p))
     },
   }
 }

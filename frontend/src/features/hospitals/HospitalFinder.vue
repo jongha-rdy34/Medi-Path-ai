@@ -2,13 +2,16 @@
 // <HospitalFinder :department="권장 진료과 코드" /> (T21 PR 4, @ley-21).
 // Self-contained: location, filters, GET /api/hospitals, list and Kakao map. Ported from
 // prototypes/kakao-hospital-search/public/index.html. The location is kept only in memory for
-// the current search (SPEC 6): never stored, never sent anywhere but our own API.
+// the current search (SPEC 6): never stored, never sent anywhere but our own API and Kakao.
+// It starts from, and updates, the page's shared location (myLocation.ts), so the place found on
+// the home screen or picked here is not lost between screens.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 
 import { HospitalSearchError, searchHospitals } from './api'
 import { DEPARTMENTS } from './departments'
 import { formatDistance, formatHours, formatTime, openBadge } from './format'
 import { createMapView, type LatLng, type MapView } from './kakaoMap'
+import { useMyLocation } from './myLocation'
 import type { HospitalSearchResponse } from './types'
 
 const props = defineProps<{ department: string }>()
@@ -89,9 +92,12 @@ async function search() {
   }
 }
 
-function setLocation(p: LatLng, source: 'gps' | 'map') {
+const shared = useMyLocation()
+
+function setLocation(p: LatLng, source: 'gps' | 'map', share = true) {
   location.value = p
   locationSource.value = source
+  if (share) shared.remember(p, source)
   map?.setCenter(p)
   map?.setRange(p, radius.value)
   search()
@@ -138,7 +144,9 @@ watch(radius, (r) => {
 })
 
 onMounted(async () => {
-  locate()
+  const known = shared.state.coords
+  if (known) setLocation({ ...known }, shared.state.source ?? 'gps', false)
+  else locate()
   if (!mapEl.value) return
   try {
     map = await createMapView(mapEl.value, location.value ?? SEOUL_CITY_HALL)
