@@ -120,3 +120,13 @@ def test_fallback_when_only_hidden_diseases_are_left(monkeypatch):
     result = result_for(monkeypatch, [{"symptom_id": s} for s in ids], ranked)
 
     assert top(result) == ["cervical_spondylosis", "dengue"]
+
+
+def test_chickenpox_needs_a_rash_or_itching(monkeypatch):
+    """C2/TS3 regression: 수두 showed for 복통 + 미열 and for plain 졸림."""
+    ranked = [("chicken_pox", 0.3), ("peptic_ulcer", 0.2), ("typhoid", 0.1)]
+    no_rash = [{"symptom_id": "abdominal_pain"}, {"symptom_id": "mild_fever"}]
+    rash = [*no_rash, {"symptom_id": "skin_rash"}]
+
+    assert "chicken_pox" not in top(result_for(monkeypatch, no_rash, ranked))
+    assert top(result_for(monkeypatch, rash, ranked))[0] == "chicken_pox"

@@ -15,3 +15,4 @@ bppv,spinning_movements|loss_of_balance|unsteadiness|dizziness,,,"이석증은 �
 dengue,high_fever|mild_fever|chills,,,"뎅기열·말라리아·장티푸스는 열이나 오한이 있을 때만(허리 통증에 뎅기열, 피드백 2-1). 사용자 확정 필요"
 malaria,high_fever|mild_fever|chills,,,"위와 같음"
 typhoid,high_fever|mild_fever|chills,,,"위와 같음"
+chicken_pox,skin_rash|red_spots_over_body|itching,,,"수두는 발진·붉은 반점·가려움이 있을 때만 표시(복통+미열, 졸림만으로 후보가 됨, v1.1.0 회귀 C2·TS3). 사용자 확정 필요"
