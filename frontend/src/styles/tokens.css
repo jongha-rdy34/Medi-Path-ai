@@ -69,5 +69,18 @@
   --mp-touch-min: 44px;
   --mp-focus-ring: 0 0 0 3px rgb(30 107 102 / 40%);
   --mp-content-width: 640px;
-  --mp-page-width: 1200px;
+  --mp-page-width: 1080px;
+}
+
+/* Desktop density (2026-12-20): on wide screens with a mouse, text and controls one step smaller,
+   about what Chrome shows at 80-90%. Phones and touch screens keep the sizes above (44px targets). */
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --mp-font-xs: 12px;
+    --mp-font-sm: 13px;
+    --mp-font-md: 15px;
+    --mp-font-lg: 17px;
+    --mp-font-xl: 20px;
+    --mp-touch-min: 38px;
+  }
 }

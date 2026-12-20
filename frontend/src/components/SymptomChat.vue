@@ -103,6 +103,11 @@ async function submit() {
   font-size: var(--mp-font-sm);
   cursor: pointer;
 }
+@media (min-width: 1024px) {
+  textarea {
+    min-height: 64px;
+  }
+}
 .quick-symptoms button:hover {
   border-color: var(--mp-color-primary);
   color: var(--mp-color-primary);
