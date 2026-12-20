@@ -96,10 +96,17 @@ def fetch_all(get: Callable[[str, dict], bytes], url: str, params: dict) -> list
     return rows
 
 
+def sido_of(row: dict, default: str) -> str:
+    """The 시도 from the address prefix (list rows), else the queried one. Q0=광주 and Q0=전남
+    return the same mixed list (live run 2026-12-20), so the query name alone is not enough."""
+    addr = row.get("dutyAddr") or ""
+    return next((s for s in SIDO if addr.startswith(s)), default)
+
+
 def messages(rows: list[dict], fields: list[str], sido: str, collected_at: str):
     for r in rows:
         if r.get("hpid"):
-            value = {"hpid": r["hpid"], "sido": sido, "collected_at": collected_at}
+            value = {"hpid": r["hpid"], "sido": sido_of(r, sido), "collected_at": collected_at}
             value.update({f: r.get(f) or None for f in fields})
             yield r["hpid"], value
 

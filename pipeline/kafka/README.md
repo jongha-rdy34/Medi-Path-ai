@@ -22,17 +22,31 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile core --prof
   kafka er-producer flink-jobmanager flink-taskmanager flink-sql
 ```
 
+아래 확인 명령도 `--profile core --profile pipeline`을 붙인 같은 `docker compose ...`로 실행합니다(없으면 `no such service`). Windows Git Bash에서는 먼저 `export MSYS_NO_PATHCONV=1`.
+
 core(backend, postgres 등)도 함께 뜹니다. `flink-sql`은 작업을 한 번 제출하고 끝납니다(이미 돌고 있으면 건너뜀).
 
 ## 확인
 
 | 확인 | 명령 |
 |---|---|
-| 수집 건수 | `docker compose -f infra/docker-compose.yml logs er-producer` 에서 `sido=... op=beds rows=...` |
-| Kafka 메시지 | `docker compose -f infra/docker-compose.yml exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic er-beds --from-beginning --max-messages 2` |
+| 수집 건수 | `docker compose ... logs er-producer` 에서 `sido=... op=beds rows=...` |
+| Kafka 메시지 | `docker compose ... exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic er-beds --from-beginning --max-messages 2` |
 | Flink 작업 | http://localhost:8081 에서 `er-beds`가 RUNNING |
-| DB 건수·최신 시각 | `docker compose -f infra/docker-compose.yml exec postgres psql -U symptom_care -d symptom_care -c "select bed_status, count(*), max(collected_at) from emergency_rooms group by 1"` |
+| DB 건수·최신 시각 | `docker compose ... exec -T postgres psql -U symptom_care -d symptom_care -c "select bed_status, count(*), max(collected_at) from emergency_rooms group by 1"` |
 | API | http://localhost:8000/api/emergency-rooms?lat=37.4979&lng=127.0276 |
+
+### 실행 결과 (2026-12-20, Windows + Docker Desktop)
+
+| 확인 | 결과 |
+|---|---|
+| 수집 | 한 바퀴에 목록 17번, 병상 17번 호출. 서울 병상 49·목록 75, 경기 73·97, 전북특별자치도 20·21, 광주·전남은 짧은 이름(`광주`, `전남`)으로 조회 |
+| Kafka | `er-beds`에 병원 1곳당 메시지 1개(원본 문자열, 키 `hpid`) |
+| Flink | `er-beds` RUNNING |
+| DB | 531곳. available 386, unknown 116(병상 행 없음), overcrowded 17, full 12. `max(collected_at)` 05:22 UTC = 14:22 KST |
+| API | 강남역 기준 10 km 안 32곳, `stale: false` |
+
+이 실행에서 고친 것: `run-job.sh` 줄바꿈(Windows CRLF), 광주·전남 조회 이름, JDBC 커넥터의 OpenLineage 의존성(Maven으로 받음), 광주 병원이 전라남도로 저장되던 문제(목록 주소로 시도 결정).
 
 수집 없이 한 번만 확인하려면(Kafka에 보내지 않고 시도별 건수만 출력):
 
