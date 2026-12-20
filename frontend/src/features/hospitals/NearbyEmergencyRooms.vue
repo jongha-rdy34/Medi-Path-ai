@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Nearby emergency rooms with realtime beds (T60, @ley-21). Shown on an emergency result under
-// the 119 banner. Data: GET /api/emergency-rooms (contract 0.8.0), filled by the Kafka/Flink stream.
+// the 119 banner. Data: GET /api/emergency-rooms (contract 0.8.1): the Kafka/Flink table, or,
+// when the table is empty (production, #73), the public API asked directly by the backend.
 // The position is only used for this request; it is not stored.
-// The production server runs without the Kafka/Flink stream, so the table is empty and the API
-// answers 503 emergency_source_unavailable. Before asking for the location we check that data
-// exists with a fixed point (0, 0); on 503 the card hides itself (the 119 banner above stays).
+// Before asking for the location we check that the source answers with a fixed point (0, 0): it
+// answers an empty 200 when it works, 503 emergency_source_unavailable when it cannot. On 503 the
+// card hides itself (the 119 banner above stays).
 import { computed, onMounted, ref } from 'vue'
 
 import { HospitalSearchError, searchEmergencyRooms } from './api'

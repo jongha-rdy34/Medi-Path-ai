@@ -51,7 +51,7 @@ export interface ApiErrorBody {
   details?: { field: string; message: string }[]
 }
 
-// GET /api/emergency-rooms (contracts/openapi.yaml, searchEmergencyRooms, contract 0.8.0, T60).
+// GET /api/emergency-rooms (contracts/openapi.yaml, searchEmergencyRooms, contract 0.8.1, T60).
 export type BedStatus = 'available' | 'full' | 'overcrowded' | 'unknown'
 
 export interface EmergencyRoom {
