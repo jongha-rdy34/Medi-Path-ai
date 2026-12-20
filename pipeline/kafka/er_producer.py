@@ -48,6 +48,9 @@ SIDO = [
     "울산광역시", "세종특별자치시", "경기도", "강원특별자치도", "충청북도", "충청남도",
     "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도",
 ]  # fmt: skip
+# The API wants short names for these two (live run 2026-12-20: Q0=광주광역시 -> 0 rows, 광주 -> 71;
+# 전라남도 -> 0, 전남 -> 70). Rows are still stored under the official name.
+QUERY_NAME = {"광주광역시": "광주", "전라남도": "전남"}
 FAST_SIDO = {"서울특별시", "경기도"}  # backend/hospitals/emergency_rooms.py uses the same split
 FAST_MIN, SLOW_MIN, LIST_HOURS = 10, 60, 24
 
@@ -119,9 +122,10 @@ class Collector:
             if op == "beds"
             else (LIST_URL, LIST_TOPIC, LIST_FIELDS)
         )
+        q = QUERY_NAME.get(sido, sido)  # the API's name; messages keep the official one
         params = {
             "serviceKey": self.key,
-            **({"STAGE1": sido, "STAGE2": ""} if op == "beds" else {"Q0": sido}),
+            **({"STAGE1": q, "STAGE2": ""} if op == "beds" else {"Q0": q}),
         }
         counting_get = self._counting(op)
         rows = fetch_all(counting_get, url, params)

@@ -38,3 +38,12 @@ def test_placeholders_are_only_env_names():
     assert set(re.findall(r"\$\{(\w+)\}", SQL)) == {
         "KAFKA_BOOTSTRAP", "JDBC_URL", "POSTGRES_USER", "POSTGRES_PASSWORD",
     }  # fmt: skip
+
+
+def test_job_script_has_unix_line_endings_in_the_image():
+    """Windows checkouts turn run-job.sh into CRLF; bash then fails on `set -o pipefail`."""
+    here = Path(__file__).parents[1]
+    docker = (here / "Dockerfile").read_text(encoding="utf-8")
+    assert "sed -i 's/\\r$//' /opt/flink/usrlib/run-job.sh" in docker
+    attrs = (here / ".gitattributes").read_text(encoding="utf-8")
+    assert "*.sh text eol=lf" in attrs

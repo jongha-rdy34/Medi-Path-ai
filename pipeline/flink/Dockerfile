@@ -10,3 +10,6 @@ ADD --chown=flink:flink ${MAVEN}/org/apache/flink/flink-connector-jdbc-core/4.1.
 ADD --chown=flink:flink ${MAVEN}/org/apache/flink/flink-connector-jdbc-postgres/4.1.0-2.2/flink-connector-jdbc-postgres-4.1.0-2.2.jar /opt/flink/lib/
 ADD --chown=flink:flink ${MAVEN}/org/postgresql/postgresql/42.7.3/postgresql-42.7.3.jar /opt/flink/lib/
 COPY --chown=flink:flink flink/er_beds.sql flink/run-job.sh /opt/flink/usrlib/
+# A Windows checkout can turn run-job.sh into CRLF, and bash then stops at `set -o pipefail`
+# (local run 2026-12-20). Strip CR here too, in case .gitattributes was not applied.
+RUN sed -i 's/\r$//' /opt/flink/usrlib/run-job.sh
