@@ -16,7 +16,7 @@ from triage import service
 
 pytestmark = pytest.mark.django_db
 SESSIONS = "/api/triage/sessions"
-NO_SYMPTOM = "잇몸이 부었어요"  # the stub client finds no symptom here, like the real one did
+NO_SYMPTOM = "어딘가 이상해요"  # the stub client finds no symptom here
 
 
 def start(client) -> str:
