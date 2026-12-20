@@ -139,7 +139,7 @@ def test_daily_stats(spark, consults, feedback):
     assert stats["by_source"] == {"simulated": 12}
     assert stats["department"][0] == {"key": "01", "count": 8, "ratio": 0.6667}
     assert stats["disease"][0]["key"] == "common_cold"
-    assert stats["emergency"] == {"count": 1, "ratio": 0.0833}
+    assert {k: stats["emergency"][k] for k in ("count", "ratio")} == {"count": 1, "ratio": 0.0833}
     assert stats["top_symptoms"][0] == {"key": "cough", "count": 10}
     assert stats["feedback"]["count"] == 6
     assert stats["feedback"]["ratio"] == 0.5
@@ -153,7 +153,7 @@ def test_region_counts_under_five_are_masked(spark, consults):
 
     assert regions["11680"] == 8
     assert regions["11650"] == "<5"
-    assert regions["(없음)"] == "<5"
+    assert regions["(미수집)"] == "<5"
 
 
 def test_error_analysis_uses_only_not_helpful(spark, feedback):

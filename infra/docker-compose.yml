@@ -183,6 +183,7 @@ services:
       - ../pipeline:/opt/medipath/pipeline
       - ../data:/opt/medipath/data
       - ../ml-service/triage:/opt/medipath/ml-service/triage:ro
+      - ../ml-service/safety:/opt/medipath/ml-service/safety:ro # red_flags.yaml for the report
       - ../ml-service/models:/opt/medipath/ml-service/models
       - airflow-home:/opt/airflow
     healthcheck:

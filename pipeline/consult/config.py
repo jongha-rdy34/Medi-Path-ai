@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 
 REPO = Path(os.environ.get("MEDIPATH_REPO", Path(__file__).resolve().parents[2]))
 MAPPINGS = REPO / "data" / "mappings"
+# Red-flag rules, read again on stored symptom ids for the emergency breakdown (v1.1.0).
+RED_FLAGS = REPO / "ml-service" / "safety" / "red_flags.yaml"
 OUT_DIR = Path(os.environ.get("PIPELINE_OUT", REPO / "pipeline" / "out")) / "consult"
 
 KST = ZoneInfo("Asia/Seoul")
