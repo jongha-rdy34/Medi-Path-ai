@@ -45,7 +45,7 @@
 | "요즘 계속 피곤하고 잠이 쏟아져요" | — | 비응급 (`fatigue`, `lethargy`) | 같음 |
 | 의식 저하 표현 3문장 응급 판정 | — | 응급 3/3 (`altered_sensorium` + LLM 응급 의심) | "깨워도 반응이 없어요", "정신이 혼미하고 횡설수설해요", "졸려하더니 불러도 대답을 안 해요" |
 | 위급 규칙 회귀(`safety/cases.yaml`) | 통과 | 통과(케이스 3개 추가: 졸림 단독·피로+졸림 비응급, 의식 변화 단독 응급) | `pytest tests/` |
-| T13 추출 F1 (59건) | 0.9537 | 아래 보고 참고 | `python -m llm.eval --provider gemini` (k30) |
+| T13 추출 F1 (59건) | 0.9537 | 0.9701 (P 0.9953, R 0.9462; 위급 의심 6→7, 늘어난 1건은 천식+호흡곤란) | `python -m llm.eval --provider gemini` (k30) |
 
 - 근거: `curl localhost:8001/llm/extract`로 문장마다 1~2회 호출(2026-12-20), `pytest tests/test_drowsy_not_altered.py`
 
