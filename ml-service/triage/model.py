@@ -42,6 +42,14 @@ class TriageModel:
             (str(self.estimator.classes_[i]), float(round(proba[i], 6))) for i in order
         ], unknown
 
+    def supporting(self, symptom_ids: list[str], disease: str) -> list[str]:
+        """The given symptoms that raise `disease` in this model (positive weight), strongest
+        first (v1.1.0 result screen). Unknown ids and risk factors are never in `features`."""
+        row = self.estimator.coef_[list(self.estimator.classes_).index(disease)]
+        weight = {f: row[i] for i, f in enumerate(self.features)}
+        given = [s for s in dict.fromkeys(symptom_ids) if weight.get(s, 0) > 0]
+        return sorted(given, key=lambda s: -weight[s])
+
     def companion_symptoms(self, symptom_ids: list[str], top: int = 3, n: int = 6) -> list[str]:
         """Symptoms worth asking about next (TS_2, v1.1.0): for the `top` most likely diseases,
         their most positive-weighted features that are not present yet, taken in turn so each

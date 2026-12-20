@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care ml-service (internal)
-  version: 0.7.0
+  version: 0.8.0
   summary: 백엔드 → ml-service 내부 계약 (v0, T30에서 LLM·위급 판정 추가)
   description: |
     backend-api가 호출하는 triage-model 추론 서버(FastAPI)의 내부 계약입니다. 외부에 공개하지 않습니다.
@@ -79,6 +79,7 @@ paths:
                 predictions:
                   - disease_id: gastroenteritis
                     probability: 0.52
+                    supporting_symptom_ids: [diarrhoea, abdominal_pain]
                   - disease_id: typhoid
                     probability: 0.23
                   - disease_id: hepatitis_a
@@ -285,6 +286,13 @@ components:
                 type: number
                 minimum: 0
                 maximum: 1
+              supporting_symptom_ids:
+                type: array
+                description: >-
+                  (0.8.0 추가, 선택 필드) 요청한 증상 중 모델에서 이 질환 쪽으로 가중치가 양수인 증상, 강한 순.
+                  결과 화면의 "이 질환을 뒷받침하는 증상"에 씁니다. 모르는 증상 ID와 위험 요인은 들어가지 않습니다.
+                items:
+                  type: string
         unknown_symptom_ids:
           type: array
           description: 모델이 모르는 증상 ID(예측에서 무시함). 사전 누락을 찾는 데 씁니다.
