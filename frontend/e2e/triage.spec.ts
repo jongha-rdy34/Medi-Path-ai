@@ -141,7 +141,12 @@ test('department quick pick -> hospitals at once, no triage call, back to start'
   await expect(page.locator('[data-test="department-notice"]')).toContainText('119')
   const finder = page.locator('[data-test="hospital-finder"]')
   await expect(finder).toHaveAttribute('data-department', '12')
-  await expect(finder.locator('[data-test="hospital"]')).toHaveCount(HOSPITALS.items.length)
+  // Phone (iPhone SE): the department page is map first; the hospitals are in the bottom sheet.
+  await expect(finder.locator('[data-test="sheet"]')).toContainText(`주변 병원 ${HOSPITALS.items.length}곳`)
+  await finder.locator('[data-test="sheet-list-toggle"]').click()
+  await expect(finder.locator('[data-test="sheet-row"]')).toHaveCount(HOSPITALS.items.length)
+  await finder.locator('[data-test="sheet-row"]').first().click()
+  await expect(finder.locator('[data-test="sheet-card"] a[data-test="directions"]')).toBeVisible()
   expect(new URL(hospitalCalls[0]!.url()).searchParams.get('department')).toBe('12')
   await expect(page.locator('[data-test="prediction"]')).toHaveCount(0)
 
