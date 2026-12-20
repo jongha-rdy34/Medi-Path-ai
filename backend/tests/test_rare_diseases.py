@@ -75,7 +75,7 @@ def test_rare_disease_left_on_screen_carries_a_note(monkeypatch, spy, settings):
     notes = {p["disease_id"]: p.get("note") for p in result["predictions"]}
     assert ids(result)[0] == "malaria"
     assert "휴전선" in notes["malaria"] and "해외여행" in notes["malaria"]
-    assert "해외여행" in notes["dengue"]
+    assert "dengue" not in notes  # "낮음" and rare in Korea: hidden since v1.1.0
     assert notes["common_cold"] is None
     validate(result, "TriageResult")
 

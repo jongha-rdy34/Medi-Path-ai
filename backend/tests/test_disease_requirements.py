@@ -82,7 +82,8 @@ def test_hypoglycemia_comes_first_without_chest_pain_or_neck_pain(monkeypatch):
 
     result = result_for(monkeypatch, [{"symptom_id": s} for s in ids], ranked)
 
-    assert top(result)[:2] == ["hypoglycemia", "hypertension"]
+    # 고혈압 also needs 흉통 or 균형 상실 since v1.1.0 (12/20 live: 13/57 first place)
+    assert top(result) == ["hypoglycemia"]
 
 
 def test_filtered_diseases_do_not_pick_the_department(monkeypatch):
@@ -91,7 +92,7 @@ def test_filtered_diseases_do_not_pick_the_department(monkeypatch):
 
     result = result_for(monkeypatch, [{"symptom_id": "headache"}], ranked)
 
-    assert top(result) == ["migraine", "hypertension"]
+    assert top(result) == ["migraine"]  # 고혈압 needs 흉통 or 균형 상실
     assert result["recommended_departments"][0]["code"] == "02"  # 신경과
 
 
@@ -100,7 +101,7 @@ def test_when_every_candidate_fails_the_original_ranking_is_kept(monkeypatch):
 
     result = result_for(monkeypatch, [{"symptom_id": "back_pain"}], ranked)
 
-    assert top(result) == ["cervical_spondylosis", "dengue"]
+    assert top(result) == ["cervical_spondylosis", "dengue"]  # dengue 0.2 is "보통"
 
 
 def test_red_flag_symptoms_still_show_the_serious_disease(monkeypatch):
@@ -119,7 +120,8 @@ def test_fallback_when_only_hidden_diseases_are_left(monkeypatch):
 
     result = result_for(monkeypatch, [{"symptom_id": s} for s in ids], ranked)
 
-    assert top(result) == ["cervical_spondylosis", "dengue"]
+    # dengue 0.1 is "낮음" and rare in Korea: not shown (v1.1.0)
+    assert top(result) == ["cervical_spondylosis"]
 
 
 def test_chickenpox_needs_a_rash_or_itching(monkeypatch):

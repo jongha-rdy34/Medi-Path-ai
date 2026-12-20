@@ -54,6 +54,11 @@ FALLBACK_EXPLANATION = (
     "입력하신 증상을 바탕으로 가능성이 있는 질환과 권장 진료과를 안내해 드렸습니다. "
     "증상이 심해지거나 오래가면 의료진에게 진료를 받으세요."
 )
+# Every candidate failed its rules or was a "낮음" candidate nothing backs (v1.1.0).
+NO_DISEASE_EXPLANATION = (
+    "입력하신 증상에 잘 맞는 질환을 이 서비스의 질환 목록에서 찾지 못해 질환은 보여 드리지 않습니다. "
+    "{department} 진료를 권합니다. 증상이 심해지거나 오래가면 의료진에게 진료를 받으세요."
+)
 # Emergency results only point to 119 or the ER (T30 follow-up C-3).
 EMERGENCY_EXPLANATION = (
     "위급할 수 있는 신호가 있습니다. 지금 바로 119에 연락하거나 가까운 응급실로 가세요."
@@ -390,6 +395,36 @@ def plausible(ranked: list[tuple[str, float]], symptoms: list[dict]) -> list[tup
     return kept if screen_top3(kept) else ranked  # hidden diseases alone would leave no screen
 
 
+def hide_low(
+    disease: str, probability: float, rare: dict, supporting: dict[str, list[str]], ids: list[str]
+) -> bool:
+    """A "낮음" candidate is not shown when it is rare in Korea, or when the model says nothing
+    the user gave backs it (v1.1.0: 말라리아, 치핵, 편두통 for 허리 통증). Without model backing
+    (stub, older ml-service) only the rare-in-Korea part applies."""
+    if likelihood(probability) != "low":
+        return False
+    if disease in rare:
+        return True
+    return bool(supporting) and not set(supporting.get(disease, [])) & set(ids)
+
+
+def main_symptom_department(
+    ids: list[str], predictions: list[dict]
+) -> tuple[str, mappings.SymptomDepartment] | None:
+    """The 주증상 (first symptom) and its department (symptom_department.csv), unless the top
+    disease is at least "보통" and backed by that same symptom: then the model's department
+    stays (e.g. 두통 + 콧물 + 기침 -> 감기 -> 내과)."""
+    rule = mappings.symptom_departments().get(ids[0]) if ids else None
+    if rule is None:
+        return None
+    if predictions:
+        first = predictions[0]
+        backed = ids[0] in {s["symptom_id"] for s in first["supporting_symptoms"]}
+        if first["likelihood"] != "low" and backed:
+            return None
+    return ids[0], rule
+
+
 def build_result(session: TriageSession) -> dict:
     ids = [s["symptom_id"] for s in session.symptoms]
     version, ranked = clients.ml_client.predict(ids, top_k=ML_TOP_K)
@@ -397,10 +432,11 @@ def build_result(session: TriageSession) -> dict:
     ranked = plausible(ranked, session.symptoms)
     known = mappings.diseases()
     rare = mappings.rare_diseases()
-    top3 = screen_top3(ranked)
+    shown = [(d, p) for d, p in ranked if not hide_low(d, p, rare, supporting, ids)]
+    top3 = screen_top3(shown)
     # Only the rare-disease weight counts as an adjustment: both orders already hide
     # sensitive diseases, so hiding is never revealed.
-    order_adjusted = [d for d, _ in top3] != [d for d, _ in screen_top3(ranked, weight=1.0)]
+    order_adjusted = [d for d, _ in top3] != [d for d, _ in screen_top3(shown, weight=1.0)]
     visible = drop_negligible(top3)
     # No notice when the reordered rare disease is no longer on screen.
     order_adjusted = order_adjusted and any(d in rare for d, _ in visible)
@@ -419,7 +455,16 @@ def build_result(session: TriageSession) -> dict:
         departments = [emergency_department(session)]
         summary = department_summary(departments[0])
     else:
-        departments = [recommend_department(ranked, [d for d, _ in visible])]
+        model_department = recommend_department(ranked, [d for d, _ in visible])
+        main = main_symptom_department(ids, predictions)
+        if main:
+            rule = main[1]
+            names = mappings.departments()
+            departments = [{"code": rule.code, "name_ko": names[rule.code], "reason": rule.reason}]
+            others = [*rule.alternatives, model_department["code"]]
+        else:
+            departments = [model_department]
+            others = alternative_departments(ranked, model_department["code"])
         primary = departments[0]["code"]
         backing = [
             s["symptom_id"]
@@ -427,17 +472,25 @@ def build_result(session: TriageSession) -> dict:
             if known[p["disease_id"]]["department_code"] == primary
             for s in p["supporting_symptoms"]
         ]
+        lead = [main[0]] if main else []
         summary = department_summary(
             departments[0],
-            symptom_evidence(backing or ids),
-            alternative_departments(ranked, primary),
+            symptom_evidence([*lead, *backing] or ids),
+            [c for c in dict.fromkeys(others) if c not in (primary, "24")][:2],
         )
-    explanation = _explain(
-        [p["disease_name_ko"] for p in predictions],
-        ids,
-        session.emergency,
-        [p["likelihood"] for p in predictions],
-    )
+    if not predictions:  # nothing left to explain by disease: say where to go instead
+        explanation = (
+            EMERGENCY_EXPLANATION
+            if session.emergency
+            else NO_DISEASE_EXPLANATION.format(department=departments[0]["name_ko"])
+        )
+    else:
+        explanation = _explain(
+            [p["disease_name_ko"] for p in predictions],
+            ids,
+            session.emergency,
+            [p["likelihood"] for p in predictions],
+        )
     return _result(
         session,
         predictions=predictions,
