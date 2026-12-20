@@ -100,7 +100,7 @@ def test_schedule_lists_first_then_beds_and_respects_intervals():
 
 def test_daily_beds_calls_stay_under_the_quota():
     per_day = sum(24 * 60 * 60 // p.interval(s).seconds for s in p.SIDO)
-    assert per_day == 648 < 1000
+    assert per_day == 624 < 1000  # 2 x 144 + 14 x 24
 
 
 def test_failed_job_is_retried_later_not_immediately(sent):
@@ -113,9 +113,11 @@ def test_failed_job_is_retried_later_not_immediately(sent):
     assert len(s.pending(T0 + timedelta(minutes=10))) == 2 * len(p.SIDO)
 
 
-def test_seventeen_current_sido_names():
-    assert len(p.SIDO) == len(set(p.SIDO)) == 17
+def test_sixteen_current_sido_names():
+    assert len(p.SIDO) == len(set(p.SIDO)) == 16
     assert "강원특별자치도" in p.SIDO and "강원도" not in p.SIDO
+    assert "전남광주통합특별시" in p.SIDO
+    assert "광주광역시" not in p.SIDO and "전라남도" not in p.SIDO
 
 
 def test_main_without_key_exits(monkeypatch):
@@ -123,9 +125,10 @@ def test_main_without_key_exits(monkeypatch):
     assert p.main(["--once", "--dry"]) == 2
 
 
-@pytest.mark.parametrize(("sido", "query"), [("광주광역시", "광주"), ("전라남도", "전남")])
-def test_short_names_are_sent_where_the_api_needs_them(sent, sido, query):
-    """Live run 2026-12-20: Q0=광주광역시/전라남도 -> 0 rows, Q0=광주 71, 전남 70."""
+def test_jeonnam_gwangju_is_queried_with_the_short_name(sent):
+    """광주광역시 and 전라남도 merged into 전남광주통합특별시 on 2026-07-01. Live run 2026-12-20:
+    Q0=광주광역시/전라남도 -> 0 rows, Q0=전남 -> 70 rows, all addressed 전남광주통합특별시."""
+    sido, query = "전남광주통합특별시", "전남"
     http = FakeHttp()
     c = collector(sent, http)
     c.collect(sido, "list")
@@ -144,13 +147,13 @@ def test_other_sido_are_sent_as_is(sent):
 
 
 def test_list_rows_take_sido_from_the_address():
-    """Live run 2026-12-20: Q0=광주 and Q0=전남 return the same mixed list, so every 광주 hospital
-    was stored as 전라남도. The address prefix decides; the query name is only a fallback."""
+    """The address prefix decides the 시도; the query name is only a fallback (a name query can
+    match other regions, e.g. Q0=광주 also returned one 경기도 광주시 hospital)."""
     rows = [
-        {"hpid": "G1", "dutyAddr": "광주광역시 동구 예시로 1"},
-        {"hpid": "J1", "dutyAddr": "전라남도 화순군 예시로 2"},
+        {"hpid": "G1", "dutyAddr": "전남광주통합특별시 동구 예시로 1"},
+        {"hpid": "K1", "dutyAddr": "경기도 광주시 예시로 2"},  # Q0=광주 also matches this
         {"hpid": "X1", "dutyAddr": ""},
     ]
-    out = {k: v["sido"] for k, v in p.messages(rows, p.LIST_FIELDS, "전라남도", "t")}
+    out = {k: v["sido"] for k, v in p.messages(rows, p.LIST_FIELDS, "전남광주통합특별시", "t")}
 
-    assert out == {"G1": "광주광역시", "J1": "전라남도", "X1": "전라남도"}
+    assert out == {"G1": "전남광주통합특별시", "K1": "경기도", "X1": "전남광주통합특별시"}

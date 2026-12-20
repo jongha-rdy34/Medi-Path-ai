@@ -17,7 +17,7 @@ from hospitals.models import EmergencyRoom
 
 KST = timezone(timedelta(hours=9))
 NOTICE = "가용 병상은 실시간과 다를 수 있으니 방문 전에 전화로 확인하세요. 위급하면 바로 119에 연락하세요."
-# Collection interval per 시도 (pipeline/kafka/er_producer.py uses the same numbers, #30: 648 calls
+# Collection interval per 시도 (pipeline/kafka/er_producer.py uses the same numbers, #30; 624 calls
 # a day under the 1,000/day quota). Data older than twice the interval is reported as stale.
 FAST_SIDO = {"서울특별시": 10, "경기도": 10}
 DEFAULT_INTERVAL_MIN = 60
