@@ -32,7 +32,7 @@ class FakeLLM:
             served_model="fake-backup",
         )
 
-    def next_questions(self, symptom_ids, answered=None):
+    def next_questions(self, symptom_ids, answered=None, companions=None):
         self._maybe_fail()
         return [{"question_id": "q1", "text": "열은 언제부터 났나요?", "choices": ["오늘", "어제"]}]
 

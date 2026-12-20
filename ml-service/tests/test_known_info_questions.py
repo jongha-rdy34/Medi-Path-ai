@@ -85,7 +85,7 @@ class FakeLLM:
 
         return Extraction(symptoms=[Symptom("cough", evidence="기침")], answered=["onset"])
 
-    def next_questions(self, symptom_ids, answered=None):
+    def next_questions(self, symptom_ids, answered=None, companions=None):
         self.answered = answered
         return [{"question_id": "q1", "text": "정도는?"}]
 

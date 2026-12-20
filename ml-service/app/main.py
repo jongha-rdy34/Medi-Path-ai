@@ -201,8 +201,13 @@ def llm_extract(body: ExtractRequest, request: Request) -> dict | JSONResponse:
 
 @app.post("/llm/questions", response_model=None)
 def llm_questions(body: QuestionsRequest, request: Request) -> dict | JSONResponse:
+    # TS_2: the loaded model suggests symptoms that tell its top candidates apart.
+    model: TriageModel | None = request.app.state.model
+    companions = model.companion_symptoms(body.symptom_ids) if model and body.symptom_ids else []
     result, failure = call_llm(
-        request, "questions", lambda llm: llm.next_questions(body.symptom_ids, body.answered)
+        request,
+        "questions",
+        lambda llm: llm.next_questions(body.symptom_ids, body.answered, companions),
     )
     return failure or {"questions": result[:3]}
 

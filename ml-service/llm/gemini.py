@@ -83,6 +83,7 @@ QUESTIONS_INSTRUCTION = """너는 증상 안내 서비스의 추가 질문 도�
 이미 파악한 증상을 보고, 가능성 있는 질환을 가리는 데 도움이 되는 짧은 한국어 질문을 최대 3개 만든다.
 발생 시점, 부위, 정도, 동반 증상을 묻는다. 선택지가 자연스러우면 choices를 붙인다.
 "이미 답한 항목"에 있는 것은 다시 묻지 않는다. 이미 파악한 증상이 있는지도 다시 묻지 않는다.
+"함께 확인할 증상"이 있으면 동반 증상을 묻는 질문의 선택지에 그 증상을 쉬운 말로 넣는다.
 증상을 사용자가 말한 것보다 더 약하게(예: 열 → 미열) 또는 더 강하게 바꿔 부르지 않는다. 열의 정도는 이름을 붙이지 말고 체온이 38도 이상인지 묻는다.
 함께 있는 증상처럼 여러 개를 함께 고를 수 있는 질문만 multi를 true로 한다. 나머지는 하나만 고르는 질문이다.
 성 접촉, 주사·수혈 경로, 가족력, 이름·주소·연락처는 절대 묻지 않는다."""
@@ -298,13 +299,19 @@ class GeminiProvider:
         )
 
     def next_questions(
-        self, symptom_ids: list[str], answered: list[str] | None = None
+        self,
+        symptom_ids: list[str],
+        answered: list[str] | None = None,
+        companions: list[str] | None = None,
     ) -> list[dict]:
         names = [self.vocab.get(s, s).split(" (")[0] for s in symptom_ids]
         prompt = "파악한 증상: " + ", ".join(names)
         topics = [ANSWERED_TOPICS[t] for t in sanitize_answered(answered)]
         if topics:
             prompt += "\n이미 답한 항목(다시 묻지 말 것): " + ", ".join(topics)
+        extra = [self.vocab[c].split(" (")[0] for c in companions or [] if c in self.vocab]
+        if extra:  # symptom names only (TS_2); disease names never reach the question prompt
+            prompt += "\n함께 확인할 증상: " + ", ".join(extra)
         config = types.GenerateContentConfig(
             system_instruction=QUESTIONS_INSTRUCTION,
             response_mime_type="application/json",

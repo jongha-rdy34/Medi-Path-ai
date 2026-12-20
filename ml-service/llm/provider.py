@@ -101,7 +101,10 @@ class LLMProvider(Protocol):
     def extract_symptoms(self, text: str) -> Extraction: ...
 
     def next_questions(
-        self, symptom_ids: list[str], answered: list[str] | None = None
+        self,
+        symptom_ids: list[str],
+        answered: list[str] | None = None,
+        companions: list[str] | None = None,
     ) -> list[dict]: ...
 
     def explain(
