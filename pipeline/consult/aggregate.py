@@ -14,6 +14,9 @@ from consult import config
 NOT_HELPFUL_MAX = 2
 HELPFUL_MIN = 4
 TOP_N = 10
+# The result screen does not send a district yet (12/20: 57/57 empty), so empty means "not
+# collected", not "location refused".
+NO_REGION = "(미수집)"
 EVIDENCE_PER_SYMPTOM = 5
 
 SYMPTOM = "struct<symptom_id:string,evidence:string,severity:string,duration_days:int>"
@@ -91,6 +94,60 @@ def feedback_df(spark, rows):
     return spark.createDataFrame([normalize_feedback(r) for r in rows], FEEDBACK_SCHEMA)
 
 
+RULE_KEYS = ("any_of", "all_of", "with_any", "severe_any")
+
+
+def load_red_flags(path=None) -> list[dict]:
+    """Rules of ml-service/safety/red_flags.yaml as {id, any_of, all_of, with_any, severe_any}.
+    PyYAML ships with the Airflow image (and ml-service pins it); no new dependency."""
+    import yaml
+
+    doc = yaml.safe_load((path or config.RED_FLAGS).read_text(encoding="utf-8"))
+    return [{"id": r["id"], **{k: set(r.get(k, [])) for k in RULE_KEYS}} for r in doc["rules"]]
+
+
+def _fires(rule: dict, present: set[str], severe: set[str]) -> bool:
+    # Same semantics as ml-service safety/red_flags.Rule.matches.
+    return (
+        (not rule["any_of"] or bool(rule["any_of"] & present))
+        and rule["all_of"] <= present
+        and (not rule["with_any"] or bool(rule["with_any"] & present))
+        and (not rule["severe_any"] or bool(rule["severe_any"] & severe))
+    )
+
+
+def _top(counter: Counter) -> list[dict]:
+    return [
+        {"key": k, "count": v} for k, v in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))
+    ][:TOP_N]
+
+
+def emergency_reasons(consults: list[dict], rules: list[dict]) -> dict:
+    """Emergency consults a rule explains vs ones only the LLM flagged (symptom ids only)."""
+    by_rule: Counter = Counter()
+    llm_symptoms: Counter = Counter()
+    rule_count = llm_only = 0
+    for c in consults:
+        if not c.get("is_emergency"):
+            continue
+        items = c.get("symptoms") or []
+        present = {s["symptom_id"] for s in items}
+        severe = {s["symptom_id"] for s in items if s.get("severity") == "severe"}
+        fired = [r["id"] for r in rules if _fires(r, present, severe)]
+        if fired:
+            rule_count += 1
+            by_rule.update(fired)
+        else:
+            llm_only += 1
+            llm_symptoms.update(present)
+    return {
+        "rule": rule_count,
+        "llm_only": llm_only,
+        "rules": _top(by_rule),
+        "llm_only_symptoms": _top(llm_symptoms),
+    }
+
+
 def _counts(df, col: str, total: int, limit: int | None = None) -> list[dict]:
     from pyspark.sql import functions as F
 
@@ -126,7 +183,7 @@ def daily_stats(spark, consults: list[dict], feedback: list[dict]) -> dict:
             disease=[],
             region=[],
             top_symptoms=[],
-            emergency={"count": 0, "ratio": 0.0},
+            emergency={"count": 0, "ratio": 0.0, "reasons": emergency_reasons([], [])},
             response_ms={"p50": None, "p95": None},
             llm_model={},
         )
@@ -138,7 +195,11 @@ def daily_stats(spark, consults: list[dict], feedback: list[dict]) -> dict:
     top1 = df.where(F.size("top3") > 0).select(F.col("top3")[0]["disease_id"].alias("disease"))
     stats["disease"] = _counts(top1, "disease", total, TOP_N)
     emergency = df.where("is_emergency").count()
-    stats["emergency"] = {"count": emergency, "ratio": round(emergency / total, 4)}
+    stats["emergency"] = {
+        "count": emergency,
+        "ratio": round(emergency / total, 4),
+        "reasons": emergency_reasons(consults, load_red_flags()),
+    }
     symptoms = df.select(F.explode("symptoms").alias("s")).select("s.symptom_id")
     stats["top_symptoms"] = [
         {"key": r["symptom_id"], "count": r["count"]}
@@ -149,7 +210,7 @@ def daily_stats(spark, consults: list[dict], feedback: list[dict]) -> dict:
         .collect()
     ]
     regions = df.select(
-        F.when(F.col("region_code") == "", "(없음)").otherwise(F.col("region_code")).alias("r")
+        F.when(F.col("region_code") == "", NO_REGION).otherwise(F.col("region_code")).alias("r")
     )
     stats["region"] = [
         {"key": r["r"], "count": r["count"] if r["count"] >= config.MIN_REGION_COUNT else "<5"}

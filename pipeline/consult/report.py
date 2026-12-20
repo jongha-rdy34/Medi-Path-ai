@@ -40,6 +40,12 @@ def render(
 ) -> str:
     names = names or load_names()
     dept, dis, sym = names["departments"], names["diseases"], names["symptoms"]
+    em_r = stats["emergency"].get("reasons") or {
+        "rule": 0,
+        "llm_only": 0,
+        "rules": [],
+        "llm_only_symptoms": [],
+    }
     total = stats["total"]
     src = ", ".join(f"{k} {v}" for k, v in sorted(stats.get("by_source", {}).items())) or "-"
     rt = stats["response_ms"]
@@ -88,11 +94,34 @@ def render(
         "|---|---|",
         *[f"| {_label(sym, r['key'])} | {r['count']} |" for r in stats["top_symptoms"]],
         "",
+        "## 응급 의심 이유",
+        "",
+        "저장된 증상 ID에 위급 규칙(`ml-service/safety/red_flags.yaml`)을 다시 적용한 결과입니다. "
+        "규칙에 걸리지 않으면 LLM만 위급으로 본 것입니다(LLM 이유 문장은 저장하지 않음).",
+        "",
+        "| 구분 | 건수 |",
+        "|---|---|",
+        f"| 규칙 | {em_r['rule']} |",
+        f"| LLM만 | {em_r['llm_only']} |",
+        "",
+        "| 규칙 | 건수 |",
+        "|---|---|",
+        *[f"| {r['key']} | {r['count']} |" for r in em_r["rules"]],
+        "",
+        "LLM만 위급으로 본 상담의 증상: "
+        + (
+            ", ".join(f"{_label(sym, r['key'])} {r['count']}" for r in em_r["llm_only_symptoms"])
+            or "-"
+        ),
+        "",
         f"## 지역(시군구)별 건수 ({config.MIN_REGION_COUNT}건 미만은 <5)",
         "",
         "| 시군구 코드 | 건수 |",
         "|---|---|",
         *[f"| {r['key']} | {r['count']} |" for r in stats["region"]],
+        "",
+        "`(미수집)`: 결과 화면이 아직 시군구를 보내지 않아 비어 있는 상담입니다"
+        "(위치 미허용과 구분되지 않음).",
         "",
         "## 오류 분석",
         "",
