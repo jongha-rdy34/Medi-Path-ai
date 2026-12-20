@@ -7,7 +7,7 @@ Collects raw rows and leaves all cleaning to Flink (pipeline/flink/er_beds.sql):
 Key = hpid, value = JSON of the raw string fields plus `sido` and `collected_at` (+09:00).
 
 Why these numbers: the development key allows 1,000 calls a day per operation (#30). The beds
-operation then uses 2 x 144 + 15 x 24 = 648 calls a day. An empty STAGE2 returns a whole 시도
+operation then uses 2 x 144 + 14 x 24 = 624 calls a day. An empty STAGE2 returns a whole 시도
 (live check 2026-12-09, backend/hospitals/README.md), so each round is one call per 시도.
 
     python -m kafka.er_producer               # run forever (compose service `er-producer`)
@@ -42,15 +42,16 @@ LIST_URL = f"{BASE}/getEgytListInfoInqire"
 BEDS_TOPIC, LIST_TOPIC = "er-beds", "er-list"
 PAGE_SIZE, MAX_PAGES, TIMEOUT_S = 100, 20, 10
 
-# 17 시도, current official names (old names such as 강원도 return 0 rows, live check 2026-12-09).
+# 16 시도, current official names. Old names return 0 rows (live checks 2026-12-09 and -20):
+# 강원도 -> 강원특별자치도, and 광주광역시 + 전라남도 merged into 전남광주통합특별시 on 2026-07-01.
 SIDO = [
-    "서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시",
-    "울산광역시", "세종특별자치시", "경기도", "강원특별자치도", "충청북도", "충청남도",
-    "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도",
+    "서울특별시", "부산광역시", "대구광역시", "인천광역시", "대전광역시", "울산광역시",
+    "세종특별자치시", "경기도", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도",
+    "전남광주통합특별시", "경상북도", "경상남도", "제주특별자치도",
 ]  # fmt: skip
-# The API wants short names for these two (live run 2026-12-20: Q0=광주광역시 -> 0 rows, 광주 -> 71;
-# 전라남도 -> 0, 전남 -> 70). Rows are still stored under the official name.
-QUERY_NAME = {"광주광역시": "광주", "전라남도": "전남"}
+# Name sent to the API where it differs: Q0=전남 returned the 70 전남광주통합특별시 rooms
+# (Q0=광주 also matched a 경기도 광주시 hospital). Rows keep the address's 시도 (sido_of).
+QUERY_NAME = {"전남광주통합특별시": "전남"}
 FAST_SIDO = {"서울특별시", "경기도"}  # backend/hospitals/emergency_rooms.py uses the same split
 FAST_MIN, SLOW_MIN, LIST_HOURS = 10, 60, 24
 
@@ -97,8 +98,8 @@ def fetch_all(get: Callable[[str, dict], bytes], url: str, params: dict) -> list
 
 
 def sido_of(row: dict, default: str) -> str:
-    """The 시도 from the address prefix (list rows), else the queried one. Q0=광주 and Q0=전남
-    return the same mixed list (live run 2026-12-20), so the query name alone is not enough."""
+    """The 시도 from the address prefix (list rows), else the queried one. A name query can match
+    other regions (Q0=광주 also returned a 경기도 광주시 hospital), so it is only the fallback."""
     addr = row.get("dutyAddr") or ""
     return next((s for s in SIDO if addr.startswith(s)), default)
 
