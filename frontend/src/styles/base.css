@@ -11,6 +11,9 @@ body {
   line-height: var(--mp-line-height);
   color: var(--mp-color-text);
   background: var(--mp-color-bg);
+  /* Scrolls with the page (iOS Safari ignores background-attachment: fixed). */
+  background-image: var(--mp-page-wash);
+  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 button,

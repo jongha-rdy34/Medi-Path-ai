@@ -15,6 +15,14 @@ const draftLimit = computed(() => {
   return picked ? Math.max(0, MAX_MESSAGE - picked.length - 3) : MAX_MESSAGE
 })
 
+// Quick symptom chips on the first screen: each adds its word to the text box. No 치통: the model
+// has no dental diseases, so it led straight to TS_1 (PR #72 review).
+const QUICK_SYMPTOMS = ['열', '기침', '콧물', '두통', '복통', '어지러움', '관절 통증']
+function addSymptom(word: string) {
+  const next = draft.value.trim() ? `${draft.value.trim()}, ${word}` : word
+  if (next.length <= draftLimit.value) draft.value = next
+}
+
 async function submit() {
   const text = draft.value
   draft.value = ''
@@ -25,9 +33,6 @@ async function submit() {
 
 <template>
   <section class="chat" aria-label="증상 대화">
-    <p v-if="store.chat.length === 0" class="hint">
-      어디가 어떻게 불편한지 편하게 적어 주세요. 예: "어제부터 열이 나고 기침과 가래가 나와요"
-    </p>
     <ol v-if="store.chat.length" class="lines">
       <li v-for="(line, i) in store.chat" :key="i" :class="['bubble', line.from]">
         <span class="mp-sr-only">{{ line.from === 'user' ? '내 메시지:' : 'MediPath:' }}</span>
@@ -54,12 +59,17 @@ async function submit() {
         :maxlength="draftLimit"
         rows="3"
         aria-label="증상 입력"
-        :placeholder="answering ? '더 알려 주실 내용이 있으면 적어 주세요(선택)' : '증상을 입력하세요'"
+        :placeholder="answering ? '더 알려 주실 내용이 있으면 적어 주세요(선택)' : '증상을 입력하세요. 예: 어제부터 열이 나고 기침과 가래가 나와요'"
       />
       <button type="submit" class="mp-button mp-button--primary send" :disabled="store.busy || (!answering && !draft.trim())">
         {{ answering ? '답변 보내기' : '보내기' }}
       </button>
     </form>
+    <ul v-if="store.chat.length === 0" class="quick-symptoms" aria-label="자주 쓰는 증상">
+      <li v-for="word in QUICK_SYMPTOMS" :key="word">
+        <button type="button" data-test="symptom-chip" @click="addSymptom(word)">+ {{ word }}</button>
+      </li>
+    </ul>
     <ul v-if="store.chat.length === 0" class="start-notices" data-test="start-notices">
       <li class="urgent">
         가슴 통증, 숨이 참, 의식이 흐림처럼 위급해 보이면 입력하지 말고 바로
@@ -74,6 +84,29 @@ async function submit() {
 </template>
 
 <style scoped>
+.quick-symptoms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mp-space-2);
+}
+.quick-symptoms button {
+  min-height: var(--mp-touch-min);
+  padding: 0 var(--mp-space-4);
+  border: 1px solid var(--mp-color-border);
+  border-radius: var(--mp-radius-pill);
+  background: var(--mp-color-surface);
+  color: var(--mp-gray-700);
+  font-size: var(--mp-font-sm);
+  cursor: pointer;
+}
+.quick-symptoms button:hover {
+  border-color: var(--mp-color-primary);
+  color: var(--mp-color-primary);
+}
 .start-notices {
   list-style: none;
   margin: 0;
@@ -96,11 +129,6 @@ async function submit() {
   display: flex;
   flex-direction: column;
   gap: var(--mp-space-3);
-}
-.hint {
-  margin: 0;
-  color: var(--mp-color-text-muted);
-  font-size: var(--mp-font-sm);
 }
 .lines {
   list-style: none;

@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import App from '../App.vue'
+import { resetMyLocation } from '../features/hospitals/myLocation'
 
 describe('App', () => {
   it('renders the service title, the symptom input and the medical notice', () => {
@@ -24,7 +25,7 @@ describe('App department quick pick', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     const wrapper = mount(App, { global: { plugins: [createPinia()], stubs: { HospitalFinder } } })
 
-    await wrapper.findAll('[data-test="department"]').find((b) => b.text() === '이비인후과')!.trigger('click')
+    await wrapper.findAll('[data-test="department"]').find((b) => b.find('.name').text() === '이비인후과')!.trigger('click')
 
     const finder = wrapper.find('[data-test="hospital-finder"]')
     expect(finder.attributes('data-department')).toBe('13')
@@ -48,7 +49,7 @@ describe('App department quick pick', () => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: null })),
     )
     const wrapper = mount(App, { global: { plugins: [createPinia()], stubs: { HospitalFinder } } })
-    await wrapper.findAll('[data-test="department"]').find((b) => b.text() === '안과')!.trigger('click')
+    await wrapper.findAll('[data-test="department"]').find((b) => b.find('.name').text() === '안과')!.trigger('click')
 
     await wrapper.find('[data-test="back"]').trigger('click')
     await flushPromises()
@@ -56,6 +57,31 @@ describe('App department quick pick', () => {
     expect(back).toHaveBeenCalled()
     expect(wrapper.find('textarea').exists()).toBe(true)
     back.mockRestore()
+    wrapper.unmount()
+  })
+})
+
+describe('App home (2026-12-20 design proposal)', () => {
+  it('shows the 119 strip, the location chip, the map card and the guide card before the first message', () => {
+    resetMyLocation()
+    const wrapper = mount(App, { global: { plugins: [createPinia()] } })
+    expect(wrapper.find('[data-test="urgent-strip"] a[href="tel:119"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="location-chip"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="nearby-map-card"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="guide-card"]').text()).toContain('Gemini')
+    expect(wrapper.find('main').classes()).toContain('wide')
+    wrapper.unmount()
+  })
+
+  it('takes the map card button to the department picker', async () => {
+    const wrapper = mount(App, { global: { plugins: [createPinia()] }, attachTo: document.body })
+    const heading = wrapper.find('#quick-pick-title').element as HTMLElement
+    heading.scrollIntoView = vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>()
+
+    await wrapper.find('[data-test="map-find"]').trigger('click')
+
+    expect(heading.scrollIntoView).toHaveBeenCalled()
+    expect(document.activeElement).toBe(heading)
     wrapper.unmount()
   })
 })

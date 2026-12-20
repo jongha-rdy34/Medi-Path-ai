@@ -21,11 +21,14 @@ const fakeMap = vi.hoisted(() => ({
 }))
 const mapState = vi.hoisted(() => ({ fail: false }))
 
+import { resetMyLocation, useMyLocation } from '../myLocation'
+
 vi.mock('../kakaoMap', () => ({
   createMapView: vi.fn<() => Promise<MapView>>(async () => {
     if (mapState.fail) throw new Error('VITE_KAKAO_MAP_JS_KEY가 설정되지 않았어요.')
     return fakeMap
   }),
+  regionOf: vi.fn<() => Promise<{ sido: string; sigungu: string }>>(async () => ({ sido: '서울특별시', sigungu: '서초구' })),
 }))
 
 function response(over: Partial<HospitalSearchResponse> = {}): HospitalSearchResponse {
@@ -111,6 +114,7 @@ beforeEach(() => {
   mapState.fail = false
   fakeMap.clickHandler = null
   vi.clearAllMocks()
+  resetMyLocation()
 })
 
 afterEach(() => {
@@ -298,5 +302,25 @@ describe('HospitalFinder', () => {
 
     expect(JSON.stringify({ ...localStorage })).not.toContain('37.4979')
     expect(JSON.stringify({ ...sessionStorage })).not.toContain('37.4979')
+  })
+
+  it('starts from the location the page already has, without asking the browser again', async () => {
+    const ask = geolocation('denied')
+    useMyLocation().pick({ lat: 37.49, lng: 127.01 })
+    await mountFinder()
+
+    expect(ask).not.toHaveBeenCalled()
+    expect(lastQuery().get('lat')).toBe('37.49')
+  })
+
+  it('shares its location with the rest of the page', async () => {
+    geolocation('denied')
+    await mountFinder()
+
+    fakeMap.clickHandler?.({ lat: 37.5, lng: 127.03 })
+    await flushPromises()
+
+    expect(useMyLocation().state.coords).toEqual({ lat: 37.5, lng: 127.03 })
+    expect(useMyLocation().state.source).toBe('map')
   })
 })
