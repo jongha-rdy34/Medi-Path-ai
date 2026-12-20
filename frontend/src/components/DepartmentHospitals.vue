@@ -9,13 +9,17 @@ defineEmits<{ back: [] }>()
 
 <template>
   <section class="department-hospitals" aria-labelledby="department-title">
-    <button type="button" class="back" data-test="back" @click="$emit('back')">← 처음으로</button>
-    <h2 id="department-title">{{ department.name }} 주변 병원</h2>
-    <p class="notice" role="note" data-test="department-notice">
-      선택한 진료과의 주변 병원입니다. 가슴 통증·호흡곤란 같은 위급 증상이 있으면 바로
-      <a href="tel:119">119</a>에 연락하세요.
-    </p>
-    <HospitalFinder :department="department.code" />
+    <div class="top">
+      <div>
+        <button type="button" class="back" data-test="back" @click="$emit('back')">← 처음으로</button>
+        <h2 id="department-title">{{ department.name }} 주변 병원</h2>
+      </div>
+      <p class="notice" role="note" data-test="department-notice">
+        선택한 진료과의 주변 병원입니다. 가슴 통증·호흡곤란 같은 위급 증상이 있으면 바로
+        <a href="tel:119">119</a>에 연락하세요.
+      </p>
+    </div>
+    <HospitalFinder :department="department.code" map-first />
   </section>
 </template>
 
@@ -25,11 +29,30 @@ defineEmits<{ back: [] }>()
   flex-direction: column;
   gap: var(--mp-space-3);
 }
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--mp-space-3);
+}
 h2 {
   margin: 0;
-  font-size: var(--mp-font-xl);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 759px) {
+  h2 {
+    font-size: 22px;
+  }
+  .notice {
+    padding: var(--mp-space-2) var(--mp-space-3);
+    font-size: var(--mp-font-xs);
+  }
 }
 .notice {
+  max-width: 560px;
   margin: 0;
   padding: var(--mp-space-3);
   border: 1px solid var(--mp-color-notice-border);
