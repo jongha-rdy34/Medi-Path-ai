@@ -121,3 +121,36 @@ def test_seventeen_current_sido_names():
 def test_main_without_key_exits(monkeypatch):
     monkeypatch.delenv("DATA_GO_KR_SERVICE_KEY", raising=False)
     assert p.main(["--once", "--dry"]) == 2
+
+
+@pytest.mark.parametrize(("sido", "query"), [("광주광역시", "광주"), ("전라남도", "전남")])
+def test_short_names_are_sent_where_the_api_needs_them(sent, sido, query):
+    """Live run 2026-12-20: Q0=광주광역시/전라남도 -> 0 rows, Q0=광주 71, 전남 70."""
+    http = FakeHttp()
+    c = collector(sent, http)
+    c.collect(sido, "list")
+    c.collect(sido, "beds")
+
+    assert http.calls[0][1]["Q0"] == query
+    assert http.calls[1][1]["STAGE1"] == query
+    assert {v["sido"] for t, _, v in sent if t == "er-beds"} == {sido}  # official name
+
+
+def test_other_sido_are_sent_as_is(sent):
+    http = FakeHttp()
+    collector(sent, http).collect("전북특별자치도", "list")
+
+    assert http.calls[0][1]["Q0"] == "전북특별자치도"
+
+
+def test_list_rows_take_sido_from_the_address():
+    """Live run 2026-12-20: Q0=광주 and Q0=전남 return the same mixed list, so every 광주 hospital
+    was stored as 전라남도. The address prefix decides; the query name is only a fallback."""
+    rows = [
+        {"hpid": "G1", "dutyAddr": "광주광역시 동구 예시로 1"},
+        {"hpid": "J1", "dutyAddr": "전라남도 화순군 예시로 2"},
+        {"hpid": "X1", "dutyAddr": ""},
+    ]
+    out = {k: v["sido"] for k, v in p.messages(rows, p.LIST_FIELDS, "전라남도", "t")}
+
+    assert out == {"G1": "광주광역시", "J1": "전라남도", "X1": "전라남도"}

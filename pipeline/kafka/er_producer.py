@@ -48,6 +48,9 @@ SIDO = [
     "울산광역시", "세종특별자치시", "경기도", "강원특별자치도", "충청북도", "충청남도",
     "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도",
 ]  # fmt: skip
+# The API wants short names for these two (live run 2026-12-20: Q0=광주광역시 -> 0 rows, 광주 -> 71;
+# 전라남도 -> 0, 전남 -> 70). Rows are still stored under the official name.
+QUERY_NAME = {"광주광역시": "광주", "전라남도": "전남"}
 FAST_SIDO = {"서울특별시", "경기도"}  # backend/hospitals/emergency_rooms.py uses the same split
 FAST_MIN, SLOW_MIN, LIST_HOURS = 10, 60, 24
 
@@ -93,10 +96,17 @@ def fetch_all(get: Callable[[str, dict], bytes], url: str, params: dict) -> list
     return rows
 
 
+def sido_of(row: dict, default: str) -> str:
+    """The 시도 from the address prefix (list rows), else the queried one. Q0=광주 and Q0=전남
+    return the same mixed list (live run 2026-12-20), so the query name alone is not enough."""
+    addr = row.get("dutyAddr") or ""
+    return next((s for s in SIDO if addr.startswith(s)), default)
+
+
 def messages(rows: list[dict], fields: list[str], sido: str, collected_at: str):
     for r in rows:
         if r.get("hpid"):
-            value = {"hpid": r["hpid"], "sido": sido, "collected_at": collected_at}
+            value = {"hpid": r["hpid"], "sido": sido_of(r, sido), "collected_at": collected_at}
             value.update({f: r.get(f) or None for f in fields})
             yield r["hpid"], value
 
@@ -119,9 +129,10 @@ class Collector:
             if op == "beds"
             else (LIST_URL, LIST_TOPIC, LIST_FIELDS)
         )
+        q = QUERY_NAME.get(sido, sido)  # the API's name; messages keep the official one
         params = {
             "serviceKey": self.key,
-            **({"STAGE1": sido, "STAGE2": ""} if op == "beds" else {"Q0": sido}),
+            **({"STAGE1": q, "STAGE2": ""} if op == "beds" else {"Q0": q}),
         }
         counting_get = self._counting(op)
         rows = fetch_all(counting_get, url, params)

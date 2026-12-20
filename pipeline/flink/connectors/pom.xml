@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Connector jars for the ER beds Flink job (T60, @ley-21). Not a build of our code: the Flink
+     Dockerfile only runs `mvn dependency:copy-dependencies` on this file so the JDBC connector's
+     runtime dependencies (io.openlineage:openlineage-java and openlineage-sql-java, whose versions
+     come from flink-connector-jdbc-parent) are resolved by Maven instead of guessed by hand.
+     Local run 2026-12-20 failed without them:
+     java.lang.ClassNotFoundException: io.openlineage.client.utils.jdbc.JdbcExtractor -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>medipath</groupId>
+  <artifactId>er-beds-flink-connectors</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.flink</groupId>
+      <artifactId>flink-sql-connector-kafka</artifactId>
+      <version>5.0.0-2.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.flink</groupId>
+      <artifactId>flink-connector-jdbc-core</artifactId>
+      <version>4.1.0-2.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.flink</groupId>
+      <artifactId>flink-connector-jdbc-postgres</artifactId>
+      <version>4.1.0-2.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>42.7.3</version>
+    </dependency>
+  </dependencies>
+</project>
