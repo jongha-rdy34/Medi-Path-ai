@@ -231,9 +231,20 @@ def screen_top3(
     )[:3]
 
 
+def plausible(ranked: list[tuple[str, float]], symptoms: list[dict]) -> list[tuple[str, float]]:
+    """Drop diseases whose required signs are all missing (disease_requirements.csv): the model
+    learned e.g. hepatitis A from 복통 + 미열 alone. Used for the screen and the department, so a
+    dropped disease (e.g. 뇌출혈 for a plain headache) never picks the department either. If
+    nothing is left, the model ranking is kept as it was."""
+    rules = mappings.disease_requirements()
+    kept = [(d, p) for d, p in ranked if d not in rules or rules[d].met(symptoms)]
+    return kept or ranked
+
+
 def build_result(session: TriageSession) -> dict:
     ids = [s["symptom_id"] for s in session.symptoms]
     version, ranked = clients.ml_client.predict(ids, top_k=ML_TOP_K)
+    ranked = plausible(ranked, session.symptoms)
     known = mappings.diseases()
     rare = mappings.rare_diseases()
     top3 = screen_top3(ranked)

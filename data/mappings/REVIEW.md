@@ -36,6 +36,16 @@ python data/scripts/check_mappings.py   # source_url이 빈 질환은 경고로 
 - [x] 목록과 문구를 확정해 주세요(추가·삭제는 파일만 고치면 됩니다. 새 문구 키는 코드에도 추가 필요)
 - [x] 가중치 기본값 확정: **0.5** (사용자 확정 2026-11-15, 비교표: `docs/perf/rare-disease-weight.md`)
 
+## 0-4. 질환별 필수 조건 (`disease_requirements.csv`, v1.1.0) — 사용자 확정 필요
+
+이 파일의 질환은 **필수 증상이 하나도 없으면 화면 Top-3와 권장 진료과 계산에서 빠집니다.** 모델과 `/predict`는 그대로이고(재학습 없음), 남은 후보가 하나도 없으면 원래 순위를 그대로 씁니다. 위급 판정(`ml-service/safety/red_flags.yaml`)과는 별개입니다.
+
+- 규칙: `any_of` 중 하나가 있거나, `long_any_of` 중 하나가 `min_days`일 이상 이어지면 통과
+- 초안: 결핵(기침 14일 이상·객혈·체중 감소), 간염·담즙정체·황달(황달 징후), 경추증(목 통증), 뇌출혈(한쪽 마비·의식 변화·말 어눌함), 심근경색(흉통·호흡곤란), 이석증(어지럼·균형 이상), 뎅기열·말라리아·장티푸스(열·오한)
+- 근거: Claude 피드백 2-1, TS_2, 회귀 케이스(`backend/triage/regression_cases.py`)
+- 처리 위치: `backend/triage/service.py`의 `plausible()`
+- [ ] 질환과 조건을 확정해 주세요. 파일만 고치면 되고 코드는 바꾸지 않습니다.
+
 ## 0-1. 심평원 ↔ NMC 진료과 코드 대응 (`departments.csv`의 `nmc_code`)
 
 근거: `prototypes/kakao-hospital-search/nmc_department_codes.csv`(NMC 활용가이드 CODE_MST D000, 25개). 이름이 같은 것끼리 짝지었습니다.

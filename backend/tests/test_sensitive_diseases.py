@@ -54,6 +54,9 @@ def spy(monkeypatch):
 
 def result_for(monkeypatch, ranked):
     monkeypatch.setattr(clients, "ml_client", FixedML(ranked))
+    # These rankings test hiding, weights and labels; the requirement rules (v1.1.0) are tested
+    # in test_disease_requirements.py and would drop e.g. hepatitis A here (no jaundice sign).
+    monkeypatch.setattr(service.mappings, "disease_requirements", dict)
     session = TriageSession.objects.create(symptoms=SYMPTOMS)
     return service.build_result(session)
 
