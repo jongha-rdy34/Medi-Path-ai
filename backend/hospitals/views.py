@@ -67,13 +67,13 @@ class EmergencyParams(serializers.Serializer):
 
 @api_view(["GET"])
 def emergency(request):
-    """GET /api/emergency-rooms (contract 0.8.0, searchEmergencyRooms, T60)."""
+    """GET /api/emergency-rooms (contract 0.8.1, searchEmergencyRooms, T60; live fallback #73)."""
     params = EmergencyParams(data=request.query_params)
     params.is_valid(raise_exception=True)
     try:
         body = emergency_rooms.search(emergency_rooms.Query(**params.validated_data))
     except emergency_rooms.NoData:
-        log.warning("emergency rooms: nothing collected yet")  # no coords
+        log.warning("emergency rooms: no collected data and no live source")  # no coords
         return _error(
             503,
             "emergency_source_unavailable",

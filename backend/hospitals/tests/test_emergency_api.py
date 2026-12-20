@@ -1,5 +1,6 @@
-"""GET /api/emergency-rooms (contract 0.8.0, searchEmergencyRooms). Reads the table the
-Producer -> Kafka -> Flink stream fills; no public API call per request."""
+"""GET /api/emergency-rooms (contract 0.8.x, searchEmergencyRooms). Reads the table the
+Producer -> Kafka -> Flink stream fills; no public API call per request. The empty-table fallback
+(direct public API, #73) is in test_emergency_live.py."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -145,7 +146,15 @@ def test_other_provinces_use_the_60_minute_interval(now):
 
 
 @pytest.mark.django_db
-def test_nothing_collected_yet_is_503(now):
+def test_nothing_collected_and_no_live_source_is_503(now, monkeypatch):
+    from hospitals import kakao
+    from hospitals.http import SourceUnavailable
+
+    def down(lat, lng):
+        raise SourceUnavailable("kakao", "http_500")
+
+    monkeypatch.setattr(kakao, "region_of", down)
+
     r = get()
 
     assert r.status_code == 503
