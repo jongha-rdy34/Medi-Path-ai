@@ -21,7 +21,8 @@ const department = props.result.recommended_departments[0]
     <EmergencyBanner v-if="result.emergency && result.emergency_notice" :notice="result.emergency_notice" />
     <NearbyEmergencyRooms v-if="result.emergency" />
 
-    <section class="mp-card">
+    <!-- Empty when no symptom was found (contract 0.9.0): only the department is shown. -->
+    <section v-if="result.predictions.length" class="mp-card">
       <h2>가능성 있는 질환</h2>
       <p v-if="result.order_adjusted" class="order-adjusted" data-test="order-adjusted">
         국내 발생 빈도를 반영해 순서를 조정했습니다.

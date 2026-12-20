@@ -29,7 +29,11 @@ DISCLAIMER = (
     "이 결과는 의학적 진단이 아니며 참고용 안내입니다. 정확한 진단과 치료는 의료진에게 받으세요."
 )
 EMERGENCY_MESSAGE = "지금 바로 119에 전화하거나 가까운 응급실로 가세요."
-MAX_QUESTION_TURNS = 1  # ask follow-up questions at most once
+MAX_QUESTION_TURNS = 1  # with symptoms: one round of follow-up questions, then the result
+# Without any symptom (nothing in the dictionary matched, e.g. "잇몸이 부었어요"), questions used to
+# repeat on every turn (v1.1.0 P0, Claude feedback 2-2). Hard cap on question rounds; after it,
+# or when the answers were only "잘 모르겠어요", the result is built from what is known.
+MAX_QUESTION_ROUNDS = 2
 MIN_SYMPTOMS_FOR_RESULT = 3
 ML_TOP_K = 10  # enough to refill Top-3 after hiding sensitive diseases
 RETRY_MESSAGE = "증상 분석이 잠시 어렵습니다. 잠시 후 다시 시도해 주세요."
@@ -66,6 +70,39 @@ RARE_NOTES = {
     ),
 }
 GENERAL_VISIT_TERMS = ("병원", "의원", "내원", "외래", "진료를 받", "진료받")
+# Result with no symptom: no disease is listed (contract 0.9.0) and a department that sees any
+# complaint is recommended.
+GENERAL_DEPARTMENT = "23"  # 가정의학과
+NO_MODEL = "none"  # model_version when the model was not called
+NO_SYMPTOM_REASON = "증상을 특정하기 어려워 여러 증상을 함께 살펴보는 가정의학과를 안내합니다."
+NO_SYMPTOM_EXPLANATION = (
+    "입력하신 내용만으로는 증상을 파악하기 어려워 가능성 있는 질환을 고르지 못했습니다. "
+    "가까운 가정의학과에서 상담을 받아 보세요. 증상이 갑자기 심해지면 119에 연락하세요."
+)
+# TS_1 (v1.1.0): none of the 41 diseases is dental, so "잇몸이 부었어요" found no symptom and the
+# questions repeated. Gum and tooth words go to 치과 at once, with no disease list. "이가" only at
+# the start of a word: "아이가 아파요" is not dental. Checked on this turn's text in memory only.
+DENTAL = re.compile(
+    r"잇몸|치아|이빨|치통|충치|사랑니|어금니|앞니|송곳니|치주|치은|틀니|임플란트"
+    r"|(?<![가-힣])이가\s*(?:[가-힣]+\s+)?(?:아프|아파|시리|시려|흔들|빠지|빠졌|부러|깨지|깨졌|욱신|썩)"
+)
+DENTAL_DEPARTMENT = "49"  # 치과
+DENTAL_REASON = "잇몸이나 치아 증상은 치과에서 진료합니다."
+DENTAL_EXPLANATION = (
+    "잇몸이나 치아의 불편함은 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 "
+    "않습니다. 가까운 치과에서 진료를 받아 보세요. 얼굴이 크게 붓거나 숨쉬기 어렵거나 열이 높으면 "
+    "응급실로 가세요."
+)
+# The screen sends answers as "질문 → 답 / 질문 → 답" and "잘 모르겠어요" when nothing was picked
+# (frontend/src/stores/answers.ts). Same rule as ml-service llm/provider.drop_dont_know_answers.
+DONT_KNOW = "잘 모르겠어요"
+_DONT_KNOW_PART = re.compile(r"→\s*" + re.escape(DONT_KNOW) + r"\s*$")
+
+
+def only_dont_know(text: str) -> bool:
+    """True when every part of the message is a "잘 모르겠어요" answer (or the bare phrase)."""
+    parts = [p.strip() for p in text.split(" / ")]
+    return all(p == DONT_KNOW or _DONT_KNOW_PART.search(p) for p in parts)
 
 
 def unavailable(exc: ServiceUnavailable) -> ApiError:
@@ -112,16 +149,25 @@ def handle_message(session: TriageSession, text: str) -> dict:
         session.emergency
         or session.turns > MAX_QUESTION_TURNS
         or len(session.symptoms) >= MIN_SYMPTOMS_FOR_RESULT
+    ) and bool(session.symptoms)
+    # No symptom yet: ask again, but never more than MAX_QUESTION_ROUNDS rounds, and stop at
+    # once when the user only answered "잘 모르겠어요" (asking again would get the same).
+    give_up = not session.symptoms and (
+        session.turns > MAX_QUESTION_ROUNDS or (session.turns > 1 and only_dont_know(text))
     )
+    dental = not session.emergency and bool(DENTAL.search(text))
     common = {
         "session_id": str(session.id),
         "structured_symptoms": structured(session),
         "emergency": session.emergency,
         "emergency_notice": emergency_notice(session),
     }
-    if ready and session.symptoms:
+    if ready or give_up or dental:
         try:
-            session.result = build_result(session)
+            if dental:
+                session.result = dental_result(session)
+            else:
+                session.result = build_result(session) if ready else no_symptom_result(session)
         except ServiceUnavailable as exc:
             raise unavailable(exc) from None
         session.status = TriageSession.Status.RESULT_READY
@@ -142,13 +188,14 @@ def handle_message(session: TriageSession, text: str) -> dict:
     return {
         "status": "needs_more_info",
         **common,
-        "questions": _questions(ids),
+        "questions": _questions(ids, extracted.answered),
     }
 
 
-def _questions(ids: list[str]) -> list[dict]:
+def _questions(ids: list[str], answered: list[str] | None = None) -> list[dict]:
+    """Follow-up questions; `answered` (topic codes from this turn's extraction) are skipped."""
     try:
-        return clients.llm_client.next_questions(ids) or FALLBACK_QUESTIONS
+        return clients.llm_client.next_questions(ids, answered) or FALLBACK_QUESTIONS
     except ServiceUnavailable as exc:
         log.warning("questions_fallback code=%s", exc.code)
         return FALLBACK_QUESTIONS
@@ -231,9 +278,80 @@ def screen_top3(
     )[:3]
 
 
+def _result(session: TriageSession, **fields) -> dict:
+    return {
+        "session_id": str(session.id),
+        "emergency": session.emergency,
+        "emergency_notice": emergency_notice(session),
+        **fields,
+        "structured_symptoms": structured(session),
+        "disclaimer": DISCLAIMER,
+        "created_at": timezone.now().isoformat(),
+    }
+
+
+def emergency_department(session: TriageSession) -> dict:
+    return {
+        "code": "24",
+        "name_ko": mappings.departments()["24"],
+        "reason": session.emergency_reasons[0],
+    }
+
+
+def dental_result(session: TriageSession) -> dict:
+    """Gum or tooth complaint (TS_1): 치과, no disease list (the model has no dental disease)."""
+    return _result(
+        session,
+        predictions=[],
+        order_adjusted=False,
+        recommended_departments=[
+            {
+                "code": DENTAL_DEPARTMENT,
+                "name_ko": mappings.departments()[DENTAL_DEPARTMENT],
+                "reason": DENTAL_REASON,
+            }
+        ],
+        explanation=DENTAL_EXPLANATION,
+        model_version=NO_MODEL,
+    )
+
+
+def no_symptom_result(session: TriageSession) -> dict:
+    """No symptom after the question cap: no disease and no model call. A general department,
+    or the ER when the LLM alone flagged an emergency."""
+    if session.emergency:
+        department, explanation = emergency_department(session), EMERGENCY_EXPLANATION
+    else:
+        department = {
+            "code": GENERAL_DEPARTMENT,
+            "name_ko": mappings.departments()[GENERAL_DEPARTMENT],
+            "reason": NO_SYMPTOM_REASON,
+        }
+        explanation = NO_SYMPTOM_EXPLANATION
+    return _result(
+        session,
+        predictions=[],
+        order_adjusted=False,
+        recommended_departments=[department],
+        explanation=explanation,
+        model_version=NO_MODEL,
+    )
+
+
+def plausible(ranked: list[tuple[str, float]], symptoms: list[dict]) -> list[tuple[str, float]]:
+    """Drop diseases whose required signs are all missing (disease_requirements.csv): the model
+    learned e.g. hepatitis A from 복통 + 미열 alone. Used for the screen and the department, so a
+    dropped disease (e.g. 뇌출혈 for a plain headache) never picks the department either. If
+    nothing visible is left, the model ranking is kept as it was."""
+    rules = mappings.disease_requirements()
+    kept = [(d, p) for d, p in ranked if d not in rules or rules[d].met(symptoms)]
+    return kept if screen_top3(kept) else ranked  # hidden diseases alone would leave no screen
+
+
 def build_result(session: TriageSession) -> dict:
     ids = [s["symptom_id"] for s in session.symptoms]
     version, ranked = clients.ml_client.predict(ids, top_k=ML_TOP_K)
+    ranked = plausible(ranked, session.symptoms)
     known = mappings.diseases()
     rare = mappings.rare_diseases()
     top3 = screen_top3(ranked)
@@ -254,13 +372,7 @@ def build_result(session: TriageSession) -> dict:
         for d, p in visible
     ]
     if session.emergency:
-        departments = [
-            {
-                "code": "24",
-                "name_ko": mappings.departments()["24"],
-                "reason": session.emergency_reasons[0],
-            }
-        ]
+        departments = [emergency_department(session)]
     else:
         departments = [recommend_department(ranked, [d for d, _ in visible])]
     explanation = _explain(
@@ -269,16 +381,11 @@ def build_result(session: TriageSession) -> dict:
         session.emergency,
         [p["likelihood"] for p in predictions],
     )
-    return {
-        "session_id": str(session.id),
-        "emergency": session.emergency,
-        "emergency_notice": emergency_notice(session),
-        "predictions": predictions,
-        "order_adjusted": order_adjusted,
-        "recommended_departments": departments,
-        "explanation": explanation,
-        "structured_symptoms": structured(session),
-        "disclaimer": DISCLAIMER,
-        "model_version": version,
-        "created_at": timezone.now().isoformat(),
-    }
+    return _result(
+        session,
+        predictions=predictions,
+        order_adjusted=order_adjusted,
+        recommended_departments=departments,
+        explanation=explanation,
+        model_version=version,
+    )

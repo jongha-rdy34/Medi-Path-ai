@@ -1,15 +1,19 @@
 """Read-only lookups from data/mappings (data-foundation, T11)."""
 
 import csv
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
 from django.conf import settings
 
 
+def _path(name: str) -> Path:
+    return Path(settings.MAPPINGS_DIR) / name
+
+
 def _rows(name: str) -> list[dict]:
-    path = Path(settings.MAPPINGS_DIR) / name
-    with path.open(encoding="utf-8", newline="") as f:
+    with _path(name).open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -33,3 +37,37 @@ def departments() -> dict[str, str]:
 def rare_diseases() -> dict[str, str]:
     """disease_id -> note key, for diseases rare in Korea (rare_in_korea.csv, user-reviewed)."""
     return {r["disease_id"]: r["note_key"] for r in _rows("rare_in_korea.csv")}
+
+
+@dataclass(frozen=True)
+class Requirement:
+    """A disease is plausible when one of `any_of` is present, or one of `long_any_of` has
+    lasted at least `min_days` (disease_requirements.csv, v1.1.0)."""
+
+    any_of: frozenset[str]
+    long_any_of: frozenset[str] = frozenset()
+    min_days: int | None = None
+
+    def met(self, symptoms: list[dict]) -> bool:
+        if any(s["symptom_id"] in self.any_of for s in symptoms):
+            return True
+        return self.min_days is not None and any(
+            s["symptom_id"] in self.long_any_of and (s.get("duration_days") or 0) >= self.min_days
+            for s in symptoms
+        )
+
+
+def _ids(value: str) -> frozenset[str]:
+    return frozenset(v for v in value.split("|") if v)
+
+
+@cache
+def disease_requirements() -> dict[str, Requirement]:
+    return {
+        r["disease_id"]: Requirement(
+            _ids(r["any_of"]),
+            _ids(r["long_any_of"]),
+            int(r["min_days"]) if r["min_days"] else None,
+        )
+        for r in _rows("disease_requirements.csv")
+    }

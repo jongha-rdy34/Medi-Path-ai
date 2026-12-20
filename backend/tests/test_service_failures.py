@@ -28,7 +28,7 @@ class DownLLM(clients.StubLLMClient):
 
 
 class QuietLLM(clients.StubLLMClient):
-    def next_questions(self, symptom_ids):
+    def next_questions(self, symptom_ids, answered=None):
         raise ServiceUnavailable("llm_unavailable")
 
     def explain(self, disease_names, symptom_ids, emergency=False, likelihoods=None):

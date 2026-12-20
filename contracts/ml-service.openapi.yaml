@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care ml-service (internal)
-  version: 0.6.0
+  version: 0.7.0
   summary: 백엔드 → ml-service 내부 계약 (v0, T30에서 LLM·위급 판정 추가)
   description: |
     backend-api가 호출하는 triage-model 추론 서버(FastAPI)의 내부 계약입니다. 외부에 공개하지 않습니다.
@@ -311,6 +311,16 @@ components:
           maxItems: 30
           items:
             $ref: '#/components/schemas/ExtractedSymptom'
+        answered:
+          description: |
+            (0.7.0 추가) 입력 문장이 이미 답한 추가 질문 항목. onset=시작 시점, location=부위, severity=정도.
+            항목 코드만 오가며 문장은 담지 않습니다. backend가 같은 요청의 `/llm/questions`에 그대로 넘깁니다.
+          type: array
+          maxItems: 3
+          uniqueItems: true
+          items:
+            type: string
+            enum: [onset, location, severity]
         emergency_suspected:
           type: boolean
         emergency_reason:
@@ -353,6 +363,16 @@ components:
           maxItems: 30
           items:
             $ref: './openapi.yaml#/components/schemas/SymptomId'
+        answered:
+          description: |
+            (0.7.0 추가) 입력 문장이 이미 답한 추가 질문 항목. onset=시작 시점, location=부위, severity=정도.
+            항목 코드만 오가며 문장은 담지 않습니다. 이 항목은 질문하지 않습니다. 없으면 빈 목록과 같습니다.
+          type: array
+          maxItems: 3
+          uniqueItems: true
+          items:
+            type: string
+            enum: [onset, location, severity]
 
     QuestionsResponse:
       type: object

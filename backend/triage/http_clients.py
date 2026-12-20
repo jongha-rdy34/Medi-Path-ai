@@ -56,14 +56,16 @@ class HttpLLMClient(_Base):
             symptoms=symptoms,
             evidence=evidence,
             model=data.get("model", ""),
+            answered=list(data.get("answered") or []),
             emergency_suspected=data["emergency_suspected"],
             emergency_reason=data.get("emergency_reason"),
         )
 
-    def next_questions(self, symptom_ids: list[str]) -> list[dict]:
-        return _post(self.base_url, "/llm/questions", {"symptom_ids": symptom_ids}, self.timeout)[
-            "questions"
-        ]
+    def next_questions(
+        self, symptom_ids: list[str], answered: list[str] | None = None
+    ) -> list[dict]:
+        body = {"symptom_ids": symptom_ids} | ({"answered": answered} if answered else {})
+        return _post(self.base_url, "/llm/questions", body, self.timeout)["questions"]
 
     def explain(
         self,

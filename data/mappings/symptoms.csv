@@ -20,11 +20,11 @@ cold_hands_and_feets,손발 차가움,수족냉증|손발이 참
 mood_swings,감정 기복,기분이 오락가락함
 weight_loss,체중 감소,살이 빠짐
 restlessness,안절부절못함,가만히 있지 못함
-lethargy,무기력,축 처짐
+lethargy,무기력,축 처짐|졸림|자꾸 졸림|잠이 쏟아짐
 patches_in_throat,목 안의 반점,목 안에 하얀 막
 irregular_sugar_level,혈당 불안정,혈당이 오르내림
 cough,기침,콜록거림
-high_fever,고열,열이 높음|열이 펄펄 남
+high_fever,발열,고열|열이 남|열이 높음|열이 펄펄 남
 sunken_eyes,눈 꺼짐,눈이 퀭함
 breathlessness,호흡곤란,숨이 참|숨쉬기 힘듦|숨이 가쁨
 sweating,땀 많이 남,식은땀
@@ -73,7 +73,7 @@ puffy_face_and_eyes,얼굴·눈 부기,얼굴이 부음|눈이 부음
 enlarged_thyroid,갑상선 비대,목 앞이 부음|갑상선이 커짐
 brittle_nails,손발톱이 잘 부러짐,손톱이 갈라짐
 swollen_extremeties,손발 부기,손발이 부음
-excessive_hunger,심한 허기,배가 자주 고픔
+excessive_hunger,심한 허기,배가 자주 고픔|배고픔|공복감|허기짐
 extra_marital_contacts,배우자 외 성 접촉 이력,
 drying_and_tingling_lips,입술 건조·저림,입술이 마르고 저림
 slurred_speech,말이 어눌함,발음이 꼬임|말이 잘 안 나옴
@@ -90,7 +90,7 @@ weakness_of_one_body_side,한쪽 몸 힘 빠짐,편마비|한쪽 팔다리에 �
 loss_of_smell,후각 상실,냄새를 못 맡음
 bladder_discomfort,방광 불편감,방광이 불편함
 foul_smell_of_urine,소변 악취,소변 냄새가 심함
-continuous_feel_of_urine,잔뇨감,소변을 봐도 시원하지 않음|자꾸 소변이 마려움
+continuous_feel_of_urine,잔뇨감,소변을 봐도 시원하지 않음|자꾸 소변이 마려움|화장실을 자주 감|빈뇨
 passage_of_gases,방귀가 잦음,가스가 많이 참
 internal_itching,몸속 가려움,
 toxic_look_typhos,몹시 아파 보이는 얼굴,
@@ -104,7 +104,7 @@ abnormal_menstruation,월경 이상,생리 불순
 dischromic_patches,피부 변색 반점,피부색이 얼룩덜룩함
 watering_from_eyes,눈물 흘림,눈물이 남
 increased_appetite,식욕 증가,
-polyuria,다뇨,소변을 자주 많이 봄
+polyuria,다뇨,소변량이 많음|소변을 많이 봄|물을 많이 마시고 소변을 많이 봄
 family_history,가족력,
 mucoid_sputum,점액성 가래,끈적한 가래
 rusty_sputum,녹슨 색 가래,갈색 가래

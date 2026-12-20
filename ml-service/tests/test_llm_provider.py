@@ -486,3 +486,11 @@ def test_gemini_skips_the_call_when_only_dont_know_answers_are_left(monkeypatch)
     result = provider.extract_symptoms("어지러운가요? → 잘 모르겠어요")
 
     assert result.symptoms == [] and result.parsed
+
+
+def test_explain_instruction_names_only_the_listed_diseases():
+    """v1.1.0 (Claude feedback 2-1): the explanation said "감기나 몸살과 비슷해 보이지만" while the
+    list had no 감기. The prompt now keeps it to the diseases it was given."""
+    from llm.gemini import EXPLAIN_INSTRUCTION
+
+    assert "목록에 없는 질환" in EXPLAIN_INSTRUCTION
