@@ -111,6 +111,25 @@ h2:focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (min-width: 1024px) {
+  .quick-pick {
+    gap: var(--mp-space-3);
+  }
+  h2 {
+    font-size: 20px;
+  }
+  .card {
+    gap: 4px;
+    padding: var(--mp-space-3) 14px;
+  }
+  .card svg {
+    width: 26px;
+    height: 26px;
+  }
+  .name {
+    font-size: 15px;
+  }
+}
 /* 320px phones: two cards of ~138px still fit the longest name (정신건강의학과) on one line. */
 @media (max-width: 400px) {
   .departments {

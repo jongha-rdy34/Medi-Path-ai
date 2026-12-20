@@ -92,7 +92,7 @@ h2 {
 .map-box {
   position: relative;
   flex: 1;
-  min-height: 180px;
+  min-height: 160px;
   border-radius: var(--mp-radius-md);
   overflow: hidden;
   background: var(--mp-color-primary-soft);

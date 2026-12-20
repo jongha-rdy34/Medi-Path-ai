@@ -61,9 +61,12 @@ async function submit() {
         aria-label="증상 입력"
         :placeholder="answering ? '더 알려 주실 내용이 있으면 적어 주세요(선택)' : '증상을 입력하세요. 예: 어제부터 열이 나고 기침과 가래가 나와요'"
       />
-      <button type="submit" class="mp-button mp-button--primary send" :disabled="store.busy || (!answering && !draft.trim())">
-        {{ answering ? '답변 보내기' : '보내기' }}
-      </button>
+      <div class="actions">
+        <button type="submit" class="mp-button mp-button--primary send" :disabled="store.busy || (!answering && !draft.trim())">
+          {{ answering ? '답변 보내기' : '보내기' }}
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </div>
     </form>
     <ul v-if="store.chat.length === 0" class="quick-symptoms" aria-label="자주 쓰는 증상">
       <li v-for="word in QUICK_SYMPTOMS" :key="word">
@@ -159,13 +162,17 @@ async function submit() {
 }
 .composer {
   display: flex;
+  flex-direction: column;
   gap: var(--mp-space-2);
-  align-items: stretch;
-  padding: var(--mp-space-3);
+  padding: var(--mp-space-4) var(--mp-space-4) var(--mp-space-3);
   background: var(--mp-color-surface);
   border: 1px solid var(--mp-color-border);
-  border-radius: var(--mp-radius-lg);
-  box-shadow: var(--mp-shadow-1);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 7%);
+}
+.composer:focus-within {
+  border-color: var(--mp-color-primary);
+  box-shadow: var(--mp-focus-ring), 0 10px 30px rgb(15 23 42 / 7%);
 }
 /* Once the conversation runs, the input stays at the bottom of the screen while scrolling. */
 .composer.sticky {
@@ -175,23 +182,34 @@ async function submit() {
   box-shadow: var(--mp-shadow-2);
 }
 textarea {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--mp-touch-min);
-  padding: var(--mp-space-2);
-  border: 1px solid var(--mp-gray-300);
-  border-radius: var(--mp-radius-md);
-  background: var(--mp-color-surface);
-  resize: vertical;
+  width: 100%;
+  min-height: 72px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: var(--mp-font-md);
+  line-height: 1.6;
+  resize: none;
 }
 textarea:focus-visible {
   outline: none;
-  border-color: var(--mp-color-primary);
-  box-shadow: var(--mp-focus-ring);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
 }
 .send {
-  flex: none;
-  min-width: 88px;
+  min-width: 104px;
+  border-radius: 12px;
+}
+.send svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .error {
   display: flex;
