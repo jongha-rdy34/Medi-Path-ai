@@ -86,6 +86,16 @@ class StubLLMClient:
         )
 
 
+class Ranked(list):
+    """(disease_id, probability) pairs, highest first, plus `supporting`: disease_id -> the given
+    symptom ids that raise it in the model (ml-service 0.8.0). Empty when the model did not say,
+    so a plain list from a stub or a fake works the same."""
+
+    def __init__(self, pairs=(), supporting: dict[str, list[str]] | None = None):
+        super().__init__(pairs)
+        self.supporting = supporting or {}
+
+
 class StubMLClient:
     """Fixed rankings standing in for ml-service POST /predict."""
 

@@ -34,6 +34,12 @@ def departments() -> dict[str, str]:
 
 
 @cache
+def symptom_names() -> dict[str, str]:
+    """symptom_id -> Korean name (symptoms.csv), for the result screen's evidence."""
+    return {r["symptom_id"]: r["name_ko"] for r in _rows("symptoms.csv")}
+
+
+@cache
 def rare_diseases() -> dict[str, str]:
     """disease_id -> note key, for diseases rare in Korea (rare_in_korea.csv, user-reviewed)."""
     return {r["disease_id"]: r["note_key"] for r in _rows("rare_in_korea.csv")}

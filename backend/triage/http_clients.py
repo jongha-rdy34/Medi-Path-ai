@@ -11,7 +11,7 @@ import json
 import urllib.error
 import urllib.request
 
-from triage.clients import Extracted
+from triage.clients import Extracted, Ranked
 
 
 class ServiceUnavailable(Exception):
@@ -86,9 +86,11 @@ class HttpMLClient(_Base):
     ) -> tuple[str, list[tuple[str, float]]]:
         body = {"symptoms": [{"symptom_id": s} for s in symptom_ids], "top_k": top_k}
         data = _post(self.base_url, "/predict", body, self.timeout)
-        return data["model_version"], [
-            (p["disease_id"], p["probability"]) for p in data["predictions"]
-        ]
+        preds = data["predictions"]
+        return data["model_version"], Ranked(
+            [(p["disease_id"], p["probability"]) for p in preds],
+            supporting={p["disease_id"]: p.get("supporting_symptom_ids", []) for p in preds},
+        )
 
 
 class HttpSafetyClient(_Base):
