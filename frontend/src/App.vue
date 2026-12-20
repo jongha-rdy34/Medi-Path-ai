@@ -17,6 +17,8 @@ const store = useTriageStore()
 // The first screen (nothing typed yet) uses the wide layout; the conversation, the result and the
 // department view keep the narrow reading column.
 const home = computed(() => store.stage === 'chat' && store.chat.length === 0)
+// The department view keeps the home width, so the page does not narrow between the two.
+const wide = computed(() => home.value || store.stage === 'department')
 
 // "진료과 골라 병원 찾기" on the map card: the hospital search needs a department, so go there.
 async function toDepartments() {
@@ -81,7 +83,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
       <LocationChip />
     </div>
   </header>
-  <main :class="{ wide: home }">
+  <main :class="{ wide }">
     <DepartmentHospitals
       v-if="store.stage === 'department' && store.department"
       :department="store.department"
