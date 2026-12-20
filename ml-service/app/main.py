@@ -134,6 +134,8 @@ class QuestionsRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     symptom_ids: list[Annotated[str, Field(pattern=SYMPTOM_ID)]] = Field(max_length=30)
+    # 0.7.0: topics the message already answered (codes only, see llm.provider.ANSWERED_TOPICS).
+    answered: list[Literal["onset", "location", "severity"]] = Field(default=[], max_length=3)
 
 
 class ExplainRequest(BaseModel):
@@ -190,6 +192,7 @@ def llm_extract(body: ExtractRequest, request: Request) -> dict | JSONResponse:
             }
             for s in ex.symptoms
         ],
+        "answered": ex.answered,
         "emergency_suspected": ex.emergency_suspected,
         "emergency_reason": ex.emergency_reason,
         "model": ex.served_model or getattr(request.app.state.llm, "model", "unknown"),
@@ -199,7 +202,7 @@ def llm_extract(body: ExtractRequest, request: Request) -> dict | JSONResponse:
 @app.post("/llm/questions", response_model=None)
 def llm_questions(body: QuestionsRequest, request: Request) -> dict | JSONResponse:
     result, failure = call_llm(
-        request, "questions", lambda llm: llm.next_questions(body.symptom_ids)
+        request, "questions", lambda llm: llm.next_questions(body.symptom_ids, body.answered)
     )
     return failure or {"questions": result[:3]}
 

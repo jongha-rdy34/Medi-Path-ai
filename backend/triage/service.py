@@ -142,13 +142,14 @@ def handle_message(session: TriageSession, text: str) -> dict:
     return {
         "status": "needs_more_info",
         **common,
-        "questions": _questions(ids),
+        "questions": _questions(ids, extracted.answered),
     }
 
 
-def _questions(ids: list[str]) -> list[dict]:
+def _questions(ids: list[str], answered: list[str] | None = None) -> list[dict]:
+    """Follow-up questions; `answered` (topic codes from this turn's extraction) are skipped."""
     try:
-        return clients.llm_client.next_questions(ids) or FALLBACK_QUESTIONS
+        return clients.llm_client.next_questions(ids, answered) or FALLBACK_QUESTIONS
     except ServiceUnavailable as exc:
         log.warning("questions_fallback code=%s", exc.code)
         return FALLBACK_QUESTIONS

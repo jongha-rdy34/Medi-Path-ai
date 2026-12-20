@@ -23,6 +23,7 @@ from google.genai import errors, types
 
 from llm.candidates import select_candidates
 from llm.provider import (
+    ANSWERED_TOPICS,
     EMERGENCY_EXPLANATION,
     FALLBACK_EXPLANATION,
     LIKELIHOOD_KO,
@@ -30,6 +31,7 @@ from llm.provider import (
     drop_dont_know_answers,
     filter_questions,
     load_symptom_dictionary,
+    sanitize_answered,
     sanitize_emergency_explanation,
     sanitize_explanation,
     sanitize_symptoms,
@@ -66,6 +68,9 @@ EXTRACT_INSTRUCTION = """너는 증상 안내 서비스의 증상 구조화 도�
 - 증상마다 evidence에 그 증상의 근거가 된 부분을 입력 문장에서 고치지 말고 그대로 복사한다. 이어진 한 부분만 짧게(30자 이내) 복사하고, 말줄임표(...)로 여러 부분을 잇지 않는다. 근거를 문장에서 찾을 수 없으면 그 증상은 고르지 않는다.
 - 같은 뜻이면 사전의 동의어를 참고해 가장 가까운 하나를 고른다.
 - "심하다", "참을 수 없다" 같은 표현이 있으면 severity를 severe로, 기간이 나오면 duration_days(오늘=0)를 채운다.
+- 보호자가 아이나 가족의 증상을 적은 문장("5살 아이가 열이 나요")도 그 사람의 증상으로 똑같이 고른다.
+- 열: "열이 나요"처럼 정도 표현이 없거나 "열이 높다"이면 high_fever, "열이 조금", "미열", "약간 열"처럼 낮다고 말했을 때만 mild_fever를 고른다.
+- answered에는 문장이 이미 답한 질문 항목만 넣는다: 언제부터인지 나오면("어제부터", "며칠째", "2주 전부터") onset, 아픈 부위가 나오면 location, 아픈 정도가 나오면 severity.
 - 가슴 통증, 호흡곤란, 의식 저하, 한쪽 마비, 피를 토함처럼 위급할 수 있으면 emergency_suspected를 true로 하고 이유를 짧게 쓴다.
 - 성 접촉, 주사·수혈 경로, 가족력 같은 위험 요인은 문장에 있어도 추출하지 않는다.
 - 이름, 주소, 연락처 같은 개인정보는 다루지 않는다.
@@ -76,6 +81,8 @@ EXTRACT_INSTRUCTION = """너는 증상 안내 서비스의 증상 구조화 도�
 QUESTIONS_INSTRUCTION = """너는 증상 안내 서비스의 추가 질문 도우미다. 진단을 하지 않는다.
 이미 파악한 증상을 보고, 가능성 있는 질환을 가리는 데 도움이 되는 짧은 한국어 질문을 최대 3개 만든다.
 발생 시점, 부위, 정도, 동반 증상을 묻는다. 선택지가 자연스러우면 choices를 붙인다.
+"이미 답한 항목"에 있는 것은 다시 묻지 않는다. 이미 파악한 증상이 있는지도 다시 묻지 않는다.
+증상을 사용자가 말한 것보다 더 약하게(예: 열 → 미열) 또는 더 강하게 바꿔 부르지 않는다. 열의 정도는 이름을 붙이지 말고 체온이 38도 이상인지 묻는다.
 함께 있는 증상처럼 여러 개를 함께 고를 수 있는 질문만 multi를 true로 한다. 나머지는 하나만 고르는 질문이다.
 성 접촉, 주사·수혈 경로, 가족력, 이름·주소·연락처는 절대 묻지 않는다."""
 
@@ -233,6 +240,10 @@ class GeminiProvider:
                         "required": ["symptom_id", "evidence"],
                     },
                 },
+                "answered": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": list(ANSWERED_TOPICS)},
+                },
                 "emergency_suspected": {"type": "boolean"},
                 "emergency_reason": {"type": "string"},
             },
@@ -276,6 +287,7 @@ class GeminiProvider:
         return Extraction(
             symptoms=sanitize_symptoms(data.get("symptoms"), set(self.vocab), text, dropped),
             dropped=dropped,
+            answered=sanitize_answered(data.get("answered")),
             emergency_suspected=bool(data.get("emergency_suspected")),
             emergency_reason=data.get("emergency_reason") or None,
             latency_s=latency,
@@ -284,8 +296,14 @@ class GeminiProvider:
             **tokens,
         )
 
-    def next_questions(self, symptom_ids: list[str]) -> list[dict]:
+    def next_questions(
+        self, symptom_ids: list[str], answered: list[str] | None = None
+    ) -> list[dict]:
         names = [self.vocab.get(s, s).split(" (")[0] for s in symptom_ids]
+        prompt = "파악한 증상: " + ", ".join(names)
+        topics = [ANSWERED_TOPICS[t] for t in sanitize_answered(answered)]
+        if topics:
+            prompt += "\n이미 답한 항목(다시 묻지 말 것): " + ", ".join(topics)
         config = types.GenerateContentConfig(
             system_instruction=QUESTIONS_INSTRUCTION,
             response_mime_type="application/json",
@@ -310,7 +328,7 @@ class GeminiProvider:
             },
             temperature=0.2,
         )
-        response = self._generate("파악한 증상: " + ", ".join(names), config)
+        response = self._generate(prompt, config)
         try:
             questions = json.loads(response.text or "").get("questions", [])
         except (ValueError, AttributeError):

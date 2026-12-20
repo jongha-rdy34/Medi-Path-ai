@@ -59,6 +59,20 @@ def drop_dont_know_answers(text: str) -> str:
     return text if len(kept) == len(parts) else " / ".join(kept)
 
 
+# Question topics the message already answered (v1.1.0, Claude feedback 2-2). Codes only: the
+# question call learns what not to ask again without seeing any user text.
+ANSWERED_TOPICS = {"onset": "시작 시점", "location": "부위", "severity": "정도"}
+
+
+def sanitize_answered(items) -> list[str]:
+    """Known topic codes, each once, in the given order; anything else is dropped."""
+    out: list[str] = []
+    for t in items if isinstance(items, list) else []:
+        if isinstance(t, str) and t in ANSWERED_TOPICS and t not in out:
+            out.append(t)
+    return out
+
+
 @dataclass(frozen=True)
 class Symptom:
     symptom_id: str
@@ -80,12 +94,15 @@ class Extraction:
     raw: dict = field(default_factory=dict)
     # Symptoms left out because their evidence was missing or not in the input: cause -> count.
     dropped: dict = field(default_factory=dict)
+    answered: list[str] = field(default_factory=list)  # ANSWERED_TOPICS codes
 
 
 class LLMProvider(Protocol):
     def extract_symptoms(self, text: str) -> Extraction: ...
 
-    def next_questions(self, symptom_ids: list[str]) -> list[dict]: ...
+    def next_questions(
+        self, symptom_ids: list[str], answered: list[str] | None = None
+    ) -> list[dict]: ...
 
     def explain(
         self,
