@@ -133,4 +133,38 @@ CASES = [
             "max_question_turns": 2,
         },
     },
+    # v1.1.0 2순위 (Head 12/20 live feedback): the department is the main answer.
+    {
+        "id": "D1-dizzy-nausea",
+        "text": "어지럽고 속이 메스꺼워요",
+        "pick": ["오늘", "빙빙", "구토"],
+        "expect": {
+            "top_none": ["hypertension", "cervical_spondylosis"],
+            "department_any": ["02", "13"],
+            "emergency": False,
+            "max_question_turns": 2,
+        },
+    },
+    {
+        "id": "D2-headache-dizzy",
+        "text": "머리가 아프고 어지러워요",
+        "pick": ["오늘", "중등도"],
+        "expect": {
+            "top_none": ["hypertension", "malaria", "paralysis_brain_hemorrhage"],
+            "department_any": ["02", "13", "23"],
+            "emergency": False,
+            "max_question_turns": 2,
+        },
+    },
+    {
+        "id": "D3-fever-only",
+        "text": "열이 나요",
+        "pick": [],
+        "expect": {
+            "top_none": ["malaria", "dengue"],
+            "department_any": ["01", "23"],
+            "emergency": False,
+            "max_question_turns": 2,
+        },
+    },
 ]

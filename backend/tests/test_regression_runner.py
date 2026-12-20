@@ -19,8 +19,8 @@ KEYS = {"top_any", "top1_any", "top_none", "department_any", "emergency", "max_q
 
 
 def test_eleven_cases_with_known_ids():
-    assert len(CASES) == 11
-    assert len({c["id"] for c in CASES}) == 11
+    assert len(CASES) == 14
+    assert len({c["id"] for c in CASES}) == 14
     diseases, departments = mappings.diseases(), mappings.departments()
     for c in CASES:
         assert set(c["expect"]) <= KEYS, c["id"]
