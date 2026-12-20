@@ -49,7 +49,8 @@
   --mp-space-6: 32px;
 
   /* Type */
-  --mp-font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  /* Noto Sans KR as in the design (bundled, see main.ts); system fonts while it loads. */
+  --mp-font-family: 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --mp-font-xs: 13px;
   --mp-font-sm: 14px;
   --mp-font-md: 16px;
