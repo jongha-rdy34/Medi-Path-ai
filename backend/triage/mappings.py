@@ -77,3 +77,23 @@ def disease_requirements() -> dict[str, Requirement]:
         )
         for r in _rows("disease_requirements.csv")
     }
+
+
+@dataclass(frozen=True)
+class SymptomDepartment:
+    code: str
+    alternatives: tuple[str, ...]
+    reason: str
+
+
+@cache
+def symptom_departments() -> dict[str, SymptomDepartment]:
+    """주증상 -> department (symptom_department.csv, v1.1.0 clinical draft)."""
+    return {
+        r["symptom_id"]: SymptomDepartment(
+            r["department_code"],
+            tuple(c for c in r["alt_department_codes"].split("|") if c),
+            r["reason_ko"],
+        )
+        for r in _rows("symptom_department.csv")
+    }

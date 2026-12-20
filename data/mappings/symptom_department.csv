@@ -1,0 +1,14 @@
+symptom_id,department_code,alt_department_codes,reason_ko,review_status
+dizziness,02,13,"어지럼이 주된 증상이면 신경과(뇌 원인)나 이비인후과(귀 원인) 진료를 권합니다.",draft
+spinning_movements,13,02,"빙빙 도는 어지럼은 귀 원인이 흔해 이비인후과나 신경과 진료를 권합니다.",draft
+loss_of_balance,02,13,"균형을 잡기 어려우면 신경과나 이비인후과 진료를 권합니다.",draft
+unsteadiness,02,13,"비틀거림이 주된 증상이면 신경과나 이비인후과 진료를 권합니다.",draft
+headache,02,23,"두통이 주된 증상이면 신경과나 가정의학과 진료를 권합니다.",draft
+back_pain,05,21,"허리·등 통증은 정형외과나 재활의학과 진료를 권합니다.",draft
+neck_pain,05,21,"뒷목 통증은 정형외과나 재활의학과 진료를 권합니다.",draft
+joint_pain,05,21,"관절 통증은 정형외과 진료를 권합니다.",draft
+knee_pain,05,21,"무릎 통증은 정형외과 진료를 권합니다.",draft
+hip_joint_pain,05,21,"고관절 통증은 정형외과 진료를 권합니다.",draft
+swelling_joints,05,01,"관절이 부으면 정형외과나 내과(류마티스) 진료를 권합니다.",draft
+movement_stiffness,05,21,"몸이 뻣뻣하게 굳으면 정형외과나 재활의학과 진료를 권합니다.",draft
+painful_walking,05,21,"걸을 때 아프면 정형외과 진료를 권합니다.",draft
