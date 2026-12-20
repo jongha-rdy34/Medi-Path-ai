@@ -35,6 +35,14 @@ function pickDepartment(code: string) {
   window.scrollTo?.(0, 0)
 }
 
+// Logo: back to the first screen. The department view is a history entry, so leave it the way
+// the back button does; otherwise clear the conversation or result.
+function goHome() {
+  if (store.stage === 'department') history.back()
+  else store.reset()
+  window.scrollTo?.(0, 0)
+}
+
 function goBack() {
   history.back()
 }
@@ -56,7 +64,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
   </p>
   <header class="app-header">
     <div class="bar">
-      <div class="brand">
+      <a href="/" class="brand" data-test="home-link" aria-label="MediPath 처음 화면으로" @click.prevent="goHome">
         <!-- Same mark as public/favicon.svg (icon 03: cross + arrow, Medi + Path). -->
         <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <rect width="16" height="16" rx="3.5" />
@@ -69,7 +77,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
           <h1 class="logo">MediPath</h1>
           <span class="ko" aria-hidden="true">메디패스</span>
         </div>
-      </div>
+      </a>
       <LocationChip />
     </div>
   </header>
@@ -155,6 +163,9 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: var(--mp-touch-min);
+  color: inherit;
+  text-decoration: none;
 }
 .mark {
   width: 32px;
@@ -233,5 +244,40 @@ main.wide {
 }
 .restart {
   width: 100%;
+}
+/* Desktop density (2026-12-20, user: 100% looked like 125%; Chrome at 80% looked right). Real
+   sizes instead of CSS zoom, so the Kakao maps keep correct click positions. */
+@media (min-width: 1024px) {
+  .urgent-strip {
+    padding: 6px var(--mp-space-4);
+    font-size: var(--mp-font-xs);
+  }
+  .bar {
+    padding: var(--mp-space-1) var(--mp-space-4);
+  }
+  .mark {
+    width: 28px;
+    height: 28px;
+  }
+  .logo {
+    font-size: 19px;
+  }
+  main.wide {
+    gap: var(--mp-space-5);
+    padding-top: var(--mp-space-4);
+  }
+  .hero {
+    margin-top: var(--mp-space-4);
+  }
+  .hero .title {
+    font-size: 32px;
+  }
+  .hero .sub {
+    margin-top: var(--mp-space-3);
+    font-size: var(--mp-font-md);
+  }
+  .chat-column {
+    max-width: 640px;
+  }
 }
 </style>

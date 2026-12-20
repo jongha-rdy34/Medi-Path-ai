@@ -85,3 +85,39 @@ describe('App home (2026-12-20 design proposal)', () => {
     wrapper.unmount()
   })
 })
+
+describe('App logo', () => {
+  const HospitalFinder = { props: ['department'], template: '<section data-test="hospital-finder" />' }
+
+  it('is a link home that clears the conversation', async () => {
+    const pinia = createPinia()
+    const wrapper = mount(App, { global: { plugins: [pinia] } })
+    const { useTriageStore } = await import('../stores/triage')
+    const store = useTriageStore()
+    const reset = vi.spyOn(store, 'reset')
+
+    const home = wrapper.get('[data-test="home-link"]')
+    expect(home.attributes('href')).toBe('/')
+    expect(home.attributes('aria-label')).toBe('MediPath 처음 화면으로')
+    await home.trigger('click')
+
+    expect(reset).toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('leaves the department view through the browser history', async () => {
+    const back = vi.spyOn(history, 'back').mockImplementation(() =>
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null })),
+    )
+    const wrapper = mount(App, { global: { plugins: [createPinia()], stubs: { HospitalFinder } } })
+    await wrapper.findAll('[data-test="department"]').find((b) => b.find('.name').text() === '안과')!.trigger('click')
+
+    await wrapper.get('[data-test="home-link"]').trigger('click')
+    await flushPromises()
+
+    expect(back).toHaveBeenCalled()
+    expect(wrapper.find('[data-test="hospital-finder"]').exists()).toBe(false)
+    back.mockRestore()
+    wrapper.unmount()
+  })
+})
