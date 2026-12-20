@@ -42,4 +42,6 @@ def test_predict_returns_supporting_symptom_ids():
     first = data["predictions"][0]
     assert first["disease_id"] == "pneumonia"
     assert set(first["supporting_symptom_ids"]) == {"high_fever", "cough"}
-    assert all(set(p["supporting_symptom_ids"]) <= {"high_fever", "cough"} for p in data["predictions"])
+    assert all(
+        set(p["supporting_symptom_ids"]) <= {"high_fever", "cough"} for p in data["predictions"]
+    )
