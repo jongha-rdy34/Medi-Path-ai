@@ -36,6 +36,7 @@ interface KMap {
   relayout(): void
   setDraggable(on: boolean): void
   setZoomable(on: boolean): void
+  addControl(control: unknown, position: unknown): void
 }
 interface KRegion {
   region_type: string
@@ -49,21 +50,25 @@ interface KCircle extends KOverlay {
   setPosition(p: KLatLng): void
   setRadius(r: number): void
 }
-interface KInfoWindow {
-  setContent(c: HTMLElement): void
-  open(map: KMap, marker: KOverlay): void
-  close(): void
-}
 interface KakaoMaps {
   load(cb: () => void): void
   LatLng: new (lat: number, lng: number) => KLatLng
   Map: new (el: HTMLElement, opts: { center: KLatLng; level: number }) => KMap
   Marker: new (opts: { map: KMap; position: KLatLng; title?: string }) => KOverlay
   Circle: new (opts: Record<string, unknown>) => KCircle
-  InfoWindow: new (opts: { zIndex: number }) => KInfoWindow
   event: {
     addListener(target: unknown, type: string, cb: (e: { latLng: KLatLng }) => void): void
   }
+  CustomOverlay: new (opts: {
+    map: KMap
+    position: KLatLng
+    content: HTMLElement
+    yAnchor?: number
+    zIndex?: number
+    clickable?: boolean
+  }) => KOverlay & { setZIndex(z: number): void }
+  ZoomControl: new () => unknown
+  ControlPosition: { RIGHT: unknown }
   services: {
     Geocoder: new () => KGeocoder
     Status: { OK: string }
@@ -100,15 +105,32 @@ function loadSdk(key: string): Promise<KakaoMaps> {
   return loading
 }
 
-function infoContent(h: Hospital): HTMLElement {
-  // Text nodes only (no HTML strings), so names from the API cannot inject markup.
-  const box = document.createElement('div')
-  box.style.cssText = 'padding:6px 8px;font-size:12px;white-space:nowrap'
-  const name = document.createElement('strong')
-  name.textContent = h.name
-  box.append(name)
-  if (h.phone) box.append(document.createElement('br'), h.phone)
-  return box
+// Numbered pins (same numbers as the list), drawn as CustomOverlay elements so they can carry a
+// number and a selected state. Text nodes only, so names from the API cannot inject markup.
+// Docs: https://apis.map.kakao.com/web/documentation/#CustomOverlay
+const PIN = 'display:flex;flex-direction:column;align-items:center;padding:4px;border:0;background:none;cursor:pointer'
+const DOT =
+  'min-width:26px;height:26px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#1e6b66;color:#fff;' +
+  'font:800 12px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;' +
+  'box-shadow:0 2px 6px rgba(15,23,42,.25)'
+const DOT_ON = ';background:#164e4a;transform:scale(1.2);box-shadow:0 0 0 5px rgba(30,107,102,.28)'
+
+function pinElement(h: Hospital, n: number, onSelect: (id: string) => void): { root: HTMLElement; dot: HTMLElement } {
+  const root = document.createElement('button')
+  root.type = 'button'
+  root.style.cssText = PIN
+  root.setAttribute('aria-label', `${n}. ${h.name}`)
+  const dot = document.createElement('span')
+  dot.style.cssText = DOT
+  dot.textContent = String(n)
+  const stem = document.createElement('span')
+  stem.style.cssText = 'width:2px;height:8px;background:#1e6b66'
+  root.append(dot, stem)
+  root.addEventListener('click', (e) => {
+    e.stopPropagation() // not a map click (that would move the search point)
+    onSelect(h.hospital_id)
+  })
+  return { root, dot }
 }
 
 export async function createMapView(
@@ -121,6 +143,12 @@ export async function createMapView(
   const at = (p: LatLng) => new k.LatLng(p.lat, p.lng)
 
   const map = new k.Map(el, { center: at(center), level: 5 })
+  // With a mouse, the wheel scrolls the page, not the map (zoom with the +/- control instead).
+  // Touch screens keep pinch zoom.
+  if (window.matchMedia?.('(pointer: fine)').matches) {
+    map.setZoomable(false)
+    map.addControl(new k.ZoomControl(), k.ControlPosition.RIGHT)
+  }
   const blue = { strokeColor: '#1a73e8', fillColor: '#1a73e8' }
   const me = new k.Circle({ ...blue, center: at(center), radius: 15, strokeWeight: 3, fillOpacity: 0.6, map })
   const range = new k.Circle({
@@ -132,8 +160,9 @@ export async function createMapView(
     fillOpacity: 0.05,
     map,
   })
-  const info = new k.InfoWindow({ zIndex: 1 })
-  let markers = new Map<string, { marker: KOverlay; hospital: Hospital }>()
+  type Pin = { overlay: KOverlay & { setZIndex(z: number): void }; dot: HTMLElement; hospital: Hospital }
+  let pins = new Map<string, Pin>()
+  let focused: Pin | null = null
 
   return {
     setCenter(p) {
@@ -145,29 +174,33 @@ export async function createMapView(
       range.setRadius(radius)
     },
     setHospitals(items, onSelect) {
-      info.close()
-      markers.forEach(({ marker }) => marker.setMap(null))
-      markers = new Map()
-      for (const h of items) {
-        const marker = new k.Marker({ map, position: at(h.location), title: h.name })
-        k.event.addListener(marker, 'click', () => onSelect(h.hospital_id))
-        markers.set(h.hospital_id, { marker, hospital: h })
-      }
+      pins.forEach(({ overlay }) => overlay.setMap(null))
+      pins = new Map()
+      focused = null
+      items.forEach((h, i) => {
+        const { root, dot } = pinElement(h, i + 1, onSelect)
+        const overlay = new k.CustomOverlay({ map, position: at(h.location), content: root, yAnchor: 1, zIndex: 1, clickable: true })
+        pins.set(h.hospital_id, { overlay, dot, hospital: h })
+      })
     },
     focus(id) {
-      const found = markers.get(id)
-      if (!found) return
-      info.setContent(infoContent(found.hospital))
-      info.open(map, found.marker)
-      map.panTo(at(found.hospital.location))
+      const pin = pins.get(id)
+      if (!pin) return
+      if (focused) {
+        focused.dot.style.cssText = DOT
+        focused.overlay.setZIndex(1)
+      }
+      pin.dot.style.cssText = DOT + DOT_ON
+      pin.overlay.setZIndex(2)
+      focused = pin
+      map.panTo(at(pin.hospital.location))
     },
     onMapClick(cb) {
       k.event.addListener(map, 'click', (e) => cb({ lat: e.latLng.getLat(), lng: e.latLng.getLng() }))
     },
     destroy() {
-      info.close()
-      markers.forEach(({ marker }) => marker.setMap(null))
-      markers.clear()
+      pins.forEach(({ overlay }) => overlay.setMap(null))
+      pins.clear()
     },
   }
 }
