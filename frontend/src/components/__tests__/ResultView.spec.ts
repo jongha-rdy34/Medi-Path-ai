@@ -105,6 +105,19 @@ describe('ResultView', () => {
     const html = w.html()
     expect(html.indexOf('data-test="emergency-banner"')).toBeLessThan(html.indexOf('data-test="prediction"'))
   })
+  it('hides the disease card when no symptom was found (contract 0.9.0: empty predictions)', () => {
+    const none = {
+      ...normal,
+      predictions: [],
+      order_adjusted: false,
+      recommended_departments: [{ code: '23', name_ko: '가정의학과', reason: '증상을 특정하기 어려워요.' }],
+    } as TriageResult
+    const w = mount(ResultView, { props: { result: none } })
+
+    expect(w.text()).not.toContain('가능성 있는 질환')
+    expect(w.text()).toContain('가정의학과')
+    expect(w.find('[data-test="disclaimer"]').text()).toContain('의학적 진단이 아니며')
+  })
 })
 
 describe('EmergencyBanner', () => {
