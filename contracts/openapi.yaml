@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care API
-  version: 0.9.0
+  version: 0.10.0
   summary: 증상 기반 진료과·병원 안내 서비스 공개 API (v0)
   description: |
     증상 기반 진료과·병원 안내 서비스의 공개 API 계약입니다.
@@ -237,20 +237,37 @@ paths:
                         disease_name_ko: 위장염
                         probability: 0.52
                         likelihood: medium
+                        supporting_symptoms:
+                          - {symptom_id: diarrhoea, name_ko: 설사}
+                          - {symptom_id: abdominal_pain, name_ko: 복통}
+                          - {symptom_id: high_fever, name_ko: 고열}
                       - disease_id: typhoid
                         disease_name_ko: 장티푸스
                         probability: 0.23
                         likelihood: medium
+                        supporting_symptoms:
+                          - {symptom_id: high_fever, name_ko: 고열}
+                          - {symptom_id: abdominal_pain, name_ko: 복통}
                         note: 국내에서는 드문 질환입니다. 최근 해외여행(특히 동남아·아프리카 등) 이력이 있다면 의료진에게 꼭 알려 주세요.
                       - disease_id: hepatitis_a
                         disease_name_ko: A형 간염
                         probability: 0.09
                         likelihood: low
+                        supporting_symptoms:
+                          - {symptom_id: abdominal_pain, name_ko: 복통}
                     order_adjusted: false
                     recommended_departments:
                       - code: '01'
                         name_ko: 내과
                         reason: 발열, 복통, 설사는 소화기 감염에서 흔한 증상이라 내과 진료를 권합니다.
+                    department_summary:
+                      primary: {code: '01', name_ko: 내과}
+                      alternatives: []
+                      reason: 설사·복통·고열 증상은 내과 진료가 적합합니다.
+                      symptoms:
+                        - {symptom_id: diarrhoea, name_ko: 설사}
+                        - {symptom_id: abdominal_pain, name_ko: 복통}
+                        - {symptom_id: high_fever, name_ko: 고열}
                     explanation: 입력하신 발열, 복통, 설사 증상은 위장염에서 자주 나타납니다. 증상이 이틀 넘게 계속되거나 탈수 증상(소변량 감소, 어지럼)이 있으면 진료를 받으세요.
                     structured_symptoms:
                       symptoms:
@@ -275,19 +292,31 @@ paths:
                         disease_name_ko: 심근경색
                         probability: 0.61
                         likelihood: medium
+                        supporting_symptoms:
+                          - {symptom_id: chest_pain, name_ko: 흉통}
+                          - {symptom_id: breathlessness, name_ko: 호흡곤란}
                       - disease_id: pneumonia
                         disease_name_ko: 폐렴
                         probability: 0.14
                         likelihood: low
+                        supporting_symptoms:
+                          - {symptom_id: breathlessness, name_ko: 호흡곤란}
                       - disease_id: gerd
                         disease_name_ko: 위식도역류질환
                         probability: 0.08
                         likelihood: low
+                        supporting_symptoms:
+                          - {symptom_id: chest_pain, name_ko: 흉통}
                     order_adjusted: false
                     recommended_departments:
                       - code: '24'
                         name_ko: 응급의학과
                         reason: 가슴 통증과 호흡곤란이 함께 있으면 응급 평가가 필요합니다.
+                    department_summary:
+                      primary: {code: '24', name_ko: 응급의학과}
+                      alternatives: []
+                      reason: 가슴 통증과 호흡곤란이 함께 있으면 응급 평가가 필요합니다.
+                      symptoms: []
                     explanation: 가슴 통증과 호흡곤란이 함께 나타나면 심장이나 폐의 응급 질환일 수 있습니다. 결과를 기다리지 말고 응급실로 가세요.
                     structured_symptoms:
                       symptoms:
@@ -1056,6 +1085,61 @@ components:
           description: >-
             국내에서 드문 질환일 때만 붙는 짧은 안내(예: 해외여행 이력 확인). 없으면 필드가 빠집니다.
             (2026-11-13 추가, 선택 필드라 하위 호환)
+        supporting_symptoms:
+          type: array
+          maxItems: 30
+          description: >-
+            (0.10.0 추가, 하위 호환) 사용자가 말한 증상 중 이 질환을 뒷받침하는 증상(모델 가중치가 양수인 것, 강한 순).
+            증상 이름만 담고 원문은 담지 않습니다. 모델이 근거를 주지 않으면 빈 목록입니다. 퍼센트·일치율은 없습니다.
+          items:
+            $ref: '#/components/schemas/SymptomRef'
+
+    SymptomRef:
+      type: object
+      required: [symptom_id, name_ko]
+      properties:
+        symptom_id:
+          type: string
+        name_ko:
+          type: string
+          description: 표준 증상 이름(data/mappings/symptoms.csv). 사용자 원문이 아닙니다.
+
+    DepartmentRef:
+      type: object
+      required: [code, name_ko]
+      properties:
+        code:
+          $ref: '#/components/schemas/DepartmentCode'
+        name_ko:
+          type: string
+
+    DepartmentSummary:
+      type: object
+      description: >-
+        (0.10.0 추가) 결과 화면의 메인 블록. 권장 진료과, 대체 진료과, 추천 이유 한 문장.
+        `primary`는 `recommended_departments[0]`과 같은 진료과입니다.
+      required: [primary, alternatives, reason, symptoms]
+      properties:
+        primary:
+          $ref: '#/components/schemas/DepartmentRef'
+        alternatives:
+          type: array
+          maxItems: 2
+          description: >-
+            확률 합이 다음으로 큰 진료과(기준 이상일 때만). 응급·치과·증상 없음 결과에서는 빈 목록입니다.
+          items:
+            $ref: '#/components/schemas/DepartmentRef'
+        reason:
+          type: string
+          description: >-
+            증상 이름으로 만든 한 문장(예: "콧물·기침·두통 증상은 내과 진료가 적합합니다.").
+            응급이면 위급 신호 안내, 증상이 없으면 진료과 기본 안내입니다. 원문 인용·퍼센트·"진단" 표현이 없습니다.
+        symptoms:
+          type: array
+          maxItems: 4
+          description: reason에 쓴 증상(화면에서 칩으로 보여 줄 수 있음). 없으면 빈 목록입니다.
+          items:
+            $ref: '#/components/schemas/SymptomRef'
 
     RecommendedDepartment:
       type: object
@@ -1112,6 +1196,8 @@ components:
           maxItems: 3
           items:
             $ref: '#/components/schemas/RecommendedDepartment'
+        department_summary:
+          $ref: '#/components/schemas/DepartmentSummary'
         explanation:
           type: string
           description: LLM이 쓴 쉬운 설명. "진단" 표현을 쓰지 않습니다.

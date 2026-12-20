@@ -44,6 +44,26 @@ export type MessageResponse =
 
 export type Likelihood = 'high' | 'medium' | 'low'
 
+/** 0.10.0: a standard symptom name (symptoms.csv), never the user's own words. */
+export interface SymptomRef {
+  symptom_id: string
+  name_ko: string
+}
+
+export interface DepartmentRef {
+  code: string
+  name_ko: string
+}
+
+/** 0.10.0: department first, diseases as its evidence. */
+export interface DepartmentSummary {
+  primary: DepartmentRef
+  alternatives: DepartmentRef[]
+  /** One sentence from symptom names, e.g. "콧물·기침 증상은 내과 진료가 적합합니다." */
+  reason: string
+  symptoms: SymptomRef[]
+}
+
 export interface TriageResult {
   session_id: string
   emergency: boolean
@@ -58,10 +78,14 @@ export interface TriageResult {
     probability: number
     likelihood?: Likelihood
     note?: string
+    /** 0.10.0: the user's symptoms that back this disease (names only, no percentage). */
+    supporting_symptoms?: SymptomRef[]
   }[]
   /** true only when diseases rare in Korea changed the on-screen order (0.4.0). */
   order_adjusted?: boolean
   recommended_departments: { code: string; name_ko: string; reason: string }[]
+  /** 0.10.0: main block of the result screen; primary equals recommended_departments[0]. */
+  department_summary?: DepartmentSummary
   explanation: string
   structured_symptoms: StructuredSymptoms
   disclaimer: string

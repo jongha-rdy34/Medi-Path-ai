@@ -112,20 +112,50 @@
           "disease_id": "gastroenteritis",
           "disease_name_ko": "위장염",
           "probability": 0.52,
-          "likelihood": "medium"
+          "likelihood": "medium",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "diarrhoea",
+              "name_ko": "설사"
+            },
+            {
+              "symptom_id": "abdominal_pain",
+              "name_ko": "복통"
+            },
+            {
+              "symptom_id": "high_fever",
+              "name_ko": "고열"
+            }
+          ]
         },
         {
           "disease_id": "typhoid",
           "disease_name_ko": "장티푸스",
           "probability": 0.23,
           "likelihood": "medium",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "high_fever",
+              "name_ko": "고열"
+            },
+            {
+              "symptom_id": "abdominal_pain",
+              "name_ko": "복통"
+            }
+          ],
           "note": "국내에서는 드문 질환입니다. 최근 해외여행(특히 동남아·아프리카 등) 이력이 있다면 의료진에게 꼭 알려 주세요."
         },
         {
           "disease_id": "hepatitis_a",
           "disease_name_ko": "A형 간염",
           "probability": 0.09,
-          "likelihood": "low"
+          "likelihood": "low",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "abdominal_pain",
+              "name_ko": "복통"
+            }
+          ]
         }
       ],
       "order_adjusted": false,
@@ -136,6 +166,28 @@
           "reason": "발열, 복통, 설사는 소화기 감염에서 흔한 증상이라 내과 진료를 권합니다."
         }
       ],
+      "department_summary": {
+        "primary": {
+          "code": "01",
+          "name_ko": "내과"
+        },
+        "alternatives": [],
+        "reason": "설사·복통·고열 증상은 내과 진료가 적합합니다.",
+        "symptoms": [
+          {
+            "symptom_id": "diarrhoea",
+            "name_ko": "설사"
+          },
+          {
+            "symptom_id": "abdominal_pain",
+            "name_ko": "복통"
+          },
+          {
+            "symptom_id": "high_fever",
+            "name_ko": "고열"
+          }
+        ]
+      },
       "explanation": "입력하신 발열, 복통, 설사 증상은 위장염에서 자주 나타납니다. 증상이 이틀 넘게 계속되거나 탈수 증상(소변량 감소, 어지럼)이 있으면 진료를 받으세요.",
       "structured_symptoms": {
         "symptoms": [
@@ -170,19 +222,41 @@
           "disease_id": "heart_attack",
           "disease_name_ko": "심근경색",
           "probability": 0.61,
-          "likelihood": "medium"
+          "likelihood": "medium",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "chest_pain",
+              "name_ko": "흉통"
+            },
+            {
+              "symptom_id": "breathlessness",
+              "name_ko": "호흡곤란"
+            }
+          ]
         },
         {
           "disease_id": "pneumonia",
           "disease_name_ko": "폐렴",
           "probability": 0.14,
-          "likelihood": "low"
+          "likelihood": "low",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "breathlessness",
+              "name_ko": "호흡곤란"
+            }
+          ]
         },
         {
           "disease_id": "gerd",
           "disease_name_ko": "위식도역류질환",
           "probability": 0.08,
-          "likelihood": "low"
+          "likelihood": "low",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "chest_pain",
+              "name_ko": "흉통"
+            }
+          ]
         }
       ],
       "order_adjusted": false,
@@ -193,6 +267,15 @@
           "reason": "가슴 통증과 호흡곤란이 함께 있으면 응급 평가가 필요합니다."
         }
       ],
+      "department_summary": {
+        "primary": {
+          "code": "24",
+          "name_ko": "응급의학과"
+        },
+        "alternatives": [],
+        "reason": "가슴 통증과 호흡곤란이 함께 있으면 응급 평가가 필요합니다.",
+        "symptoms": []
+      },
       "explanation": "가슴 통증과 호흡곤란이 함께 나타나면 심장이나 폐의 응급 질환일 수 있습니다. 결과를 기다리지 말고 응급실로 가세요.",
       "structured_symptoms": {
         "symptoms": [

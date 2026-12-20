@@ -114,7 +114,10 @@ def predict(body: PredictRequest, request: Request) -> dict | JSONResponse:
     predictions, unknown = model.predict(ids, top_k=body.top_k)
     return {
         "model_version": model.version,
-        "predictions": [{"disease_id": d, "probability": p} for d, p in predictions],
+        "predictions": [
+            {"disease_id": d, "probability": p, "supporting_symptom_ids": model.supporting(ids, d)}
+            for d, p in predictions
+        ],
         "unknown_symptom_ids": unknown,
     }
 

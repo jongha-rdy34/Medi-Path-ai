@@ -14,7 +14,9 @@ ROUTES = {
         200,
         {
             "model_version": "baseline-x",
-            "predictions": [{"disease_id": "pneumonia", "probability": 0.6}],
+            "predictions": [
+                {"disease_id": "pneumonia", "probability": 0.6, "supporting_symptom_ids": ["cough"]}
+            ],
             "unknown_symptom_ids": [],
         },
     ),
@@ -73,6 +75,7 @@ def test_clients_call_the_contract_endpoints(server):
     reasons = HttpSafetyClient(url).check([{"symptom_id": "chest_pain"}])
 
     assert (version, ranked) == ("baseline-x", [("pneumonia", 0.6)])
+    assert ranked.supporting == {"pneumonia": ["cough"]}  # ml-service 0.8.0
     assert extracted.symptoms == [{"symptom_id": "cough"}] and extracted.emergency_suspected
     assert (
         questions[0]["text"] == "언제부터?" and explanation == "설명" and reasons == ["가슴 통증"]

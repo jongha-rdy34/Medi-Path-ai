@@ -278,7 +278,49 @@ def screen_top3(
     )[:3]
 
 
+ALT_DEPARTMENT_MIN = (
+    0.1  # another department's probability sum needed to be shown as an alternative
+)
+SUMMARY_SYMPTOMS = 4  # symptom names in the department reason sentence
+
+
+def symptom_evidence(ids: list[str]) -> list[dict]:
+    """Symptom ids -> [{symptom_id, name_ko}] for the screen. Names only, never the user's words."""
+    names = mappings.symptom_names()
+    return [{"symptom_id": i, "name_ko": names[i]} for i in dict.fromkeys(ids) if i in names]
+
+
+def department_summary(
+    department: dict, symptoms: list[dict] | None = None, alternatives: list[str] | None = None
+) -> dict:
+    """The result screen's main block (v1.1.0): the department, alternatives and one reason.
+    With symptoms the reason names them ("콧물·기침 증상은 내과 진료가 적합합니다.");
+    otherwise it is the department's own reason (emergency, dental, no symptom)."""
+    symptoms = (symptoms or [])[:SUMMARY_SYMPTOMS]
+    names = mappings.departments()
+    if symptoms:
+        listed = "·".join(s["name_ko"] for s in symptoms)
+        reason = f"{listed} 증상은 {department['name_ko']} 진료가 적합합니다."
+    else:
+        reason = department["reason"]
+    return {
+        "primary": {"code": department["code"], "name_ko": department["name_ko"]},
+        "alternatives": [{"code": c, "name_ko": names[c]} for c in alternatives or []],
+        "reason": reason,
+        "symptoms": symptoms,
+    }
+
+
+def alternative_departments(ranked: list[tuple[str, float]], primary: str) -> list[str]:
+    scores = department_scores(ranked)
+    others = sorted((c for c in scores if c not in (primary, "24")), key=lambda c: -scores[c])
+    return [c for c in others if scores[c] >= ALT_DEPARTMENT_MIN][:2]
+
+
 def _result(session: TriageSession, **fields) -> dict:
+    fields.setdefault(
+        "department_summary", department_summary(fields["recommended_departments"][0])
+    )
     return {
         "session_id": str(session.id),
         "emergency": session.emergency,
@@ -351,6 +393,7 @@ def plausible(ranked: list[tuple[str, float]], symptoms: list[dict]) -> list[tup
 def build_result(session: TriageSession) -> dict:
     ids = [s["symptom_id"] for s in session.symptoms]
     version, ranked = clients.ml_client.predict(ids, top_k=ML_TOP_K)
+    supporting = getattr(ranked, "supporting", {})  # before filtering: plausible() makes a list
     ranked = plausible(ranked, session.symptoms)
     known = mappings.diseases()
     rare = mappings.rare_diseases()
@@ -367,14 +410,28 @@ def build_result(session: TriageSession) -> dict:
             "disease_name_ko": known[d]["disease_name_ko"],
             "probability": p,
             "likelihood": likelihood(p),
+            "supporting_symptoms": symptom_evidence([i for i in supporting.get(d, []) if i in ids]),
         }
         | ({"note": RARE_NOTES[rare[d]]} if d in rare else {})
         for d, p in visible
     ]
     if session.emergency:
         departments = [emergency_department(session)]
+        summary = department_summary(departments[0])
     else:
         departments = [recommend_department(ranked, [d for d, _ in visible])]
+        primary = departments[0]["code"]
+        backing = [
+            s["symptom_id"]
+            for p in predictions
+            if known[p["disease_id"]]["department_code"] == primary
+            for s in p["supporting_symptoms"]
+        ]
+        summary = department_summary(
+            departments[0],
+            symptom_evidence(backing or ids),
+            alternative_departments(ranked, primary),
+        )
     explanation = _explain(
         [p["disease_name_ko"] for p in predictions],
         ids,
@@ -386,6 +443,7 @@ def build_result(session: TriageSession) -> dict:
         predictions=predictions,
         order_adjusted=order_adjusted,
         recommended_departments=departments,
+        department_summary=summary,
         explanation=explanation,
         model_version=version,
     )
