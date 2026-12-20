@@ -142,6 +142,8 @@ test('department quick pick -> hospitals at once, no triage call, back to start'
   const finder = page.locator('[data-test="hospital-finder"]')
   await expect(finder).toHaveAttribute('data-department', '12')
   // Phone (iPhone SE): the department page is map first; the hospitals are in the bottom sheet.
+  // The dev server's Vue DevTools button sits over the bottom of the screen, where the sheet is.
+  await page.addStyleTag({ content: '#__vue-devtools-container__{display:none!important}' })
   await expect(finder.locator('[data-test="sheet"]')).toContainText(`주변 병원 ${HOSPITALS.items.length}곳`)
   await finder.locator('[data-test="sheet-list-toggle"]').click()
   await expect(finder.locator('[data-test="sheet-row"]')).toHaveCount(HOSPITALS.items.length)
