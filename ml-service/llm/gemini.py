@@ -72,6 +72,7 @@ EXTRACT_INSTRUCTION = """너는 증상 안내 서비스의 증상 구조화 도�
 - 열: "열이 나요"처럼 정도 표현이 없거나 "열이 높다"이면 high_fever, "열이 조금", "미열", "약간 열"처럼 낮다고 말했을 때만 mild_fever를 고른다.
 - answered에는 문장이 이미 답한 질문 항목만 넣는다: 언제부터인지 나오면("어제부터", "며칠째", "2주 전부터") onset, 아픈 부위가 나오면 location, 아픈 정도가 나오면 severity.
 - 가슴 통증, 호흡곤란, 의식 저하, 한쪽 마비, 피를 토함처럼 위급할 수 있으면 emergency_suspected를 true로 하고 이유를 짧게 쓴다.
+- 단순히 졸리거나 피곤한 것("너무 졸려요", "잠이 쏟아져요")은 의식 저하가 아니다. lethargy(또는 fatigue)로 고르고 altered_sensorium·coma는 고르지 않으며 그것만으로 emergency_suspected를 true로 하지 않는다. 깨워도 반응이 없거나, 정신이 혼미하거나, 횡설수설하면 altered_sensorium(또는 coma)이다.
 - 성 접촉, 주사·수혈 경로, 가족력 같은 위험 요인은 문장에 있어도 추출하지 않는다.
 - 이름, 주소, 연락처 같은 개인정보는 다루지 않는다.
 

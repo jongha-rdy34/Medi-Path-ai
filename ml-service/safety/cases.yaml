@@ -157,3 +157,17 @@
   - symptom_id: breathlessness
     severity: mild
   - symptom_id: cough
+# TS_3 (v1.1.0): 졸림·피로만 있으면 응급이 아닙니다. 의식 변화(altered_sensorium)는 계속 응급입니다(위 confusion_with_fever).
+- name: drowsy_only
+  expect_emergency: false
+  symptoms:
+  - symptom_id: lethargy
+- name: tired_and_drowsy
+  expect_emergency: false
+  symptoms:
+  - symptom_id: fatigue
+  - symptom_id: lethargy
+- name: altered_sensorium_alone
+  expect_emergency: true
+  symptoms:
+  - symptom_id: altered_sensorium
