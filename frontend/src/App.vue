@@ -57,10 +57,13 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
   <header class="app-header">
     <div class="bar">
       <div class="brand">
-        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <rect x="8.5" y="2" width="7" height="20" rx="2" class="v" />
-          <rect x="2" y="8.5" width="20" height="7" rx="2" class="h" />
-          <rect x="8.5" y="8.5" width="7" height="7" class="c" />
+        <!-- Same mark as public/favicon.svg (icon 03: cross + arrow, Medi + Path). -->
+        <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect width="16" height="16" rx="3.5" />
+          <path
+            fill-rule="evenodd"
+            d="M2.5 6.4 H5 V3.4 Q5 2.8 5.6 2.8 H7.8 Q8.4 2.8 8.4 3.4 V6.4 H11 V5 Q11 4.6 11.4 4.95 L14.25 7.7 Q14.55 8 14.25 8.3 L11.4 11.05 Q11 11.4 11 11 V9.6 H8.4 V12.6 Q8.4 13.2 7.8 13.2 H5.6 Q5 13.2 5 12.6 V9.6 H2.5 Q1.9 9.6 1.9 9 V7 Q1.9 6.4 2.5 6.4 Z"
+          />
         </svg>
         <div class="names">
           <h1 class="logo">MediPath</h1>
@@ -154,18 +157,15 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
   gap: 10px;
 }
 .mark {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   flex: none;
 }
-.mark .v {
-  fill: #35a99a;
-}
-.mark .h {
+.mark rect {
   fill: var(--mp-color-primary);
 }
-.mark .c {
-  fill: #5cc2b3;
+.mark path {
+  fill: var(--mp-color-on-primary);
 }
 .names {
   display: flex;
