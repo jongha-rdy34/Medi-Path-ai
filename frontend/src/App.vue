@@ -229,8 +229,7 @@ main.wide {
 }
 .chat-column {
   width: 100%;
-  max-width: 720px;
-  margin: calc(-1 * var(--mp-space-3)) auto 0;
+  margin: calc(-1 * var(--mp-space-3)) 0 0;
 }
 .cards {
   display: grid;
@@ -275,9 +274,6 @@ main.wide {
   .hero .sub {
     margin-top: var(--mp-space-3);
     font-size: var(--mp-font-md);
-  }
-  .chat-column {
-    max-width: 640px;
   }
 }
 </style>

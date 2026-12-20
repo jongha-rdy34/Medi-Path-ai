@@ -129,9 +129,6 @@ h2:focus {
   .name {
     font-size: 15px;
   }
-  .desc {
-    font-size: 12px;
-  }
 }
 /* 320px phones: two cards of ~138px still fit the longest name (정신건강의학과) on one line. */
 @media (max-width: 400px) {
