@@ -111,7 +111,7 @@ function loadSdk(key: string): Promise<KakaoMaps> {
 const PIN = 'display:flex;flex-direction:column;align-items:center;padding:4px;border:0;background:none;cursor:pointer'
 const DOT =
   'min-width:26px;height:26px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#1e6b66;color:#fff;' +
-  'font:800 12px/1 'Noto Sans KR',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;' +
+  'font:800 12px/1 "Noto Sans KR",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;' +
   'box-shadow:0 2px 6px rgba(15,23,42,.25)'
 const DOT_ON = ';background:#164e4a;transform:scale(1.2);box-shadow:0 0 0 5px rgba(30,107,102,.28)'
 
