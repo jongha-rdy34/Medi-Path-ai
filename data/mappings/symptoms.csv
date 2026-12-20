@@ -90,7 +90,7 @@ weakness_of_one_body_side,한쪽 몸 힘 빠짐,편마비|한쪽 팔다리에 �
 loss_of_smell,후각 상실,냄새를 못 맡음
 bladder_discomfort,방광 불편감,방광이 불편함
 foul_smell_of_urine,소변 악취,소변 냄새가 심함
-continuous_feel_of_urine,잔뇨감,소변을 봐도 시원하지 않음|자꾸 소변이 마려움
+continuous_feel_of_urine,잔뇨감,소변을 봐도 시원하지 않음|자꾸 소변이 마려움|화장실을 자주 감|빈뇨
 passage_of_gases,방귀가 잦음,가스가 많이 참
 internal_itching,몸속 가려움,
 toxic_look_typhos,몹시 아파 보이는 얼굴,
@@ -104,7 +104,7 @@ abnormal_menstruation,월경 이상,생리 불순
 dischromic_patches,피부 변색 반점,피부색이 얼룩덜룩함
 watering_from_eyes,눈물 흘림,눈물이 남
 increased_appetite,식욕 증가,
-polyuria,다뇨,소변을 자주 많이 봄
+polyuria,다뇨,소변량이 많음|소변을 많이 봄|물을 많이 마시고 소변을 많이 봄
 family_history,가족력,
 mucoid_sputum,점액성 가래,끈적한 가래
 rusty_sputum,녹슨 색 가래,갈색 가래
