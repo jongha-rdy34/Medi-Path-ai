@@ -19,6 +19,8 @@ class Extracted:
     # symptom_id -> evidence span (ml-service 0.6.0). In memory only; not part of the symptoms.
     evidence: dict[str, str] = field(default_factory=dict)
     model: str = ""  # the model that answered (consult log)
+    # Question topics the message already answered (ml-service 0.7.0): codes only, this turn only.
+    answered: list[str] = field(default_factory=list)
 
 
 class StubLLMClient:
@@ -50,7 +52,9 @@ class StubLLMClient:
         found = [sid for kw, sid in self.KEYWORDS.items() if kw in text]
         return Extracted(symptoms=[{"symptom_id": s} for s in dict.fromkeys(found)], model="stub")
 
-    def next_questions(self, symptom_ids: list[str]) -> list[dict]:
+    def next_questions(
+        self, symptom_ids: list[str], answered: list[str] | None = None
+    ) -> list[dict]:
         return [
             {
                 "question_id": "q1",

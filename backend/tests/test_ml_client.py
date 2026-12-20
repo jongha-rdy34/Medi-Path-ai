@@ -133,3 +133,31 @@ def test_evidence_is_kept_apart_from_the_symptoms(server):
         {"symptom_id": "high_fever"},
     ]
     assert extracted.evidence == {"cough": "기침이 심해요"}
+
+
+def test_answered_topics_go_from_extract_to_questions(server):
+    """ml-service 0.7.0: topics the message already answered (codes only) are passed on, so the
+    questions skip them (v1.1.0 P0). Old responses without the field still parse."""
+    url, handler, seen = server
+    assert HttpLLMClient(url).extract_symptoms("기침").answered == []
+    handler.routes["/llm/extract"] = (
+        200,
+        {
+            "symptoms": [{"symptom_id": "cough"}],
+            "answered": ["onset", "location"],
+            "emergency_suspected": False,
+            "emergency_reason": None,
+            "model": "m",
+        },
+    )
+
+    extracted = HttpLLMClient(url).extract_symptoms("어제부터 오른쪽 가슴 쪽 기침")
+    HttpLLMClient(url).next_questions(["cough"], extracted.answered)
+    HttpLLMClient(url).next_questions(["cough"])
+
+    assert extracted.answered == ["onset", "location"]
+    bodies = [body for path, body in seen if path == "/llm/questions"]
+    assert bodies == [
+        {"symptom_ids": ["cough"], "answered": ["onset", "location"]},
+        {"symptom_ids": ["cough"]},
+    ]

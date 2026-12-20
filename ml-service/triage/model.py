@@ -42,6 +42,29 @@ class TriageModel:
             (str(self.estimator.classes_[i]), float(round(proba[i], 6))) for i in order
         ], unknown
 
+    def companion_symptoms(self, symptom_ids: list[str], top: int = 3, n: int = 6) -> list[str]:
+        """Symptoms worth asking about next (TS_2, v1.1.0): for the `top` most likely diseases,
+        their most positive-weighted features that are not present yet, taken in turn so each
+        candidate gets asked about. Symptom ids only; risk factors are never in `features`."""
+        present = set(symptom_ids)
+        ranked, _ = self.predict(symptom_ids, top)
+        classes = list(self.estimator.classes_)
+        queues = []
+        for disease, _ in ranked:
+            row = self.estimator.coef_[classes.index(disease)]
+            order = np.argsort(-row, kind="stable")
+            queues.append(
+                [self.features[i] for i in order if row[i] > 0 and self.features[i] not in present]
+            )
+        out: list[str] = []
+        while len(out) < n and any(queues):
+            for q in queues:
+                while q and q[0] in out:
+                    q.pop(0)
+                if q and len(out) < n:
+                    out.append(q.pop(0))
+        return out
+
     def save(self, directory: Path) -> Path:
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{self.version}.joblib"

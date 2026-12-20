@@ -59,6 +59,20 @@ def drop_dont_know_answers(text: str) -> str:
     return text if len(kept) == len(parts) else " / ".join(kept)
 
 
+# Question topics the message already answered (v1.1.0, Claude feedback 2-2). Codes only: the
+# question call learns what not to ask again without seeing any user text.
+ANSWERED_TOPICS = {"onset": "시작 시점", "location": "부위", "severity": "정도"}
+
+
+def sanitize_answered(items) -> list[str]:
+    """Known topic codes, each once, in the given order; anything else is dropped."""
+    out: list[str] = []
+    for t in items if isinstance(items, list) else []:
+        if isinstance(t, str) and t in ANSWERED_TOPICS and t not in out:
+            out.append(t)
+    return out
+
+
 @dataclass(frozen=True)
 class Symptom:
     symptom_id: str
@@ -80,12 +94,18 @@ class Extraction:
     raw: dict = field(default_factory=dict)
     # Symptoms left out because their evidence was missing or not in the input: cause -> count.
     dropped: dict = field(default_factory=dict)
+    answered: list[str] = field(default_factory=list)  # ANSWERED_TOPICS codes
 
 
 class LLMProvider(Protocol):
     def extract_symptoms(self, text: str) -> Extraction: ...
 
-    def next_questions(self, symptom_ids: list[str]) -> list[dict]: ...
+    def next_questions(
+        self,
+        symptom_ids: list[str],
+        answered: list[str] | None = None,
+        companions: list[str] | None = None,
+    ) -> list[dict]: ...
 
     def explain(
         self,
@@ -106,6 +126,25 @@ def load_symptom_dictionary(path: Path = SYMPTOMS_CSV) -> dict[str, str]:
             synonyms = [s for s in r["synonyms_ko"].split("|") if s]
             out[r["symptom_id"]] = r["name_ko"] + (f" ({', '.join(synonyms)})" if synonyms else "")
         return out
+
+
+# TS_3 (v1.1.0): plain drowsiness ("너무 졸려요") was extracted as altered_sensorium and sent the
+# user to 119. A consciousness symptom whose evidence only says sleepy or tired becomes lethargy.
+# Any sign of not waking, not responding or confusion keeps it (the emergency rule still fires):
+# when in doubt, it stays an emergency (SPEC section 1: over-warning beats missing one).
+CONSCIOUSNESS_IDS = ("altered_sensorium", "coma")
+DROWSY_ONLY = re.compile(r"졸|잠이\s*(?:와|오|쏟아|많)|피곤|나른")
+NOT_ONLY_DROWSY = re.compile(
+    r"깨워|깨도|깨지|반응|의식|정신|혼미|횡설|헛소리|못\s*알아|못\s*일어|안\s*일어|기절|쓰러|대답|멍하|축\s*늘어"
+)
+
+
+def _is_plain_drowsiness(sid: str, evidence: str) -> bool:
+    return (
+        sid in CONSCIOUSNESS_IDS
+        and bool(DROWSY_ONLY.search(evidence))
+        and not NOT_ONLY_DROWSY.search(evidence)
+    )
 
 
 def _squash(text: str) -> str:
@@ -143,6 +182,11 @@ def sanitize_symptoms(
                 log.info("symptom_dropped cause=%s", cause)
                 if dropped is not None:
                     dropped[cause] = dropped.get(cause, 0) + 1
+                continue
+        if _is_plain_drowsiness(sid, evidence) and "lethargy" in allowed:
+            log.info("symptom_relabelled cause=plain_drowsiness")
+            sid = "lethargy"
+            if sid in seen:
                 continue
         seen.add(sid)
         severity = item.get("severity") if item.get("severity") in SEVERITIES else None
