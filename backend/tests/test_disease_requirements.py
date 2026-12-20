@@ -110,3 +110,13 @@ def test_red_flag_symptoms_still_show_the_serious_disease(monkeypatch):
     result = result_for(monkeypatch, [{"symptom_id": s} for s in ids], ranked)
 
     assert top(result)[0] == "paralysis_brain_hemorrhage"
+
+
+def test_fallback_when_only_hidden_diseases_are_left(monkeypatch):
+    """Sensitive diseases are hidden on screen, so they cannot be all that is left."""
+    ranked = [("hepatitis_b", 0.5), ("cervical_spondylosis", 0.3), ("dengue", 0.1)]
+    ids = ("yellowish_skin", "back_pain")
+
+    result = result_for(monkeypatch, [{"symptom_id": s} for s in ids], ranked)
+
+    assert top(result) == ["cervical_spondylosis", "dengue"]
