@@ -170,5 +170,18 @@ describe('triage store', () => {
     expect(store.stage).toBe('result')
     expect(calls).toBe(2)
   })
-})
 
+  it('opens the realtime ER page from home and leaves it again (2026-12-21)', () => {
+    const store = useTriageStore()
+
+    store.openEmergencyRooms()
+    expect(store.stage).toBe('emergency')
+
+    store.leaveEmergencyRooms()
+    expect(store.stage).toBe('chat')
+
+    store.openEmergencyRooms()
+    store.reset()
+    expect(store.stage).toBe('chat')
+  })
+})

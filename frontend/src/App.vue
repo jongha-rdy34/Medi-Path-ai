@@ -8,6 +8,7 @@ import GuideCard from './components/GuideCard.vue'
 import MedicalDisclaimer from './components/MedicalDisclaimer.vue'
 import ResultView from './components/ResultView.vue'
 import SymptomChat from './components/SymptomChat.vue'
+import EmergencyRoomsPage from './features/hospitals/EmergencyRoomsPage.vue'
 import LocationChip from './features/hospitals/LocationChip.vue'
 import NearbyMapCard from './features/hospitals/NearbyMapCard.vue'
 import { useTriageStore } from './stores/triage'
@@ -18,7 +19,9 @@ const store = useTriageStore()
 // department view keep the narrow reading column.
 const home = computed(() => store.stage === 'chat' && store.chat.length === 0)
 // The department and result views keep the home width, so the page does not narrow between them.
-const wide = computed(() => home.value || store.stage === 'department' || store.stage === 'result')
+const wide = computed(
+  () => home.value || store.stage === 'department' || store.stage === 'result' || store.stage === 'emergency',
+)
 
 // "진료과 골라 병원 찾기" on the map card: the hospital search needs a department, so go there.
 async function toDepartments() {
@@ -37,10 +40,18 @@ function pickDepartment(code: string) {
   window.scrollTo?.(0, 0)
 }
 
+// "실시간 응급실" on the first screen: one history entry, like the department view.
+function openEmergencyRooms() {
+  store.openEmergencyRooms()
+  if (store.stage !== 'emergency') return
+  history.pushState({ view: 'emergency' }, '')
+  window.scrollTo?.(0, 0)
+}
+
 // Logo: back to the first screen. The department view is a history entry, so leave it the way
 // the back button does; otherwise clear the conversation or result.
 function goHome() {
-  if (store.stage === 'department') history.back()
+  if (store.stage === 'department' || store.stage === 'emergency') history.back()
   else store.reset()
   window.scrollTo?.(0, 0)
 }
@@ -52,7 +63,9 @@ function goBack() {
 function onPopState(event: PopStateEvent) {
   const state = event.state as { view?: string; code?: string } | null
   if (state?.view === 'department' && state.code) store.pickDepartment(state.code)
+  else if (state?.view === 'emergency') store.openEmergencyRooms()
   else if (store.stage === 'department') store.leaveDepartment()
+  else if (store.stage === 'emergency') store.leaveEmergencyRooms()
 }
 
 onMounted(() => window.addEventListener('popstate', onPopState))
@@ -89,6 +102,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
       :department="store.department"
       @back="goBack"
     />
+    <EmergencyRoomsPage v-else-if="store.stage === 'emergency'" @back="goBack" />
     <template v-else-if="store.stage === 'result' && store.result">
       <ResultView :result="store.result" />
       <button type="button" class="mp-button mp-button--secondary restart" @click="store.reset()">처음부터 다시</button>
@@ -103,7 +117,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
         <SymptomChat />
       </div>
       <template v-if="home">
-        <DepartmentQuickPick @pick="pickDepartment" />
+        <DepartmentQuickPick @pick="pickDepartment" @emergency="openEmergencyRooms" />
         <div class="cards">
           <NearbyMapCard @find="toDepartments" />
           <GuideCard />

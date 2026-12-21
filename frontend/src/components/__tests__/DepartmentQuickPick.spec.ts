@@ -69,4 +69,17 @@ describe('department lists', () => {
       expect(all.map((d) => d.code)).not.toContain(code)
     }
   })
+
+  it('opens the realtime ER page from its own card before the departments', async () => {
+    const w = mount(DepartmentQuickPick)
+    const er = w.find('[data-test="er-entry"]')
+
+    expect(er.text()).toContain('실시간 응급실')
+    expect(er.text()).toContain('응급실 보기')
+    expect(w.find('.departments > li:first-child [data-test="er-entry"]').exists()).toBe(true)
+    await er.trigger('click')
+
+    expect(w.emitted('emergency')).toHaveLength(1)
+    expect(w.emitted('pick')).toBeUndefined()
+  })
 })
