@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // "실시간 응급실" from the first screen (design 2026-12-21): the nearby ER finder without a symptom
 // analysis. 119 comes first; when the bed data cannot be shown (the finder hides itself on 503),
-// the page says where to look instead of going blank.
+// the page says where to look instead of going blank. Kept next to DepartmentHospitals.vue: the
+// pages live in components/, the ER finder they show lives in features/hospitals/.
 import { ref } from 'vue'
 
-import NearbyEmergencyRooms from './NearbyEmergencyRooms.vue'
+import NearbyEmergencyRooms from '../features/hospitals/NearbyEmergencyRooms.vue'
 
 defineEmits<{ back: [] }>()
 const unavailable = ref(false)
