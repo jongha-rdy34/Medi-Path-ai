@@ -18,6 +18,9 @@ import { createMapView, findPlace, type LatLng, type MapView } from './kakaoMap'
 import { useMyLocation } from './myLocation'
 import type { EmergencyRoom, EmergencyRoomSearchResponse } from './types'
 
+/** 'hidden': the source cannot be shown (503), so a page that is only this box can say so. */
+const emit = defineEmits<{ hidden: [] }>()
+
 const RADII = [5000, 10000, 20000]
 const LIMIT = 30 // filters and the beds sort work on what came back, so ask for more than we show at once
 const CALL_119 = '위급하면 바로 119에 전화하세요.'
@@ -87,6 +90,11 @@ function emptyText(): string {
   return `${formatDistance(radius.value)} 안에서 응급실을 찾지 못했어요. 반경을 넓혀 보세요. ${CALL_119}`
 }
 
+function hide() {
+  state.value = 'hidden'
+  emit('hidden')
+}
+
 function drawPins() {
   map?.setPlaces(
     items.value.map((r) => ({
@@ -123,7 +131,7 @@ async function search() {
   } catch (e) {
     if ((e as Error).name === 'AbortError') return
     if (e instanceof HospitalSearchError && e.code === UNAVAILABLE) {
-      state.value = 'hidden'
+      hide()
       return
     }
     data.value = null
@@ -237,7 +245,7 @@ watch(radius, (r) => {
 onMounted(async () => {
   phoneQuery?.addEventListener?.('change', onPhoneChange)
   if (!(await hasData())) {
-    state.value = 'hidden'
+    hide()
     return
   }
   state.value = 'ready'

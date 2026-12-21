@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // One emergency room in the ER finder's list and in its phone sheet (design 2026-12-21): rank in
 // the bed-status colour, distance, name, the bed box, level and when the hospital entered the
-// numbers, address, available equipment, and the ER phone and route links.
+// numbers, address, a row of tiles (pediatric beds, equipment), and the ER phone (with its
+// number, so it is clear where the call goes) and route links.
 import { computed } from 'vue'
 
 import { BED_COLORS, bedBox } from './emergency'
@@ -25,8 +26,24 @@ const EQUIPMENT: [keyof EmergencyRoom['equipment'], string][] = [
 const box = computed(() => bedBox(props.room))
 const color = computed(() => BED_COLORS[box.value.tone])
 const phone = computed(() => props.room.er_phone ?? props.room.phone)
-const equipment = computed(() => EQUIPMENT.filter(([k]) => props.room.equipment[k] === true).map(([, n]) => n))
-const pediatric = computed(() => props.room.beds.pediatric_available ?? 0)
+// Design A (2026-12-21): one row of tiles under the address. Today the contract (0.8.1) has the
+// pediatric ER beds and the equipment; more bed kinds (분만실, 격리) join this row when it grows.
+type Tile = { label: string; value: string; tone: 'yes' | 'no' | 'na' }
+const tiles = computed<Tile[]>(() => {
+  const kids = props.room.beds.pediatric_available
+  const pediatric: Tile = {
+    label: '응급실 소아',
+    value: kids === null ? '–' : String(Math.max(kids, 0)),
+    tone: kids === null ? 'na' : kids > 0 ? 'yes' : 'no',
+  }
+  return [
+    pediatric,
+    ...EQUIPMENT.map(([k, label]): Tile => {
+      const v = props.room.equipment[k]
+      return { label, value: v === null ? '–' : v ? '가능' : '불가', tone: v === null ? 'na' : v ? 'yes' : 'no' }
+    }),
+  ]
+})
 const meta = computed(() =>
   [props.room.level, props.room.updated_at ? `${formatTime(props.room.updated_at)} 입력` : null]
     .filter(Boolean)
@@ -50,13 +67,16 @@ const meta = computed(() =>
       </div>
       <p v-if="meta" class="meta">{{ meta }}</p>
       <p class="addr">{{ room.address }}</p>
-      <ul v-if="equipment.length || pediatric > 0" class="chips" data-test="er-equipment">
-        <li v-if="pediatric > 0" class="kid">소아 병상 {{ pediatric }}</li>
-        <li v-for="e in equipment" :key="e">{{ e }}</li>
+      <ul class="tiles" aria-label="소아 병상과 장비" data-test="er-equipment">
+        <li v-for="t in tiles" :key="t.label" :class="['tile', t.tone]" data-test="er-tile">
+          <small>{{ t.label }}</small>
+          <b>{{ t.value }}</b>
+        </li>
       </ul>
       <div class="actions">
         <a v-if="phone" class="call" :href="`tel:${phone}`" data-test="er-call" @click.stop>
-          응급실 전화<span v-if="!inSheet">&nbsp;{{ phone }}</span>
+          <span>응급실 전화</span>
+          <span class="num">{{ phone }}</span>
         </a>
         <a
           class="route"
@@ -167,25 +187,43 @@ h3 {
 .addr {
   color: var(--mp-gray-700);
 }
-.chips {
+.tiles {
   list-style: none;
-  margin: var(--mp-space-2) 0 0;
+  margin: var(--mp-space-3) 0 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
-.chips li {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #eef2ff;
-  color: #3730a3;
-  font-size: 12px;
-  font-weight: 700;
+.tile {
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
-.chips .kid {
-  background: #fff1e6;
-  color: #c2410c;
+.tile small {
+  font-size: 11px;
+  color: var(--mp-gray-700);
+  white-space: nowrap;
+}
+.tile b {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.tile.yes {
+  background: #e7f6ec;
+  color: #15803d;
+}
+.tile.no {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.tile.na {
+  background: #f1f5f9;
+  color: #94a3b8;
 }
 .actions {
   display: flex;
@@ -205,6 +243,7 @@ h3 {
   align-items: center;
 }
 .call {
+  gap: 6px;
   white-space: nowrap;
   background: var(--mp-color-danger);
   color: var(--mp-color-on-danger);
@@ -214,10 +253,19 @@ h3 {
   color: var(--mp-color-text);
   font-weight: 700;
 }
+.num {
+  font-weight: 600;
+}
 .in-sheet .call {
   flex: 1.4;
+  flex-direction: column;
   justify-content: center;
-  min-height: 48px;
+  gap: 0;
+  min-height: 52px;
+  line-height: 1.2;
+}
+.in-sheet .num {
+  font-size: var(--mp-font-xs);
 }
 .in-sheet .route {
   flex: 1;
