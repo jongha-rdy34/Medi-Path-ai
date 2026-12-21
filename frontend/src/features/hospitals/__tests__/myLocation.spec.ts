@@ -147,4 +147,12 @@ describe('useMyLocation', () => {
 
     expect(state.label).toBe('부산 해운대구')
   })
+
+  it('keeps a typed place with its own name, without a region lookup', () => {
+    const { state, setPlace } = useMyLocation()
+    setPlace({ lat: 37.5665, lng: 126.978 }, '서울 중구 세종대로 110')
+    expect(state.source).toBe('address')
+    expect(state.label).toBe('서울 중구 세종대로 110')
+    expect(regionOf).not.toHaveBeenCalled()
+  })
 })

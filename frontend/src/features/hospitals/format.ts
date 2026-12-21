@@ -36,7 +36,7 @@ export type BadgeTone = 'open' | 'closed' | 'unknown'
 
 export function openBadge(isOpen: boolean | null): { label: string; tone: BadgeTone } {
   if (isOpen === null) return { label: '시간 정보 없음', tone: 'unknown' }
-  return isOpen ? { label: '진료 중', tone: 'open' } : { label: '진료 종료', tone: 'closed' }
+  return isOpen ? { label: '현재 진료 가능', tone: 'open' } : { label: '진료 종료', tone: 'closed' }
 }
 
 const WEEKDAY: Record<string, Day> = { Mon: 'mon', Tue: 'tue', Wed: 'wed', Thu: 'thu', Fri: 'fri', Sat: 'sat', Sun: 'sun' }

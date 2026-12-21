@@ -29,7 +29,9 @@ vi.mock('../kakaoMap', () => ({
     return fakeMap
   }),
   regionOf: vi.fn<() => Promise<{ sido: string; sigungu: string }>>(async () => ({ sido: '서울특별시', sigungu: '서초구' })),
+  findPlace: vi.fn<(q: string) => Promise<{ location: LatLng; label: string } | null>>(),
 }))
+import { findPlace } from '../kakaoMap'
 
 function response(over: Partial<HospitalSearchResponse> = {}): HospitalSearchResponse {
   return {
@@ -101,8 +103,8 @@ function lastQuery(): URLSearchParams {
   return new URL(url, 'http://test').searchParams
 }
 
-async function mountFinder(department = '01', mapFirst = false) {
-  const w = mount(HospitalFinder, { props: { department, mapFirst } })
+async function mountFinder(department = '01') {
+  const w = mount(HospitalFinder, { props: { department, departmentName: '내과' } })
   await flushPromises()
   return w
 }
@@ -130,7 +132,8 @@ describe('HospitalFinder', () => {
     const root = w.find('[data-test="hospital-finder"]')
     expect(root.exists()).toBe(true)
     expect(root.attributes('data-department')).toBe('11')
-    expect((w.find('select[name="department"]').element as HTMLSelectElement).value).toBe('11')
+    // The department comes from the page (its title says it); the finder has no picker of its own.
+    expect(w.find('select[name="department"]').exists()).toBe(false)
   })
 
   it('searches around the browser location with the recommended department', async () => {
@@ -150,7 +153,7 @@ describe('HospitalFinder', () => {
     expect(items).toHaveLength(2)
     expect(items[0]?.text()).toContain('케이내과의원')
     expect(items[0]?.text()).toContain('216m')
-    expect(items[0]?.text()).toContain('진료 중')
+    expect(items[0]?.text()).toContain('현재 진료 가능')
     expect(items[1]?.text()).toContain('1.5km')
     expect(items[1]?.text()).toContain('야간')
     expect(fakeMap.setHospitals).toHaveBeenCalled()
@@ -192,13 +195,9 @@ describe('HospitalFinder', () => {
     expect(lastQuery().get(param)).toBe('true')
   })
 
-  it('lets the user change the department and radius', async () => {
+  it('lets the user change the radius', async () => {
     geolocation('ok')
     const w = await mountFinder()
-
-    await w.find('select[name="department"]').setValue('11')
-    await flushPromises()
-    expect(lastQuery().get('department')).toBe('11')
 
     await w.find('input[name="radius"][value="5000"]').setValue(true)
     await flushPromises()
@@ -226,7 +225,7 @@ describe('HospitalFinder', () => {
     await flushPromises()
 
     expect(lastQuery().get('lat')).toBe('37.5')
-    expect(w.find('[data-test="location-message"]').text()).toContain('지도에서 고른 위치')
+    expect(w.find('[data-test="location-bar"]').text()).toContain('지도에서 고른 위치')
   })
 
   it('works as a list when the map cannot load (no Kakao key)', async () => {
@@ -370,10 +369,10 @@ describe('HospitalFinder on a phone (map first, bottom sheet)', () => {
 
   it('shows the map with a count, then the card of the pin the user pressed', async () => {
     geolocation('ok')
-    const w = await mountFinder('01', true)
+    const w = await mountFinder()
 
     expect(w.find('[data-test="hospital-finder"]').classes()).toContain('phone')
-    expect(w.find('[data-test="sheet"]').text()).toContain('주변 병원 2곳')
+    expect(w.find('[data-test="sheet"]').text()).toContain('내과 2곳')
     expect(w.find('[data-test="sheet-card"]').exists()).toBe(false)
 
     fakeMap.setHospitals.mock.lastCall![1]('A2')
@@ -389,7 +388,7 @@ describe('HospitalFinder on a phone (map first, bottom sheet)', () => {
 
   it('opens the list from the sheet and picks from it', async () => {
     geolocation('ok')
-    const w = await mountFinder('01', true)
+    const w = await mountFinder()
 
     await w.find('[data-test="sheet-list-toggle"]').trigger('click')
     const rows = w.findAll('[data-test="sheet-row"]')
@@ -400,10 +399,86 @@ describe('HospitalFinder on a phone (map first, bottom sheet)', () => {
     expect(fakeMap.focus).toHaveBeenCalledWith('A1')
   })
 
-  it('stays a stacked block inside the result screen', async () => {
+
+  it('keeps the sheet inside the finder box, not over the page', async () => {
     geolocation('ok')
-    const w = await mountFinder('01', false)
-    expect(w.find('[data-test="sheet"]').exists()).toBe(false)
-    expect(w.findAll('[data-test="hospital"]')).toHaveLength(2)
+    const w = await mountFinder()
+    const sheet = w.find('[data-test="sheet"]')
+    expect(w.find('.map-box').element.contains(sheet.element)).toBe(true)
+  })
+})
+
+describe('HospitalFinder location bar (design 2026-12-21)', () => {
+  it('shows where the search is centred and how it was set', async () => {
+    geolocation('ok')
+    const w = await mountFinder()
+
+    const bar = w.find('[data-test="location-bar"]')
+    expect(bar.text()).toContain('현재 위치')
+    expect(bar.text()).toContain('서울 서초구')
+  })
+
+  it('moves the search to an address the user types', async () => {
+    geolocation('ok')
+    vi.mocked(findPlace).mockResolvedValue({ location: { lat: 37.5665, lng: 126.978 }, label: '서울 중구 세종대로 110' })
+    const w = await mountFinder()
+
+    await w.find('[data-test="place-input"]').setValue('서울시청')
+    await w.find('[data-test="place-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(findPlace).toHaveBeenCalledWith('서울시청')
+    expect(lastQuery().get('lat')).toBe('37.5665')
+    expect(w.find('[data-test="location-bar"]').text()).toContain('서울 중구 세종대로 110')
+    expect(w.find('[data-test="location-bar"]').text()).toContain('직접 설정')
+  })
+
+  it('says so when the address is not found, and keeps the search', async () => {
+    geolocation('ok')
+    vi.mocked(findPlace).mockResolvedValue(null)
+    const w = await mountFinder()
+
+    await w.find('[data-test="place-input"]').setValue('없는주소123')
+    await w.find('[data-test="place-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(w.find('[data-test="place-message"]').text()).toContain('찾지 못했어요')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('goes back to the browser location from the bar', async () => {
+    const ask = geolocation('ok')
+    const w = await mountFinder()
+
+    await w.find('[data-test="use-gps"]').trigger('click')
+    await flushPromises()
+
+    expect(ask).toHaveBeenCalledTimes(2)
+  })
+
+  it('can list open hospitals first', async () => {
+    geolocation('ok')
+    replyWith(
+      response({
+        items: [
+          { ...response().items[0]!, hospital_id: 'X1', name: '닫힌의원', is_open_now: false },
+          { ...response().items[1]!, hospital_id: 'X2', name: '열린의원', is_open_now: true },
+        ],
+      }),
+    )
+    const w = await mountFinder()
+    expect(w.findAll('[data-test="hospital"]')[0]?.text()).toContain('닫힌의원')
+
+    await w.find('select[name="sort"]').setValue('open')
+    expect(w.findAll('[data-test="hospital"]')[0]?.text()).toContain('열린의원')
+  })
+
+  it('shows each status as an icon with words', async () => {
+    geolocation('ok')
+    const w = await mountFinder()
+    const second = w.findAll('[data-test="hospital"]')[1]!
+    const labels = second.findAll('[data-test="status"]').map((e) => e.text())
+    expect(labels).toContain('야간 진료')
+    expect(second.find('[data-test="status"] svg').attributes('aria-hidden')).toBe('true')
   })
 })
