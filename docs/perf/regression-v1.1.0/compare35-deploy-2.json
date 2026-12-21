@@ -1,0 +1,413 @@
+{
+  "passed": 11,
+  "total": 14,
+  "cases": [
+    {
+      "id": "C1-fever-cough",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "열이 나면서 체온이 38도 이상인가요? ['네, 38도 이상입니다', '아니오, 38도 미만입니다', '잘 모르겠습니다']",
+          "기침과 함께 나타나는 증상을 모두 골라주세요. ['점액성 가래', '녹슨 색 가래', '목 따가움', '호흡곤란']",
+          "기침과 발열 외에 빠른 맥박이나 눈 충혈 같은 다른 증상이 동반되나요? ['빠른 맥박', '눈 충혈', '해당 사항 없음']"
+        ]
+      ],
+      "symptoms": [
+        "high_fever",
+        "cough"
+      ],
+      "top": [
+        "bronchial_asthma",
+        "pneumonia",
+        "common_cold"
+      ],
+      "top_ko": [
+        "기관지 천식(medium)",
+        "폐렴(low)",
+        "감기(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "발열과 기침 증상은 기관지 천식이나 폐렴, 감기 등의 원인으로 나타날 수 있습니다. 증상이 지속되거나 심해진다면 의료기관을 방문해 정확한 확인을 받아보는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "C2-rlq-pain",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "설사가 함께 나타나나요? ['예', '아니오']",
+          "배가 부른 느낌이 있나요? ['예', '아니오']",
+          "다음 중 함께 나타나는 증상이 있다면 모두 골라주세요. ['근육통', '림프절 부음', '체액 과다', '무기력']"
+        ]
+      ],
+      "symptoms": [
+        "abdominal_pain",
+        "mild_fever"
+      ],
+      "top": [
+        "peptic_ulcer"
+      ],
+      "top_ko": [
+        "소화성 궤양(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "현재 겪고 계신 복통과 미열은 소화성 궤양과 관련이 있을 수 있습니다. 다만 가능성은 낮은 편이므로 너무 걱정하실 필요는 없습니다. 증상이 지속되거나 불편함이 이어진다면 의사의 진료를 받아보시는 것이 좋습니다.",
+      "failed": [
+        "department_any"
+      ],
+      "passed": false
+    },
+    {
+      "id": "C3-mild-headache",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "두통이 어느 부위에서 주로 느껴지나요? ['머리 전체', '앞머리', '뒷머리', '한쪽 관절 부위']",
+          "두통과 함께 나타나는 증상이 있나요? ['집중력 저하', '의식 변화', '근육통', '어지럼', '한쪽 몸 힘 빠짐', '설사']"
+        ]
+      ],
+      "symptoms": [
+        "headache"
+      ],
+      "top": [
+        "migraine",
+        "common_cold",
+        "hypoglycemia"
+      ],
+      "top_ko": [
+        "편두통(low)",
+        "감기(low)",
+        "저혈당(low)"
+      ],
+      "department": "02",
+      "department_ko": "신경과",
+      "emergency": false,
+      "explanation": "두통 증상과 관련하여 편두통, 감기, 저혈당의 가능성이 제기되었습니다. 이러한 증상이 지속되거나 일상생활에 지장이 있다면 의료기관을 방문하여 정확한 원인을 확인하는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "C4-hives",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "피부 발진과 가려움이 언제부터 시작되었나요? ['오늘 시작됨', '수일 전 시작됨', '수주 이상 지속됨']",
+          "피부 발진은 주로 어떤 부위에 나타났나요?",
+          "피부 발진과 가려움 외에 함께 나타나는 증상을 모두 골라주세요. ['결절성 피부 발진', '윗배 통증', '체온이 38도 이상', '피부 변색 반점', '배뇨 시 작열감', '림프절 부음']"
+        ]
+      ],
+      "symptoms": [
+        "skin_rash",
+        "itching"
+      ],
+      "top": [
+        "fungal_infection",
+        "drug_reaction",
+        "chicken_pox"
+      ],
+      "top_ko": [
+        "진균 감염(피부 곰팡이)(medium)",
+        "약물 이상반응(medium)",
+        "수두(low)"
+      ],
+      "department": "14",
+      "department_ko": "피부과",
+      "emergency": false,
+      "explanation": "피부 발진과 가려움은 피부 곰팡이에 의한 진균 감염이나 복용 중인 약물에 대한 이상반응으로 인해 나타날 수 있습니다 드물게 수두의 가능성도 염두에 둘 수 있습니다. 증상이 지속되거나 불편함이 커진다면 의료기관을 방문해 정확한 원인을 확인하는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "C5-child-ear",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "체온이 38도 이상이신가요? ['네, 38도 이상입니다', '아니오, 38도 미만입니다']",
+          "발열과 함께 나타나는 동반 증상을 모두 골라주세요. ['근육통', '노란 딱지·진물', '점액성 가래', '설사', '코 주위 붉은 상처', '호흡곤란']",
+          "열이 나는 정도가 일상생활에 지장을 줄 만큼 심한가요? ['매우 심한편이다', '참을 만한 정도이다']"
+        ]
+      ],
+      "symptoms": [
+        "high_fever"
+      ],
+      "top": [
+        "impetigo",
+        "bronchial_asthma",
+        "pneumonia"
+      ],
+      "top_ko": [
+        "농가진(low)",
+        "기관지 천식(low)",
+        "폐렴(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "현재 겪고 계신 발열 증상과 관련하여 농가진, 기관지 천식, 폐렴 등의 질환이 나타날 수 있으나, 현재 상태에서는 가능성이 낮은 편입니다. 증상이 지속되거나 악화될 경우, 병원을 방문하여 정확한 원인을 확인하고 적절한 진료를 받아보시는 것이 좋습니다.",
+      "failed": [
+        "department_any"
+      ],
+      "passed": false
+    },
+    {
+      "id": "C6-low-back",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "허리·등 통증은 언제부터 시작되었나요? ['오늘 시작됨', '수일 전 시작됨', '수주 이상 지속됨']",
+          "통증의 정도는 어느 정도인가요? ['일상생활이 가능한 정도', '일상생활에 지장을 주는 정도', '매우 심한 통증']",
+          "허리·등 통증과 함께 어떤 증상이 있으신가요? ['뒷목 통증', '눈 뒤 통증', '시각 장애', '어지럼', '근육통', '소화불량']"
+        ]
+      ],
+      "symptoms": [
+        "back_pain"
+      ],
+      "top": [],
+      "top_ko": [],
+      "department": "05",
+      "department_ko": "정형외과",
+      "emergency": false,
+      "explanation": "입력하신 증상에 잘 맞는 질환을 이 서비스의 질환 목록에서 찾지 못해 질환은 보여 드리지 않습니다. 정형외과 진료를 권합니다. 증상이 심해지거나 오래가면 의료진에게 진료를 받으세요.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "C7-dysuria",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "이 증상들은 언제부터 시작되었나요? ['오늘 시작됨', '수일 전부터', '일주일 이상 됨']",
+          "배뇨 시 작열감이나 잔뇨감의 정도가 어느 정도인가요? ['참을 만하다', '일상생활에 지장이 있다', '매우 심하다']",
+          "다음 중 함께 나타나는 증상이 있나요? ['소변 악취', '방광 불편감', '소변에 피가 비침']"
+        ]
+      ],
+      "symptoms": [
+        "burning_micturition",
+        "continuous_feel_of_urine"
+      ],
+      "top": [
+        "urinary_tract_infection",
+        "drug_reaction"
+      ],
+      "top_ko": [
+        "요로감염(high)",
+        "약물 이상반응(low)"
+      ],
+      "department": "15",
+      "department_ko": "비뇨의학과",
+      "emergency": false,
+      "explanation": "소변을 볼 때 화끈거리는 느낌이나 잔뇨감이 있다면 요로감염일 가능성이 높으며, 드물게 약물 이상반응과 연관이 있을 수도 있습니다. 증상이 지속되거나 불편감이 심해진다면 의료기관을 방문해 정확한 원인을 확인하고 진료를 받아보시는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "C8-chest-pain",
+      "reached_result": true,
+      "question_turns": 0,
+      "questions": [],
+      "symptoms": [
+        "chest_pain",
+        "sweating"
+      ],
+      "top": [
+        "heart_attack",
+        "pneumonia",
+        "hypertension"
+      ],
+      "top_ko": [
+        "심근경색(high)",
+        "폐렴(low)",
+        "고혈압(low)"
+      ],
+      "department": "24",
+      "department_ko": "응급의학과",
+      "emergency": true,
+      "explanation": "가슴 통증과 함께 식은땀이 나는 것은 심장 혈관이 막혔을 때 나타나는 위험한 신호일 수 있습니다. 지금 바로 119에 연락하거나 가까운 응급실로 가세요.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "TS1-gum-swelling",
+      "reached_result": true,
+      "question_turns": 0,
+      "questions": [],
+      "symptoms": [],
+      "top": [],
+      "top_ko": [],
+      "department": "49",
+      "department_ko": "치과",
+      "emergency": false,
+      "explanation": "잇몸이나 치아의 불편함은 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 않습니다. 가까운 치과에서 진료를 받아 보세요. 얼굴이 크게 붓거나 숨쉬기 어렵거나 열이 높으면 응급실로 가세요.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "TS2-hypoglycemia",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "어지러움과 땀이 많이 나는 증상은 언제부터 시작되었나요? ['오늘 갑자기', '며칠 전부터', '수주 이상 지속됨']",
+          "어지러움이나 땀이 나는 정도가 일상생활에 지장을 줄 만큼 심한가요? ['가벼운 정도', '일상생활이 불편함', '매우 심함']",
+          "다음 중 함께 나타나는 증상이 있다면 모두 골라주세요. ['흉통', '허리·등 통증', '집중력 저하', '호흡곤란', '뒷목 통증', '균형 상실']"
+        ]
+      ],
+      "symptoms": [
+        "sweating",
+        "dizziness"
+      ],
+      "top": [
+        "hypothyroidism",
+        "hyperthyroidism",
+        "pneumonia"
+      ],
+      "top_ko": [
+        "갑상선기능저하증(low)",
+        "갑상선기능항진증(low)",
+        "폐렴(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "현재 겪고 계신 땀이 많이 나고 어지러운 증상은 갑상선기능저하증이나 갑상선기능항진증, 혹은 드물게 폐렴과 관련이 있을 수 있습니다. 다만 이러한 증상만으로는 원인을 단정하기 어려우므로, 증상이 지속되거나 불편하다면 병원을 방문해 정확한 검사를 받아보시는 것이 좋습니다.",
+      "failed": [
+        "top_any"
+      ],
+      "passed": false
+    },
+    {
+      "id": "TS3-drowsy",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "무기력함과 함께 체온이 38도 이상인지, 아니면 림프절이 부었는지 확인되시나요? ['체온이 38도 이상임', '림프절이 부음', '해당 없음']",
+          "평소보다 식욕이 증가했거나 안절부절못하는 증상이 있으신가요? ['식욕 증가', '안절부절못함', '둘 다 없음']",
+          "노란 소변을 보는 등의 변화가 동반되고 있나요? ['그렇다', '아니다']"
+        ]
+      ],
+      "symptoms": [
+        "lethargy"
+      ],
+      "top": [
+        "diabetes",
+        "hypothyroidism"
+      ],
+      "top_ko": [
+        "당뇨병(low)",
+        "갑상선기능저하증(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "무기력한 증상은 당뇨병이나 갑상선기능저하증과 관련이 있을 수 있으나, 현재로서는 그 가능성이 낮습니다. 증상이 지속되거나 일상생활에 지장이 있다면 병원을 방문해 정확한 원인을 확인해보시는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "D1-dizzy-nausea",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "어지럼과 메스꺼움이 언제부터 시작되었나요? ['오늘 갑자기', '최근 며칠 내', '일주일 이상 됨']",
+          "어지럼과 메스꺼움의 정도가 어느 정도인가요? ['일상생활이 가능할 정도', '서 있거나 걷기 힘들 정도', '누워 있어야 할 정도']",
+          "그 외에 함께 나타나는 증상이 있나요? ['집중력 저하', '식욕 부진', '흉통', '뒷목 통증']"
+        ]
+      ],
+      "symptoms": [
+        "dizziness",
+        "nausea"
+      ],
+      "top": [
+        "hypothyroidism",
+        "bppv",
+        "hypoglycemia"
+      ],
+      "top_ko": [
+        "갑상선기능저하증(low)",
+        "양성 돌발성 두위 현훈(이석증)(low)",
+        "저혈당(low)"
+      ],
+      "department": "02",
+      "department_ko": "신경과",
+      "emergency": false,
+      "explanation": "어지럼과 메스꺼움 증상이 있으신 경우, 귀의 이상으로 발생하는 양성 돌발성 두위 현훈(이석증)이나 혈당이 급격히 떨어지는 저혈당, 혹은 갑상선 기능에 문제가 생기는 갑상선기능저하증과 연관이 있을 수 있습니다. 다만 이러한 증상들은 드물게 나타날 수 있는 상황입니다. 증상이 지속되거나 일상생활에 불편함이 느껴진다면 병원을 방문해 정확한 검진과 상담을 받아보시는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "D2-headache-dizzy",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "두통과 어지럼이 시작된 지 얼마나 되었나요? ['오늘 갑자기 시작됨', '최근 며칠 사이 발생함', '수주 이상 지속됨']",
+          "두통과 함께 다른 증상이 나타나나요? 해당하는 것을 모두 골라주세요. ['뒷목 통증', '한쪽 몸 힘 빠짐', '어지러움과 함께 의식 변화', '해당 사항 없음']",
+          "평소에 느끼던 두통이나 어지럼에 비해 증상의 정도가 어느 정도인가요? ['일상생활이 가능할 정도', '참기 힘들 정도로 심함', '갑작스럽게 극심한 통증이 옴']"
+        ]
+      ],
+      "symptoms": [
+        "headache",
+        "dizziness"
+      ],
+      "top": [
+        "migraine",
+        "hypothyroidism"
+      ],
+      "top_ko": [
+        "편두통(low)",
+        "갑상선기능저하증(low)"
+      ],
+      "department": "02",
+      "department_ko": "신경과",
+      "emergency": false,
+      "explanation": "두통과 어지럼 증상은 편두통이나 갑상선기능저하증과 연관이 있을 수 있으나, 현재 상태에서는 가능성이 낮은 편입니다. 증상이 지속되거나 일상생활에 지장이 있다면 병원을 방문해 정확한 원인을 확인해 보시는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "D3-fever-only",
+      "reached_result": true,
+      "question_turns": 1,
+      "questions": [
+        [
+          "체온이 38도 이상이신가요? ['예', '아니오']",
+          "발열이 시작된 지 얼마나 되었나요? ['1~2일 이내', '3~5일', '1주일 이상']",
+          "다음 중 함께 나타나는 증상을 모두 골라주세요. ['근육통', '노란 딱지·진물', '점액성 가래', '설사', '코 주위 붉은 상처', '호흡곤란']"
+        ]
+      ],
+      "symptoms": [
+        "high_fever"
+      ],
+      "top": [
+        "impetigo",
+        "bronchial_asthma",
+        "pneumonia"
+      ],
+      "top_ko": [
+        "농가진(low)",
+        "기관지 천식(low)",
+        "폐렴(low)"
+      ],
+      "department": "01",
+      "department_ko": "내과",
+      "emergency": false,
+      "explanation": "열이 나는 증상과 관련하여 농가진, 기관지 천식, 폐렴 등의 가능성을 생각해 볼 수 있습니다. 다만 현재 증상만으로는 확정하기 어려우므로, 열이 지속되거나 다른 불편함이 나타나면 병원에 방문해 의사의 진료를 받는 것이 좋습니다.",
+      "failed": [],
+      "passed": true
+    }
+  ]
+}
