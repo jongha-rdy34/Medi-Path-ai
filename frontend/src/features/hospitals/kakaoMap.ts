@@ -154,10 +154,11 @@ export async function createMapView(
   const at = (p: LatLng) => new k.LatLng(p.lat, p.lng)
 
   const map = new k.Map(el, { center: at(center), level: 5 })
-  // With a mouse, the wheel scrolls the page, not the map (zoom with the +/- control instead).
-  // Touch screens keep pinch zoom.
+  // Zoom with the mouse wheel over the map and with two fingers on a phone (user, 2026-12-21:
+  // buttons alone are too slow). The map sits in a fixed-height box, so the page still scrolls
+  // outside it. With a mouse, the +/- control is there too.
+  map.setZoomable(true)
   if (window.matchMedia?.('(pointer: fine)').matches) {
-    map.setZoomable(false)
     map.addControl(new k.ZoomControl(), k.ControlPosition.RIGHT)
   }
   const blue = { strokeColor: '#1a73e8', fillColor: '#1a73e8' }
