@@ -105,6 +105,17 @@ describe('ResultView', () => {
     const html = w.html()
     expect(html.indexOf('data-test="emergency-banner"')).toBeLessThan(html.indexOf('data-test="prediction"'))
   })
+  it('on an emergency, folds the diseases into a reference under the ER finder and drops the department card', () => {
+    const w = mount(ResultView, { props: { result: emergency } })
+
+    const ref = w.find('details[data-test="emergency-reference"]')
+    expect(ref.exists()).toBe(true)
+    expect(ref.attributes('open')).toBeUndefined()
+    expect(ref.findAll('[data-test="prediction"]').length).toBe(emergency.predictions.length)
+    expect(w.find('[data-test="predictions"]').exists()).toBe(false)
+    expect(w.find('[data-test="department-card"]').exists()).toBe(false)
+  })
+
   it('hides the disease card when no symptom was found (contract 0.9.0: empty predictions)', () => {
     const none = {
       ...normal,

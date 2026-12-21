@@ -26,10 +26,24 @@ const basis = summary?.symptoms.map((s) => s.name_ko) ?? []
 <template>
   <div class="result">
     <EmergencyBanner v-if="result.emergency && result.emergency_notice" :notice="result.emergency_notice" />
+    <!-- Emergency (design 2026-12-21): 119 first, then the nearby ER finder; the diseases are only
+         a folded reference below, since the action now is 119 or the ER, not a department visit. -->
     <NearbyEmergencyRooms v-if="result.emergency" />
+    <details v-if="result.emergency && (result.predictions.length || result.explanation)" class="mp-card reference" data-test="emergency-reference">
+      <summary>참고: 가능성 있는 질환과 설명 보기</summary>
+      <ul v-if="result.predictions.length" class="predictions">
+        <li v-for="p in result.predictions" :key="p.disease_id" data-test="prediction">
+          <span class="name">{{ p.disease_name_ko }}</span>
+          <span v-if="p.likelihood" :class="['likelihood', p.likelihood]" data-test="likelihood">
+            {{ LABELS[p.likelihood] }}
+          </span>
+        </li>
+      </ul>
+      <p v-if="result.explanation" class="reference-text">{{ result.explanation }}</p>
+    </details>
 
     <DepartmentCard
-      v-if="department"
+      v-if="department && !result.emergency"
       label="권장 진료과"
       :code="department.code"
       :name="department.name_ko"
@@ -39,7 +53,7 @@ const basis = summary?.symptoms.map((s) => s.name_ko) ?? []
     />
 
     <!-- Empty when no symptom was found (contract 0.9.0): only the department is shown. -->
-    <section v-if="result.predictions.length" class="mp-card" data-test="predictions">
+    <section v-if="result.predictions.length && !result.emergency" class="mp-card" data-test="predictions">
       <h2>가능성 있는 질환</h2>
       <p v-if="result.order_adjusted" class="order-adjusted" data-test="order-adjusted">
         국내 발생 빈도를 반영해 순서를 조정했습니다.
@@ -86,6 +100,20 @@ h2 {
 }
 section p {
   margin: 0;
+}
+.reference summary {
+  cursor: pointer;
+  font-size: var(--mp-font-md);
+  font-weight: 700;
+}
+.reference .predictions {
+  margin-top: var(--mp-space-3);
+}
+.reference-text {
+  margin-top: var(--mp-space-3);
+  font-size: var(--mp-font-sm);
+  color: var(--mp-gray-700);
+  line-height: 1.6;
 }
 .predictions {
   list-style: none;

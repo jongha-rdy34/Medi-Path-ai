@@ -712,9 +712,6 @@ onBeforeUnmount(() => {
 .phone .sort {
   margin-left: 0;
 }
-.phone .sort > span {
-  display: none;
-}
 .phone .body {
   height: 520px;
 }
