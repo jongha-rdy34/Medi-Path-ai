@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Likelihood, TriageResult } from '../api/types'
+import DepartmentCard from './DepartmentCard.vue'
 import EmergencyBanner from './EmergencyBanner.vue'
 import HospitalFinder from '../features/hospitals/HospitalFinder.vue'
 import NearbyEmergencyRooms from '../features/hospitals/NearbyEmergencyRooms.vue'
@@ -14,6 +15,12 @@ const LABELS: Record<Likelihood, string> = {
   low: '가능성 낮음',
 }
 const department = props.result.recommended_departments[0]
+// Design 2026-12-21: the department card leads (summary reason and basis symptoms when the
+// contract 0.10.0 summary is there), then the diseases, then the same hospital finder as the
+// department page.
+const summary = props.result.department_summary
+const reason = summary?.reason ?? department?.reason ?? ''
+const basis = summary?.symptoms.map((s) => s.name_ko) ?? []
 </script>
 
 <template>
@@ -21,8 +28,18 @@ const department = props.result.recommended_departments[0]
     <EmergencyBanner v-if="result.emergency && result.emergency_notice" :notice="result.emergency_notice" />
     <NearbyEmergencyRooms v-if="result.emergency" />
 
+    <DepartmentCard
+      v-if="department"
+      label="권장 진료과"
+      :code="department.code"
+      :name="department.name_ko"
+      :line1="reason"
+      :line2="result.explanation"
+      :symptoms="basis"
+    />
+
     <!-- Empty when no symptom was found (contract 0.9.0): only the department is shown. -->
-    <section v-if="result.predictions.length" class="mp-card">
+    <section v-if="result.predictions.length" class="mp-card" data-test="predictions">
       <h2>가능성 있는 질환</h2>
       <p v-if="result.order_adjusted" class="order-adjusted" data-test="order-adjusted">
         국내 발생 빈도를 반영해 순서를 조정했습니다.
@@ -39,18 +56,11 @@ const department = props.result.recommended_departments[0]
       <p class="disclaimer-short" data-test="disclaimer-short">의학적 진단이 아니며 정확한 판단은 의료진에게 받아야 합니다.</p>
     </section>
 
-    <section v-if="department" class="mp-card department">
-      <h2>권장 진료과: <span class="department-name">{{ department.name_ko }}</span></h2>
-      <p>{{ department.reason }}</p>
-    </section>
-
-    <section class="mp-card">
-      <h2>설명</h2>
-      <p>{{ result.explanation }}</p>
-    </section>
-
     <!-- Emergency (decision A, 2026-11-12): no hospital list; the banner offers 119 and the e-gen ER finder. -->
-    <HospitalFinder v-if="department && !result.emergency" :department="department.code" />
+    <section v-if="department && !result.emergency" id="nearby-hospitals" class="nearby" aria-labelledby="nearby-title">
+      <h2 id="nearby-title" class="nearby-title">주변 {{ department.name_ko }}</h2>
+      <HospitalFinder :department="department.code" :department-name="department.name_ko" />
+    </section>
 
     <!-- Feedback (D): not on an emergency result, where the only action is 119 / the ER. -->
     <ResultFeedback v-if="!result.emergency" :session-id="result.session_id" />

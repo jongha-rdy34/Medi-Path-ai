@@ -43,8 +43,18 @@ interface KRegion {
   region_1depth_name: string
   region_2depth_name: string
 }
+interface KAddress {
+  x: string
+  y: string
+  address_name: string
+}
+interface KPlace extends KAddress {
+  place_name: string
+  road_address_name: string
+}
 interface KGeocoder {
   coord2RegionCode(lng: number, lat: number, cb: (result: KRegion[], status: string) => void): void
+  addressSearch(query: string, cb: (result: KAddress[], status: string) => void): void
 }
 interface KCircle extends KOverlay {
   setPosition(p: KLatLng): void
@@ -71,6 +81,7 @@ interface KakaoMaps {
   ControlPosition: { RIGHT: unknown }
   services: {
     Geocoder: new () => KGeocoder
+    Places: new () => { keywordSearch(query: string, cb: (data: KPlace[], status: string) => void): void }
     Status: { OK: string }
   }
 }
@@ -250,4 +261,36 @@ export async function createMiniMap(
       map.setCenter(at(p))
     },
   }
+}
+
+export interface FoundPlace {
+  location: LatLng
+  label: string
+}
+
+/** A place the user typed: an address first (Geocoder.addressSearch), else a building or place name
+ *  (Places.keywordSearch). Null when neither finds it. Only the query goes to Kakao; nothing is kept.
+ *  Docs: https://apis.map.kakao.com/web/documentation/#services_Geocoder_addressSearch
+ *        https://apis.map.kakao.com/web/documentation/#services_Places_keywordSearch */
+export async function findPlace(
+  query: string,
+  key: string | undefined = import.meta.env.VITE_KAKAO_MAP_JS_KEY,
+): Promise<FoundPlace | null> {
+  if (!key) throw new Error('VITE_KAKAO_MAP_JS_KEY가 설정되지 않았어요.')
+  const k = await loadSdk(key)
+  const OK = k.services.Status.OK
+  const at = (r: KAddress) => ({ lat: Number(r.y), lng: Number(r.x) })
+  const address = await new Promise<FoundPlace | null>((resolve) =>
+    new k.services.Geocoder().addressSearch(query, (result, status) => {
+      const r = status === OK ? result?.[0] : undefined
+      resolve(r ? { location: at(r), label: r.address_name } : null)
+    }),
+  )
+  if (address) return address
+  return new Promise<FoundPlace | null>((resolve) =>
+    new k.services.Places().keywordSearch(query, (data, status) => {
+      const r = status === OK ? data?.[0] : undefined
+      resolve(r ? { location: at(r), label: `${r.place_name} (${r.road_address_name || r.address_name})` } : null)
+    }),
+  )
 }

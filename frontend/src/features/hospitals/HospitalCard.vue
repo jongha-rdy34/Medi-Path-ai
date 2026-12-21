@@ -9,6 +9,18 @@ import type { Hospital } from './types'
 const props = defineProps<{ hospital: Hospital; rank: number; selected?: boolean; sheet?: boolean }>()
 
 const badge = computed(() => openBadge(props.hospital.is_open_now))
+
+// Status as an icon tile and words (design 2026-12-21, after e-gen): open now, night, weekend.
+const CLOCK = 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'
+const statuses = computed(() => [
+  { key: 'time', label: badge.value.label, tone: badge.value.tone, path: CLOCK },
+  ...(props.hospital.has_night_hours
+    ? [{ key: 'night', label: '야간 진료', tone: 'night', path: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' }]
+    : []),
+  ...(props.hospital.has_weekend_hours
+    ? [{ key: 'weekend', label: '주말 진료', tone: 'weekend', path: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' }]
+    : []),
+])
 const today = computed(() => todayHours(props.hospital.opening_hours))
 </script>
 
@@ -21,13 +33,16 @@ const today = computed(() => todayHours(props.hospital.opening_hours))
           <span class="name">{{ hospital.name }}</span>
           <span class="dist">{{ formatDistance(hospital.distance_m) }}</span>
         </div>
-        <div class="badges">
-          <span :class="['badge', badge.tone]">{{ badge.label }}</span>
-          <span v-if="hospital.has_night_hours" class="badge night">야간</span>
-          <span v-if="hospital.has_weekend_hours" class="badge weekend">주말</span>
-          <span class="kind">{{ hospital.type }}<template v-if="today"> · {{ today }}</template></span>
-        </div>
+        <p class="kind">{{ hospital.type }}<template v-if="today"> · {{ today }}</template></p>
         <p class="addr">{{ hospital.address }}</p>
+        <ul class="statuses">
+          <li v-for="st in statuses" :key="st.key" data-test="status">
+            <span :class="['tile', st.tone]">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="st.path" /></svg>
+            </span>
+            {{ st.label }}
+          </li>
+        </ul>
         <div class="actions">
           <a v-if="hospital.phone" class="call" :href="`tel:${hospital.phone}`" @click.stop>
             {{ sheet ? '전화하기' : `전화 ${hospital.phone}` }}
@@ -116,42 +131,59 @@ const today = computed(() => todayHours(props.hospital.opening_hours))
   font-weight: 700;
   color: var(--mp-color-primary-strong);
 }
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-}
-.badge {
-  padding: 2px 8px;
-  border-radius: var(--mp-radius-pill);
-  font-size: 12px;
-  font-weight: 700;
-}
-.open {
-  background: #e7f6ec;
-  color: #15803d;
-}
-.closed,
-.unknown {
-  background: #f1f5f9;
-  color: var(--mp-color-text-muted);
-}
-.night {
-  background: #eef2ff;
-  color: #4338ca;
-}
-.weekend {
-  background: #fff1e6;
-  color: #b45309;
-}
 .kind {
+  margin: 4px 0 0;
   font-size: var(--mp-font-xs);
   color: var(--mp-color-text-muted);
 }
-.addr {
+.statuses {
+  list-style: none;
   margin: var(--mp-space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.statuses li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--mp-font-xs);
+  font-weight: 700;
+  color: var(--mp-gray-700);
+}
+.tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tile svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tile.open {
+  background: #15803d;
+}
+.tile.closed,
+.tile.unknown {
+  background: #94a3b8;
+}
+.tile.night {
+  background: #4338ca;
+}
+.tile.weekend {
+  background: #c2410c;
+}
+.addr {
+  margin: 2px 0 0;
   font-size: var(--mp-font-sm);
   color: var(--mp-gray-700);
 }

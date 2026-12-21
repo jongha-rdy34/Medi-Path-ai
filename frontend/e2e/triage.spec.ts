@@ -51,7 +51,11 @@ test('demo sentence -> result -> hospital list', async ({ page }) => {
   await expect(page.locator('[data-test="prediction"]').first()).toContainText('골관절염')
   await expect(page.locator('[data-test="likelihood"]').first()).toHaveText('가능성 높음')
   await expect(finder).toHaveAttribute('data-department', '05')
-  await expect(finder.locator('[data-test="hospital"]')).toHaveCount(HOSPITALS.items.length)
+  // Phone (iPhone SE): the finder is map first; the hospitals are in the sheet inside its box.
+  // The dev server's Vue DevTools button sits over the bottom of the screen.
+  await page.addStyleTag({ content: '#__vue-devtools-container__{display:none!important}' })
+  await finder.locator('[data-test="sheet-list-toggle"]').click()
+  await expect(finder.locator('[data-test="sheet-row"]')).toHaveCount(HOSPITALS.items.length)
   // No Kakao SDK: the list still works and the map says it is unavailable.
   await expect(finder.locator('[data-test="map-error"]')).toBeVisible()
   expect(hospitalCalls.length).toBeGreaterThan(0)
@@ -137,14 +141,15 @@ test('department quick pick -> hospitals at once, no triage call, back to start'
   // Common departments are cards (icon, name, typical symptoms): pick by the card's name.
   await pick.locator('[data-test="department"]', { has: page.locator('.name', { hasText: /^안과$/ }) }).click()
 
-  await expect(page.getByRole('heading', { name: '안과 주변 병원' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '진료과로 병원 찾기' })).toBeVisible()
+  await expect(page.locator('[data-test="department-card"] h2')).toHaveText('안과')
   await expect(page.locator('[data-test="department-notice"]')).toContainText('119')
   const finder = page.locator('[data-test="hospital-finder"]')
   await expect(finder).toHaveAttribute('data-department', '12')
-  // Phone (iPhone SE): the department page is map first; the hospitals are in the bottom sheet.
-  // The dev server's Vue DevTools button sits over the bottom of the screen, where the sheet is.
+  // Phone (iPhone SE): the finder is map first; the hospitals are in the sheet inside its box.
+  // The dev server's Vue DevTools button sits over the bottom of the screen.
   await page.addStyleTag({ content: '#__vue-devtools-container__{display:none!important}' })
-  await expect(finder.locator('[data-test="sheet"]')).toContainText(`주변 병원 ${HOSPITALS.items.length}곳`)
+  await expect(finder.locator('[data-test="sheet"]')).toContainText(`안과 ${HOSPITALS.items.length}곳`)
   await finder.locator('[data-test="sheet-list-toggle"]').click()
   await expect(finder.locator('[data-test="sheet-row"]')).toHaveCount(HOSPITALS.items.length)
   await finder.locator('[data-test="sheet-row"]').first().click()

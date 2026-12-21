@@ -28,7 +28,7 @@ describe('format', () => {
   })
 
   it('labels open state, unknown when hours are missing', () => {
-    expect(openBadge(true)).toEqual({ label: '진료 중', tone: 'open' })
+    expect(openBadge(true)).toEqual({ label: '현재 진료 가능', tone: 'open' })
     expect(openBadge(false)).toEqual({ label: '진료 종료', tone: 'closed' })
     expect(openBadge(null)).toEqual({ label: '시간 정보 없음', tone: 'unknown' })
   })

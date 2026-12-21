@@ -128,3 +128,29 @@ describe('EmergencyBanner', () => {
     expect(w.text()).toContain('가슴 통증과 호흡곤란')
   })
 })
+
+describe('ResultView layout (design 2026-12-21: department, then diseases, then hospitals)', () => {
+  it('puts the department card first, then the diseases, then the hospital finder', () => {
+    const w = mount(ResultView, { props: { result: normal } })
+    const el = (sel: string) => w.find(sel).element
+    const before = (a: string, b: string) => Boolean(el(a).compareDocumentPosition(el(b)) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(before('[data-test="department-card"]', '[data-test="predictions"]')).toBe(true)
+    expect(before('[data-test="predictions"]', '[data-test="hospital-finder"]')).toBe(true)
+  })
+
+  it('fills the department card from the summary: name, reason, basis symptoms, explanation', () => {
+    const w = mount(ResultView, { props: { result: normal } })
+    const card = w.find('[data-test="department-card"]')
+    expect(card.find('[data-test="department-label"]').text()).toBe('권장 진료과')
+    expect(card.find('h2').text()).toBe('내과')
+    expect(card.text()).toContain(normal.department_summary!.reason)
+    expect(card.findAll('[data-test="basis-symptom"]')).toHaveLength(normal.department_summary!.symptoms.length)
+    expect(card.text()).toContain(normal.explanation)
+  })
+
+  it('gives the finder the department name for its labels', () => {
+    const w = mount(ResultView, { props: { result: normal } })
+    expect(w.find('[data-test="hospital-finder"]').attributes('aria-label')).toBe('내과 주변 병원 찾기')
+    expect(w.find('#nearby-hospitals').text()).toContain('주변 내과')
+  })
+})

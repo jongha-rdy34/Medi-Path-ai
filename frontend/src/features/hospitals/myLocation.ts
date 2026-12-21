@@ -16,7 +16,7 @@ export type LocationStatus = 'idle' | 'asking' | 'ready' | 'denied' | 'unavailab
 interface MyLocation {
   status: LocationStatus
   coords: LatLng | null
-  source: 'gps' | 'map' | null
+  source: 'gps' | 'map' | 'address' | null
   label: string
   message: string
 }
@@ -57,6 +57,12 @@ export function shortRegion(sido: string, sigungu: string): string {
 
 const state = reactive<MyLocation>({ status: 'idle', coords: null, source: null, label: '', message: '' })
 let seq = 0
+
+/** A place the user typed (the finder's location bar): its own name, no region lookup. */
+function setPlace(p: LatLng, label: string) {
+  seq++
+  Object.assign(state, { coords: p, source: 'address', status: 'ready', message: '', label })
+}
 
 function set(p: LatLng, source: 'gps' | 'map') {
   const mine = ++seq
@@ -110,6 +116,7 @@ export function useMyLocation() {
     request,
     restore,
     pick: (p: LatLng) => set(p, 'map'),
+    setPlace,
     /** A location found elsewhere (HospitalFinder's own GPS or map click). */
     remember: set,
   }
