@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bedBox, filterRooms, sortRooms } from '../emergency'
+import { bedBox, bedTone, filterRooms, sortRooms } from '../emergency'
 import type { EmergencyRoom } from '../types'
 
 function room(id: string, available: number | null, over: Partial<EmergencyRoom> = {}): EmergencyRoom {
@@ -25,11 +25,25 @@ function room(id: string, available: number | null, over: Partial<EmergencyRoom>
 
 describe('emergency helpers', () => {
   it('labels beds by status with the count, never a negative number', () => {
-    expect(bedBox(room('a', 7))).toEqual({ label: '병상 있음', count: '7/20', tone: 'available' })
+    expect(bedBox(room('a', 7))).toEqual({ label: '병상 여유', count: '7/20', tone: 'available' })
     expect(bedBox(room('b', 0))).toEqual({ label: '만석', count: '0/20', tone: 'full' })
     expect(bedBox(room('c', -39))).toEqual({ label: '과밀', count: '0/20', tone: 'overcrowded' })
     expect(bedBox(room('d', null))).toEqual({ label: '정보 없음', count: '–', tone: 'unknown' })
     expect(bedBox(room('e', 3, { beds: { available: 3, total: null, pediatric_available: null } })).count).toBe('3')
+  })
+
+  it('calls a room crowded (혼잡) when 2 or fewer beds are free, or 10% or less of its beds (rule C, 2026-12-21)', () => {
+    const total = (available: number, t: number | null) =>
+      room('x', available, { beds: { available, total: t, pediatric_available: null } })
+    expect(bedTone(total(1, 50))).toBe('crowded') // count
+    expect(bedTone(total(2, 50))).toBe('crowded') // count
+    expect(bedTone(total(5, 50))).toBe('crowded') // 10%
+    expect(bedTone(total(6, 50))).toBe('available')
+    expect(bedTone(total(3, null))).toBe('available') // no total: count only
+    expect(bedTone(total(2, null))).toBe('crowded')
+    expect(bedTone(total(0, 20))).toBe('full')
+    expect(bedTone(total(-3, 20))).toBe('overcrowded')
+    expect(bedBox(total(1, 12))).toEqual({ label: '혼잡', count: '1/12', tone: 'crowded' })
   })
 
   it('keeps the API distance order for 거리순', () => {

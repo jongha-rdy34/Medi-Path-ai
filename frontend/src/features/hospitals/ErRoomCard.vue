@@ -23,7 +23,7 @@ const EQUIPMENT: [keyof EmergencyRoom['equipment'], string][] = [
 ]
 
 const box = computed(() => bedBox(props.room))
-const color = computed(() => BED_COLORS[props.room.bed_status])
+const color = computed(() => BED_COLORS[box.value.tone])
 const phone = computed(() => props.room.er_phone ?? props.room.phone)
 const equipment = computed(() => EQUIPMENT.filter(([k]) => props.room.equipment[k] === true).map(([, n]) => n))
 const pediatric = computed(() => props.room.beds.pediatric_available ?? 0)
@@ -141,6 +141,10 @@ h3 {
 .beds.available {
   background: #e7f6ec;
   color: #15803d;
+}
+.beds.crowded {
+  background: #fff1e6;
+  color: #c2410c;
 }
 .beds.full {
   background: #fee2e2;

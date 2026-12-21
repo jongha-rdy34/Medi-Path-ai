@@ -147,7 +147,7 @@ describe('NearbyEmergencyRooms', () => {
     const w = await mountList()
     const badges = w.findAll('[data-test="er-beds"]').map((b) => `${b.find('small').text()} ${b.find('b').text()}`)
 
-    expect(badges[0]).toBe('병상 있음 14/28')
+    expect(badges[0]).toBe('병상 여유 14/28')
     expect(badges[1]).toBe('과밀 0/52')
     expect(badges[2]).toBe('정보 없음 –')
     expect(w.text()).not.toContain('-39')
