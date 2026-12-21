@@ -11,12 +11,15 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 
 import { HospitalSearchError, searchEmergencyRooms } from './api'
-import { BED_COLORS, BED_LABELS, bedBox, filterRooms, sortRooms, type ErSort } from './emergency'
+import { BED_COLORS, BED_LABELS, bedBox, bedTone, filterRooms, sortRooms, type BedTone, type ErSort } from './emergency'
 import ErRoomCard from './ErRoomCard.vue'
 import { formatDistance, formatTime } from './format'
 import { createMapView, findPlace, type LatLng, type MapView } from './kakaoMap'
 import { useMyLocation } from './myLocation'
-import type { BedStatus, EmergencyRoom, EmergencyRoomSearchResponse } from './types'
+import type { EmergencyRoom, EmergencyRoomSearchResponse } from './types'
+
+/** 'hidden': the source cannot be shown (503), so a page that is only this box can say so. */
+const emit = defineEmits<{ hidden: [] }>()
 
 const RADII = [5000, 10000, 20000]
 const LIMIT = 30 // filters and the beds sort work on what came back, so ask for more than we show at once
@@ -34,7 +37,7 @@ const SOURCE_LABEL = {
   pending: '확인 중',
   failed: '위치 없음',
 }
-const LEGEND: BedStatus[] = ['available', 'full', 'overcrowded', 'unknown']
+const LEGEND: BedTone[] = ['available', 'crowded', 'full', 'overcrowded', 'unknown']
 
 const state = ref<'checking' | 'hidden' | 'ready'>('checking')
 const location = shallowRef<LatLng | null>(null)
@@ -87,13 +90,18 @@ function emptyText(): string {
   return `${formatDistance(radius.value)} 안에서 응급실을 찾지 못했어요. 반경을 넓혀 보세요. ${CALL_119}`
 }
 
+function hide() {
+  state.value = 'hidden'
+  emit('hidden')
+}
+
 function drawPins() {
   map?.setPlaces(
     items.value.map((r) => ({
       id: r.emergency_room_id,
       name: r.name,
       location: r.location,
-      color: BED_COLORS[r.bed_status],
+      color: BED_COLORS[bedTone(r)],
     })),
     select,
   )
@@ -123,7 +131,7 @@ async function search() {
   } catch (e) {
     if ((e as Error).name === 'AbortError') return
     if (e instanceof HospitalSearchError && e.code === UNAVAILABLE) {
-      state.value = 'hidden'
+      hide()
       return
     }
     data.value = null
@@ -237,7 +245,7 @@ watch(radius, (r) => {
 onMounted(async () => {
   phoneQuery?.addEventListener?.('change', onPhoneChange)
   if (!(await hasData())) {
-    state.value = 'hidden'
+    hide()
     return
   }
   state.value = 'ready'
@@ -373,7 +381,7 @@ onBeforeUnmount(() => {
             <ol v-if="sheet === 'list'" class="rows">
               <li v-for="(r, i) in items" :key="r.emergency_room_id">
                 <button type="button" data-test="er-sheet-row" @click="select(r.emergency_room_id)">
-                  <span class="n" :style="{ background: BED_COLORS[r.bed_status] }">{{ i + 1 }}</span>
+                  <span class="n" :style="{ background: BED_COLORS[bedTone(r)] }">{{ i + 1 }}</span>
                   <span class="row-name">{{ r.name }}</span>
                   <span class="row-beds">{{ bedBox(r).label }} {{ bedBox(r).count }}</span>
                 </button>

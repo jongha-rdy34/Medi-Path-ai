@@ -5,28 +5,48 @@ import type { BedStatus, EmergencyRoom } from './types'
 
 export type ErSort = 'distance' | 'beds'
 
-export const BED_LABELS: Record<BedStatus, string> = {
-  available: '병상 있음',
+/** What the screen shows: the API's bed_status, with 'available' split into 여유 and 혼잡. */
+export type BedTone = BedStatus | 'crowded'
+
+export const BED_LABELS: Record<BedTone, string> = {
+  available: '병상 여유',
+  crowded: '혼잡',
   full: '만석',
   overcrowded: '과밀',
   unknown: '정보 없음',
 }
 
-/** Pin and badge colours by bed status (the legend under the map uses the same). */
-export const BED_COLORS: Record<BedStatus, string> = {
+/** Pin and badge colours by tone (the legend under the map uses the same). */
+export const BED_COLORS: Record<BedTone, string> = {
   available: '#15803d',
+  crowded: '#c2410c',
   full: '#b91c1c',
   overcrowded: '#7f1d1d',
   unknown: '#94a3b8',
 }
 
+// 혼잡 (rule C, decided 2026-12-21): free beds are 2 or fewer, or 10% or less of the ER's beds.
+// Worked out here from beds.available/total, so the API and contract stay as they are.
+const CROWDED_FREE = 2
+const CROWDED_SHARE = 0.1
+
+export function bedTone(r: EmergencyRoom): BedTone {
+  if (r.bed_status !== 'available') return r.bed_status
+  const free = r.beds.available ?? 0
+  const total = r.beds.total
+  return free <= CROWDED_FREE || (total !== null && total > 0 && free / total <= CROWDED_SHARE)
+    ? 'crowded'
+    : 'available'
+}
+
 /** "7/20" free of total. An overcrowded room (negative free beds, contract 0.8.1) shows 0 free:
  *  the label says 과밀, and a negative count would only confuse. */
-export function bedBox(r: EmergencyRoom): { label: string; count: string; tone: BedStatus } {
+export function bedBox(r: EmergencyRoom): { label: string; count: string; tone: BedTone } {
   const free = r.beds.available
   const count =
     free === null ? '–' : r.beds.total === null ? String(Math.max(free, 0)) : `${Math.max(free, 0)}/${r.beds.total}`
-  return { label: BED_LABELS[r.bed_status], count, tone: r.bed_status }
+  const tone = bedTone(r)
+  return { label: BED_LABELS[tone], count, tone }
 }
 
 /** 병상순: most free beds first; overcrowded (negative) after full; no data last. */

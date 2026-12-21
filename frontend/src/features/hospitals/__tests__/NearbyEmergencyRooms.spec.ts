@@ -147,7 +147,7 @@ describe('NearbyEmergencyRooms', () => {
     const w = await mountList()
     const badges = w.findAll('[data-test="er-beds"]').map((b) => `${b.find('small').text()} ${b.find('b').text()}`)
 
-    expect(badges[0]).toBe('병상 있음 14/28')
+    expect(badges[0]).toBe('병상 여유 14/28')
     expect(badges[1]).toBe('과밀 0/52')
     expect(badges[2]).toBe('정보 없음 –')
     expect(w.text()).not.toContain('-39')
@@ -220,6 +220,7 @@ describe('NearbyEmergencyRooms', () => {
     expect(ask).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(w.find('[data-test="nearby-er"]').exists()).toBe(false)
+    expect(w.emitted('hidden')).toHaveLength(1)
   })
 
   it('hides itself when the search itself returns 503', async () => {
@@ -233,6 +234,7 @@ describe('NearbyEmergencyRooms', () => {
     const w = await mountList()
 
     expect(w.find('[data-test="nearby-er"]').exists()).toBe(false)
+    expect(w.emitted('hidden')).toHaveLength(1)
   })
 
   it('shows other server errors with the 119 message', async () => {
@@ -341,7 +343,7 @@ describe('NearbyEmergencyRooms', () => {
     const w = await mountList()
     const first = w.findAll('[data-test="er-item"]')[0]!
 
-    expect(first.find('[data-test="er-equipment"]').text()).toContain('소아 병상 3')
+    expect(first.find('[data-test="er-equipment"]').text()).toContain('응급실 소아')
     expect(first.find('[data-test="er-equipment"]').text()).toContain('CT')
     expect(first.find('[data-test="er-directions"]').attributes('href')).toContain('map.kakao.com/link/to/')
   })

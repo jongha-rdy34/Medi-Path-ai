@@ -25,7 +25,7 @@ export interface ChatLine {
 
 export const useTriageStore = defineStore('triage', () => {
   const sessionId = ref<string | null>(null)
-  const stage = ref<'chat' | 'result' | 'department'>('chat')
+  const stage = ref<'chat' | 'result' | 'department' | 'emergency'>('chat')
   // Department picked directly (quick pick): hospitals only, no triage call.
   const department = ref<DepartmentOption | null>(null)
   const chat = ref<ChatLine[]>([])
@@ -114,6 +114,16 @@ export const useTriageStore = defineStore('triage', () => {
     stage.value = 'chat'
   }
 
+  /** "실시간 응급실" on the first screen (2026-12-21): the nearby ERs without a symptom analysis. */
+  function openEmergencyRooms() {
+    if (busy.value) return
+    stage.value = 'emergency'
+  }
+
+  function leaveEmergencyRooms() {
+    stage.value = 'chat'
+  }
+
   function reset() {
     sessionId.value = null
     stage.value = 'chat'
@@ -151,5 +161,7 @@ export const useTriageStore = defineStore('triage', () => {
     reset,
     pickDepartment,
     leaveDepartment,
+    openEmergencyRooms,
+    leaveEmergencyRooms,
   }
 })

@@ -172,6 +172,42 @@ test('department quick pick -> hospitals at once, no triage call, back to start'
   expect(triageCalls).toEqual([])
 })
 
+test('실시간 응급실 from the first screen -> ER page, back to start', async ({ page }) => {
+  const triageCalls: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('/api/triage/')) triageCalls.push(req.url())
+  })
+  await page.goto('/')
+
+  const pick = page.getByRole('region', { name: '진료과를 이미 알고 있다면' })
+  await pick.locator('[data-test="er-entry"]').click()
+
+  await expect(page.getByRole('heading', { name: '실시간 응급실' })).toBeVisible()
+  await expect(page.locator('a[href="tel:119"]').filter({ hasText: '119에 전화하기' })).toBeVisible()
+  // Here the backend has no collected ER data and cannot reach the public API, so the finder
+  // hides itself (503) and the page points to the portal instead of going blank.
+  await expect(page.locator('[data-test="er-unavailable"], [data-test="nearby-er"]')).toBeVisible()
+
+  await page.goBack()
+  await expect(page.getByLabel('증상 입력')).toBeVisible()
+  await pick.locator('[data-test="er-entry"]').click()
+  await page.locator('[data-test="back"]').click()
+  await expect(page.getByLabel('증상 입력')).toBeVisible()
+  expect(triageCalls).toEqual([])
+})
+
+// Design 2026-12-21: on a phone the ER card and all 10 departments fit in about 2/3 of the screen.
+test('department quick pick: the whole block fits in 2/3 of a 390 x 844 phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const height = await page.evaluate(() => {
+    const head = document.getElementById('quick-pick-title')!.getBoundingClientRect()
+    const cards = [...document.querySelectorAll('.departments > li')].map((e) => e.getBoundingClientRect())
+    return Math.max(...cards.map((r) => r.bottom)) - head.top
+  })
+  expect(height).toBeLessThanOrEqual((844 * 2) / 3)
+})
+
 test('feedback: 2 points -> consent question -> allow, against the real backend (D)', async ({ page }) => {
   await fakeHospitalSearch(page)
   await page.goto('/')
