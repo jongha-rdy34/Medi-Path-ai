@@ -13,10 +13,19 @@ export interface LatLng {
   lng: number
 }
 
+export interface MapPlace {
+  id: string
+  name: string
+  location: LatLng
+  color?: string
+}
+
 export interface MapView {
   setCenter(p: LatLng): void
   setRange(p: LatLng, radius: number): void
   setHospitals(items: Hospital[], onSelect: (id: string) => void): void
+  /** Numbered pins for anything with a place; `color` tints one pin (ER bed status). */
+  setPlaces(items: MapPlace[], onSelect: (id: string) => void): void
   focus(id: string): void
   onMapClick(cb: (p: LatLng) => void): void
   destroy(): void
@@ -81,7 +90,9 @@ interface KakaoMaps {
   ControlPosition: { RIGHT: unknown }
   services: {
     Geocoder: new () => KGeocoder
-    Places: new () => { keywordSearch(query: string, cb: (data: KPlace[], status: string) => void): void }
+    Places: new () => {
+      keywordSearch(query: string, cb: (data: KPlace[], status: string) => void): void
+    }
     Status: { OK: string }
   }
 }
@@ -125,21 +136,28 @@ const DOT =
   'font:800 12px/1 "Noto Sans KR",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;' +
   'box-shadow:0 2px 6px rgba(15,23,42,.25)'
 const DOT_ON = ';background:#164e4a;transform:scale(1.2);box-shadow:0 0 0 5px rgba(30,107,102,.28)'
+const TEAL = '#1e6b66'
 
-function pinElement(h: Hospital, n: number, onSelect: (id: string) => void): { root: HTMLElement; dot: HTMLElement } {
+function dotStyle(color: string | undefined, on: boolean): string {
+  if (!color) return on ? DOT + DOT_ON : DOT
+  const tint = `;background:${color}`
+  return on ? `${DOT};background:${color};transform:scale(1.2);box-shadow:0 0 0 5px rgba(15,23,42,.22)` : DOT + tint
+}
+
+function pinElement(h: MapPlace, n: number, onSelect: (id: string) => void): { root: HTMLElement; dot: HTMLElement } {
   const root = document.createElement('button')
   root.type = 'button'
   root.style.cssText = PIN
   root.setAttribute('aria-label', `${n}. ${h.name}`)
   const dot = document.createElement('span')
-  dot.style.cssText = DOT
+  dot.style.cssText = dotStyle(h.color, false)
   dot.textContent = String(n)
   const stem = document.createElement('span')
-  stem.style.cssText = 'width:2px;height:8px;background:#1e6b66'
+  stem.style.cssText = `width:2px;height:8px;background:${h.color ?? TEAL}`
   root.append(dot, stem)
   root.addEventListener('click', (e) => {
     e.stopPropagation() // not a map click (that would move the search point)
-    onSelect(h.hospital_id)
+    onSelect(h.id)
   })
   return { root, dot }
 }
@@ -162,7 +180,14 @@ export async function createMapView(
     map.addControl(new k.ZoomControl(), k.ControlPosition.RIGHT)
   }
   const blue = { strokeColor: '#1a73e8', fillColor: '#1a73e8' }
-  const me = new k.Circle({ ...blue, center: at(center), radius: 15, strokeWeight: 3, fillOpacity: 0.6, map })
+  const me = new k.Circle({
+    ...blue,
+    center: at(center),
+    radius: 15,
+    strokeWeight: 3,
+    fillOpacity: 0.6,
+    map,
+  })
   const range = new k.Circle({
     ...blue,
     center: at(center),
@@ -172,11 +197,15 @@ export async function createMapView(
     fillOpacity: 0.05,
     map,
   })
-  type Pin = { overlay: KOverlay & { setZIndex(z: number): void }; dot: HTMLElement; hospital: Hospital }
+  type Pin = {
+    overlay: KOverlay & { setZIndex(z: number): void }
+    dot: HTMLElement
+    place: MapPlace
+  }
   let pins = new Map<string, Pin>()
   let focused: Pin | null = null
 
-  return {
+  const view: MapView = {
     setCenter(p) {
       me.setPosition(at(p))
       map.setCenter(at(p))
@@ -186,26 +215,39 @@ export async function createMapView(
       range.setRadius(radius)
     },
     setHospitals(items, onSelect) {
+      view.setPlaces(
+        items.map((h) => ({ id: h.hospital_id, name: h.name, location: h.location })),
+        onSelect,
+      )
+    },
+    setPlaces(items, onSelect) {
       pins.forEach(({ overlay }) => overlay.setMap(null))
       pins = new Map()
       focused = null
-      items.forEach((h, i) => {
-        const { root, dot } = pinElement(h, i + 1, onSelect)
-        const overlay = new k.CustomOverlay({ map, position: at(h.location), content: root, yAnchor: 1, zIndex: 1, clickable: true })
-        pins.set(h.hospital_id, { overlay, dot, hospital: h })
+      items.forEach((p, i) => {
+        const { root, dot } = pinElement(p, i + 1, onSelect)
+        const overlay = new k.CustomOverlay({
+          map,
+          position: at(p.location),
+          content: root,
+          yAnchor: 1,
+          zIndex: 1,
+          clickable: true,
+        })
+        pins.set(p.id, { overlay, dot, place: p })
       })
     },
     focus(id) {
       const pin = pins.get(id)
       if (!pin) return
       if (focused) {
-        focused.dot.style.cssText = DOT
+        focused.dot.style.cssText = dotStyle(focused.place.color, false)
         focused.overlay.setZIndex(1)
       }
-      pin.dot.style.cssText = DOT + DOT_ON
+      pin.dot.style.cssText = dotStyle(pin.place.color, true)
       pin.overlay.setZIndex(2)
       focused = pin
-      map.panTo(at(pin.hospital.location))
+      map.panTo(at(pin.place.location))
     },
     onMapClick(cb) {
       k.event.addListener(map, 'click', (e) => cb({ lat: e.latLng.getLat(), lng: e.latLng.getLng() }))
@@ -215,6 +257,7 @@ export async function createMapView(
       pins.clear()
     },
   }
+  return view
 }
 
 export interface Region {

@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import HospitalFinder from '../HospitalFinder.vue'
-import type { LatLng, MapView } from '../kakaoMap'
+import type { LatLng, MapPlace, MapView } from '../kakaoMap'
 import type { Hospital, HospitalSearchResponse } from '../types'
 
 type FetchFn = (url: string) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
@@ -12,6 +12,7 @@ const fakeMap = vi.hoisted(() => ({
   setCenter: vi.fn<(p: LatLng) => void>(),
   setRange: vi.fn<(p: LatLng, radius: number) => void>(),
   setHospitals: vi.fn<(items: Hospital[], onSelect: (id: string) => void) => void>(),
+  setPlaces: vi.fn<(items: MapPlace[], onSelect: (id: string) => void) => void>(),
   focus: vi.fn<(id: string) => void>(),
   clickHandler: null as null | ((p: LatLng) => void),
   onMapClick(cb: (p: LatLng) => void) {

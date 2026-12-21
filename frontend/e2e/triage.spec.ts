@@ -118,6 +118,9 @@ test('emergency -> 119 and ER finder, no hospital list', async ({ page }) => {
   await expect(banner).toBeVisible()
   await expect(banner.locator('a[href="tel:119"]')).toBeVisible()
   await expect(banner.locator('[data-test="egen-link"]')).toHaveAttribute('href', /^https:\/\/www\.e-gen\.or\.kr/)
+  // Diseases are a folded reference on an emergency (design 2026-12-21).
+  await expect(page.locator('[data-test="prediction"]').first()).toBeHidden()
+  await page.getByText('참고: 가능성 있는 질환과 설명 보기').click()
   await expect(page.locator('[data-test="prediction"]').first()).toBeVisible()
   await expect(page.locator('[data-test="likelihood"]').first()).toBeVisible()
   await expect(page.locator('.result')).not.toContainText('%')
