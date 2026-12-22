@@ -67,6 +67,6 @@ PR #58에서 메시지 전송(`POST /api/triage/sessions/{id}/messages`)에 분�
 
 ## 4. 12/22~12/24 SSAFY GMS 전환과 되돌리기
 
-- 전환: 서버 `.env`에 `GOOGLE_GEMINI_BASE_URL=<GMS 주소>`, `GEMINI_API_KEY=<GMS 키>`를 넣고 `$DC up -d ml-service`. google-genai 3.1.0은 `<주소>/v1/models/<모델>:generateContent`로 부르고 키는 `x-goog-api-key` 헤더로 보냅니다(`google/genai/client.py` `get_base_url`, `_api_client.py` 기본 버전 `v1`).
-- 확인: `curl -s localhost:8001/health` 뒤 상담 1턴, `logs ml-service`에 429·4xx가 없는지 봅니다.
-- 되돌리기(12/24 발표 후): `GOOGLE_GEMINI_BASE_URL`을 비우고 `GEMINI_API_KEY`를 무료 키로 바꾼 뒤 `$DC up -d ml-service`.
+- 전환: 서버 `.env`에 `GMS_KEY=<GMS 키>`가 있는 상태에서 `GOOGLE_GEMINI_BASE_URL=https://gms.ssafy.io/gmsapi/generativelanguage.googleapis.com`, `GEMINI_API_KEY=${GMS_KEY}`로 바꾸고(무료 키 줄은 `#`으로 남겨 둠) `$DC up -d ml-service`. google-genai 3.1.0은 `<주소>/v1/models/<모델>:generateContent`를 키 `x-goog-api-key` 헤더로 부릅니다(`client.py` `get_base_url`, `_api_client.py` 기본 버전 `v1`). 12/22 서버 curl: 3.5·3.1 × v1·v1beta 모두 200.
+- 확인: `$DC exec ml-service python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8001/health').read())"` 뒤 상담 1턴, `$DC logs ml-service --since 10m`에 429·4xx가 없는지 봅니다.
+- 되돌리기(12/24 발표 후): `GOOGLE_GEMINI_BASE_URL=`로 비우고 `GEMINI_API_KEY`를 무료 키 줄로 되돌린 뒤 `$DC up -d ml-service`.
