@@ -75,7 +75,8 @@ PR #58에서 메시지 전송(`POST /api/triage/sessions/{id}/messages`)에 분�
   | gemini-3.1-flash-lite | 200 | 200 |
 
   google-genai 3.1.0은 `<주소>/v1/models/<모델>:generateContent`로 부르므로(`client.py` `get_base_url`, `_api_client.py` 기본 버전 `v1`) `GOOGLE_GENAI_API_VERSION`은 필요 없습니다.
-- 전환: 12/22 KST, main def8c89로 재빌드하면서 서버 `.env`에 `GOOGLE_GEMINI_BASE_URL=<GMS 주소>`, `GEMINI_API_KEY=<GMS 키>`. 무료 키는 `.env`에 `GEMINI_API_KEY_FREE`로 보관합니다(compose는 이 이름을 읽지 않음).
+- 전환: **12/22 09:35 KST**, main def8c89로 재빌드하면서 서버 `.env`에 `GOOGLE_GEMINI_BASE_URL=<GMS 주소>`, `GEMINI_API_KEY=<GMS 키>`. 무료 키는 `.env`에 `GEMINI_API_KEY_FREE`로 보관합니다(compose는 이 이름을 읽지 않음).
+- 크레딧: GMS 총 30,000 크레딧. 전환 직후 휴대폰으로 증상 1건을 결과까지 입력했을 때 **22 크레딧** 사용(사용자 측정, 1건). 같은 비율이면 약 **1,360건**이 상한이므로, 사용량은 GMS 화면의 남은 크레딧과 1-2 DB 상담 수를 함께 봅니다. 턴이 많은 상담은 더 씁니다.
 - 확인: `$DC ps`에서 ml-service가 `healthy`인지, 또는 `$DC exec -T ml-service python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8001/health').read())"`. ml-service 8001은 서버 밖에 열려 있지 않아 호스트에서 `curl localhost:8001`은 접속되지 않습니다. 그 뒤 상담 1턴을 해 보고 `$DC logs ml-service --since 10m`에 429·4xx가 없는지 봅니다.
 - 요청 제한: `RATE_LIMIT_GLOBAL_PER_MIN`(기본 15)은 그대로 둡니다. GMS의 분당 한도는 저장소에 근거가 없어 모릅니다. 오후에 2절 명령으로 센 `rate_limited scope=global`이 많으면 `.env`에서 올리고 `$DC up -d backend`.
 - 되돌리기(12/24 발표 직후): `GOOGLE_GEMINI_BASE_URL=`로 비우고 `GEMINI_API_KEY`에 `GEMINI_API_KEY_FREE` 값을 넣은 뒤 `$DC up -d ml-service`. 확인은 위와 같습니다.
