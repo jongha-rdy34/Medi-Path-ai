@@ -64,3 +64,9 @@ PR #58에서 메시지 전송(`POST /api/triage/sessions/{id}/messages`)에 분�
 | 하루 한도 | 두 모델 합쳐 하루 1,000회 ≈ **결과까지 가는 대화 300~450번** | 1-1 숫자를 첫날 오후에 확인. 넘으면 유료 등급 또는 다음 날까지 안내 |
 | 분당 한도 | 두 모델 합쳐 분당 30회 ≈ **분당 대화 10번** | 2절 서버 전체 제한(PR #58)이 Gemini 호출 전에 안내 |
 | 동시 처리 | 12/16까지 backend gunicorn `--workers 2`(동기)라 **동시에 2명**만 처리 | **바꿈**: gthread 3 workers × 4 threads = 동시 12명. 로컬 실측(LLM 3초 가정, 8명 동시 전송): 마지막 사람 12.0 s → 3.1 s, 메모리 145 → 205MiB(상한 512MiB). `backend/Dockerfile` |
+
+## 4. 12/22~12/24 SSAFY GMS 전환과 되돌리기
+
+- 전환: 서버 `.env`에 `GOOGLE_GEMINI_BASE_URL=<GMS 주소>`, `GEMINI_API_KEY=<GMS 키>`를 넣고 `$DC up -d ml-service`. google-genai 3.1.0은 `<주소>/v1/models/<모델>:generateContent`로 부르고 키는 `x-goog-api-key` 헤더로 보냅니다(`google/genai/client.py` `get_base_url`, `_api_client.py` 기본 버전 `v1`).
+- 확인: `curl -s localhost:8001/health` 뒤 상담 1턴, `logs ml-service`에 429·4xx가 없는지 봅니다.
+- 되돌리기(12/24 발표 후): `GOOGLE_GEMINI_BASE_URL`을 비우고 `GEMINI_API_KEY`를 무료 키로 바꾼 뒤 `$DC up -d ml-service`.
