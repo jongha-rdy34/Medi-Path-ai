@@ -67,6 +67,16 @@ PR #58에서 메시지 전송(`POST /api/triage/sessions/{id}/messages`)에 분�
 
 ## 4. 12/22~12/24 SSAFY GMS 전환과 되돌리기
 
-- 전환: 서버 `.env`에 `GOOGLE_GEMINI_BASE_URL=<GMS 주소>`, `GEMINI_API_KEY=<GMS 키>`를 넣고 `$DC up -d ml-service`. google-genai 3.1.0은 `<주소>/v1/models/<모델>:generateContent`로 부르고 키는 `x-goog-api-key` 헤더로 보냅니다(`google/genai/client.py` `get_base_url`, `_api_client.py` 기본 버전 `v1`).
-- 확인: `curl -s localhost:8001/health` 뒤 상담 1턴, `logs ml-service`에 429·4xx가 없는지 봅니다.
-- 되돌리기(12/24 발표 후): `GOOGLE_GEMINI_BASE_URL`을 비우고 `GEMINI_API_KEY`를 무료 키로 바꾼 뒤 `$DC up -d ml-service`.
+- 서버 연결 시험(12/22, `https://gms.ssafy.io/gmsapi/generativelanguage.googleapis.com/<버전>/models/<모델>:generateContent`, `x-goog-api-key`, 키는 서버 `.env`에만):
+
+  | 모델 | v1beta | v1 |
+  |---|---|---|
+  | gemini-3.5-flash-lite | 200 | 200 |
+  | gemini-3.1-flash-lite | 200 | 200 |
+
+  google-genai 3.1.0은 `<주소>/v1/models/<모델>:generateContent`로 부르므로(`client.py` `get_base_url`, `_api_client.py` 기본 버전 `v1`) `GOOGLE_GENAI_API_VERSION`은 필요 없습니다.
+- 전환: 12/22 KST, main def8c89로 재빌드하면서 서버 `.env`에 `GOOGLE_GEMINI_BASE_URL=<GMS 주소>`, `GEMINI_API_KEY=<GMS 키>`. 무료 키는 `.env`에 `GEMINI_API_KEY_FREE`로 보관합니다(compose는 이 이름을 읽지 않음).
+- 확인: `$DC ps`에서 ml-service가 `healthy`인지, 또는 `$DC exec -T ml-service python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8001/health').read())"`. ml-service 8001은 서버 밖에 열려 있지 않아 호스트에서 `curl localhost:8001`은 접속되지 않습니다. 그 뒤 상담 1턴을 해 보고 `$DC logs ml-service --since 10m`에 429·4xx가 없는지 봅니다.
+- 요청 제한: `RATE_LIMIT_GLOBAL_PER_MIN`(기본 15)은 그대로 둡니다. GMS의 분당 한도는 저장소에 근거가 없어 모릅니다. 오후에 2절 명령으로 센 `rate_limited scope=global`이 많으면 `.env`에서 올리고 `$DC up -d backend`.
+- 되돌리기(12/24 발표 직후): `GOOGLE_GEMINI_BASE_URL=`로 비우고 `GEMINI_API_KEY`에 `GEMINI_API_KEY_FREE` 값을 넣은 뒤 `$DC up -d ml-service`. 확인은 위와 같습니다.
+- 운영 수치를 읽을 때: **12/22 전환 이후 LLM 호출은 GMS 경유, 그 전은 Google AI Studio 무료 등급**입니다. 응답 시간(p50·p95)을 전환 전후로 비교할 때 이 차이를 함께 적습니다.
