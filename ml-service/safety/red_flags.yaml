@@ -8,11 +8,11 @@
 #   severe_any : 이 중 하나가 severity=severe로 있으면
 # 증상 ID는 data/mappings/symptoms.csv와 같습니다. 위험 요인 3종은 쓰지 않습니다.
 #
-# 출처 검수: 아래 법령 항목명은 이 세션에서 law.go.kr에 접근할 수 없어 원문과 대조하지 못했습니다(review_status: draft).
-# 원문을 확인한 뒤 review_status를 reviewed로 바꾸세요. 회귀 테스트: ml-service/safety/cases.yaml
+# 출처 검수: 2026-12-22 사용자(의료인)가 [별표 1] 원문과 대조 완료
+# 회귀 테스트: ml-service/safety/cases.yaml
 
 version: 1
-review_status: draft
+review_status: reviewed
 sources:
   law_annex1:
     title: 응급의료에 관한 법률 시행규칙 [별표 1] 응급증상 및 이에 준하는 증상 (제2조제1호 관련)
@@ -42,7 +42,7 @@ rules:
   - id: hemoptysis
     any_of: [blood_in_sputum]
     reason_ko: 가래에 피가 섞여 나옵니다.
-    source: law_annex1 / 출혈 - 계속되는 각혈
+    source: law_annex1 / 1.마 출혈 - 계속되는 각혈 (지속 여부를 가릴 수 없어 1회도 응급으로 봄, SPEC 1절 과잉 경고 원칙)
 
   - id: gi_bleeding
     any_of: [stomach_bleeding]
@@ -63,7 +63,7 @@ rules:
   - id: acute_liver_failure
     any_of: [acute_liver_failure]
     reason_ko: 급성 간부전이 의심됩니다.
-    source: law_annex1 / 중독 및 대사장애 - 급성대사장애(간부전)
+    source: law_annex1 / 1.다 중독 및 대사장애 - 급성대사장애(간부전·신부전·당뇨병 등)
 
   - id: allergic_face_swelling
     all_of: [puffy_face_and_eyes]
@@ -79,4 +79,4 @@ rules:
   - id: acute_abdomen
     severe_any: [abdominal_pain, stomach_pain, belly_pain]
     reason_ko: 배가 매우 심하게 아픕니다.
-    source: law_annex1 / 외과적 응급증상 - 급성복증
+    source: law_annex1 / 2.다 외과적 응급증상(준하는 증상) - 급성복증을 포함한 배의 전반적인 이상증상
