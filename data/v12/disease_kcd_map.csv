@@ -1,0 +1,513 @@
+disease,name_ko,kcd3
+abdominal aortic aneurysm,복부 대동맥류,I71
+abdominal hernia,복벽 탈장,K43|K42
+abscess of nose,코 농양,J34
+abscess of the pharynx,인두 농양,J39
+achalasia,식도 이완불능증,K22
+acne,여드름,L70
+actinic keratosis,광선 각화증,L57
+acute bronchiolitis,급성 세기관지염,J21
+acute bronchitis,급성 기관지염,J20
+acute bronchospasm,급성 기관지 경련,J98
+acute glaucoma,급성 녹내장,H40
+acute kidney injury,급성 신손상,N17
+acute otitis media,급성 중이염,H66|H65
+acute pancreatitis,급성 췌장염,K85
+acute respiratory distress syndrome (ards),급성 호흡곤란 증후군,J80
+acute sinusitis,급성 부비동염,J01
+acute stress reaction,급성 스트레스 반응,F43
+adhesive capsulitis of the shoulder,오십견(유착성 관절낭염),M75
+adjustment reaction,적응 장애,F43
+alcohol abuse,알코올 남용,F10
+alcohol intoxication,알코올 중독(급성),F10|T51
+alcohol withdrawal,알코올 금단,F10
+alcoholic liver disease,알코올성 간질환,K70
+allergy,알레르기,T78|J30
+alopecia,탈모,L63|L64|L65
+alzheimer disease,알츠하이머병,G30|F00
+anal fissure,치열,K60
+anemia,빈혈,D64
+anemia due to chronic kidney disease,만성 콩팥병 빈혈,D63|N18
+angina,협심증,I20
+ankylosing spondylitis,강직성 척추염,M45
+anxiety,불안 장애,F41
+aortic valve disease,대동맥판막 질환,I35
+aphthous ulcer,아프타 구내염,K12
+aplastic anemia,재생불량성 빈혈,D61
+appendicitis,충수염(맹장염),K35|K37
+arrhythmia,부정맥,I49
+arthritis of the hip,고관절 관절염,M16
+asperger syndrome,아스퍼거 증후군,F84
+asthma,천식,J45
+astigmatism,난시,H52
+atelectasis,무기폐,J98
+athlete's foot,무좀(족부 백선),B35
+atonic bladder,무긴장성 방광,N31
+atrial fibrillation,심방세동,I48
+atrial flutter,심방조동,I48
+atrophic skin condition,위축성 피부 질환,L90
+atrophic vaginitis,위축성 질염,N95
+attention deficit hyperactivity disorder (adhd),주의력결핍 과잉행동장애(ADHD),F90
+autism,자폐 스펙트럼 장애,F84
+balanitis,귀두염,N48
+bell palsy,안면 신경마비(벨 마비),G51
+benign kidney cyst,단순 신장 낭종,N28
+benign paroxysmal positional vertical (bppv),양성 돌발성 두위 현훈(이석증),H81
+benign prostatic hyperplasia (bph),전립선 비대증,N40
+benign vaginal discharge (leukorrhea),생리적 질 분비물(냉),N89
+bipolar disorder,양극성 장애,F31
+bladder cancer,방광암,C67
+bladder disorder,방광 질환,N32
+bladder obstruction,방광 출구 폐색,N32
+blepharitis,안검염,H01
+bone cancer,골암,C40|C41
+bone disorder,뼈 질환,M89
+brachial neuritis,상완 신경염,G54
+brain cancer,뇌암,C71
+breast infection (mastitis),유선염,N61|O91
+broken tooth,치아 파절,S02|K03
+burn,화상,T30|T20|T21|T22|T23|T24|T25
+bursitis,점액낭염,M70|M71
+callus,굳은살·티눈,L84
+carbon monoxide poisoning,일산화탄소 중독,T58
+cardiac arrest,심정지,I46
+cardiomyopathy,심근병증,I42
+carpal tunnel syndrome,손목터널 증후군,G56
+cataract,백내장,H25|H26
+celiac disease,셀리악병,K90
+cellulitis or abscess of mouth,구강 봉와직염·농양,K12
+central retinal artery or vein occlusion,망막 동맥·정맥 폐쇄,H34
+cerebral edema,뇌부종,G93
+cerebral palsy,뇌성마비,G80
+cervical cancer,자궁경부암,C53
+cervicitis,자궁경부염,N72
+chalazion,콩다래끼(산립종),H00
+chickenpox,수두,B01
+chlamydia,클라미디아 감염,A56
+cholecystitis,담낭염,K81
+choledocholithiasis,총담관 결석,K80
+chondromalacia of the patella,슬개골 연골연화증,M22
+chorioretinitis,맥락망막염,H30
+chronic back pain,만성 요통,M54
+chronic constipation,만성 변비,K59
+chronic glaucoma,만성 녹내장,H40
+chronic knee pain,만성 무릎 통증,M25|M17
+chronic obstructive pulmonary disease (copd),만성 폐쇄성 폐질환(COPD),J44
+chronic otitis media,만성 중이염,H66
+chronic pain disorder,만성 통증 장애,R52|F45
+chronic pancreatitis,만성 췌장염,K86
+chronic rheumatic fever,만성 류마티스열(류마티스 심질환),I09|I05
+chronic sinusitis,만성 부비동염,J32
+cirrhosis,간경변,K74
+coagulation (bleeding) disorder,혈액 응고 장애,D68
+cold sore,입술 헤르페스,B00
+colonic polyp,대장 용종,K63|D12
+common cold,감기,J00
+complex regional pain syndrome,복합부위 통증 증후군,G90|M89
+concussion,뇌진탕,S06
+conduct disorder,품행 장애,F91
+conductive hearing loss,전음성 난청,H90
+conjunctivitis,결막염,H10
+conjunctivitis due to allergy,알레르기성 결막염,H10
+conjunctivitis due to bacteria,세균성 결막염,H10
+conjunctivitis due to virus,바이러스성 결막염,B30
+contact dermatitis,접촉 피부염,L23|L24|L25
+cornea infection,각막염(감염),H16
+corneal abrasion,각막 찰과상,S05
+corneal disorder,각막 질환,H18
+coronary atherosclerosis,관상동맥 경화증,I25
+cranial nerve palsy,뇌신경 마비,G52|H49
+crohn disease,크론병,K50
+croup,크루프,J05
+crushing injury,압궤 손상,T14|S47|S67|S77|S87|S97
+cystitis,방광염,N30
+de quervain disease,드퀘르벵 건초염,M65
+deep vein thrombosis (dvt),심부정맥 혈전증,I80
+degenerative disc disease,퇴행성 추간판 질환,M51
+delirium,섬망,F05
+dementia,치매,F03|F01
+dental caries,충치(치아 우식증),K02
+depression,우울증,F32|F33
+dermatitis due to sun exposure,햇빛 피부염,L55|L56
+developmental disability,발달 장애,F88|F89
+deviated nasal septum,비중격 만곡증,J34
+diabetic ketoacidosis,당뇨병성 케톤산증,E10|E11
+diabetic peripheral neuropathy,당뇨병성 말초신경병증,E11|G63
+diabetic retinopathy,당뇨병성 망막병증,H36|E11
+diaper rash,기저귀 피부염,L22
+dislocation of the elbow,팔꿈치 탈구,S53
+dislocation of the shoulder,어깨 탈구,S43
+dissociative disorder,해리 장애,F44
+diverticulitis,게실염,K57
+diverticulosis,게실증,K57
+down syndrome,다운 증후군,Q90
+drug abuse,약물 남용,F19
+drug abuse (barbiturates),약물 남용(진정제),F13
+drug abuse (cocaine),약물 남용(코카인),F14
+drug abuse (methamphetamine),약물 남용(메스암페타민),F15
+drug abuse (opioids),약물 남용(아편계),F11
+drug poisoning due to medication,약물 중독,T50
+drug reaction,약물 부작용,T88|L27
+drug withdrawal,약물 금단,F19
+dry eye of unknown cause,안구 건조증,H04
+dyshidrosis,한포진,L30
+dysthymic disorder,지속성 우울 장애,F34
+ear drum damage,고막 손상,H72|S09
+ear wax impaction,귀지 막힘,H61
+eating disorder,섭식 장애,F50
+ectopic pregnancy,자궁외 임신,O00
+eczema,습진,L20|L30
+encephalitis,뇌염,G04
+endocarditis,심내막염,I33
+endometrial cancer,자궁내막암,C54
+endometriosis,자궁내막증,N80
+endophthalmitis,안내염,H44
+envenomation from spider or animal bite,독거미·동물 교상 중독,T63
+epididymitis,부고환염,N45
+epilepsy,뇌전증,G40
+erectile dysfunction,발기 부전,N48|F52
+esophagitis,식도염,K20
+essential tremor,본태성 떨림,G25
+eustachian tube dysfunction (ear disorder),이관 기능 장애,H68|H69
+extrapyramidal effect of drugs,약물 유발 추체외로 증상,G21|G24
+eye alignment disorder,사시,H50
+female genitalia infection,여성 생식기 감염,N76|N77
+fibroadenoma,섬유선종,D24
+fibromyalgia,섬유근육통,M79
+flu,독감(인플루엔자),J10|J11
+fluid overload,체액 과다,E87
+food allergy,음식 알레르기,T78
+foreign body in the eye,눈 이물,T15
+foreign body in the gastrointestinal tract,위장관 이물,T18
+foreign body in the throat,목 이물,T17
+fracture of the ankle,발목 골절,S82
+fracture of the arm,팔 골절,S42|S52
+fracture of the facial bones,안면골 골절,S02
+fracture of the hand,손 골절,S62
+fracture of the jaw,턱 골절,S02
+fracture of the leg,다리 골절,S72|S82
+fracture of the neck,목뼈 골절,S12
+fracture of the patella,슬개골 골절,S82
+fracture of the pelvis,골반 골절,S32
+fracture of the rib,갈비뼈 골절,S22
+fracture of the shoulder,어깨 골절,S42
+fracture of the vertebra,척추 골절,S22|S32
+fungal infection of the hair,두부 백선,B35
+fungal infection of the skin,피부 진균 감염,B35|B36
+gallstone,담석증,K80
+ganglion cyst,결절종,M67
+gastritis,위염,K29
+gastroduodenal ulcer,위·십이지장 궤양,K25|K26|K27
+gastroesophageal reflux disease (gerd),위식도역류질환,K21
+gastrointestinal hemorrhage,위장관 출혈,K92
+gastroparesis,위 마비,K31
+genital herpes,생식기 헤르페스,A60
+glaucoma,녹내장,H40
+gonorrhea,임질,A54
+gout,통풍,M10
+graves disease,그레이브스병,E05
+gum disease,잇몸 질환(치주 질환),K05
+gynecomastia,여성형 유방,N62
+head and neck cancer,두경부암,C10|C32|C76
+head injury,머리 손상,S09|S06|S00
+headache after lumbar puncture,요추 천자 후 두통,G97
+heart attack,심근경색,I21
+heart block,방실 차단,I44
+heart failure,심부전,I50
+heat exhaustion,열탈진,T67
+hemangioma,혈관종,D18
+hemiplegia,편마비,G81
+hemorrhoids,치핵(치질),K64
+hepatitis due to a toxin,독성 간염,K71
+herniated disk,추간판 탈출증(디스크),M51|M50
+herpangina,헤르판지나,B08
+hiatal hernia,열공 탈장,K44
+hidradenitis suppurativa,화농성 한선염,L73
+hydrocele of the testicle,음낭 수종,N43
+hydrocephalus,수두증,G91
+hydronephrosis,수신증,N13
+hyperemesis gravidarum,임신 오조(심한 입덧),O21
+hyperkalemia,고칼륨혈증,E87
+hyperopia,원시,H52
+hypertension of pregnancy,임신성 고혈압,O13|O16
+hypertensive heart disease,고혈압성 심장병,I11
+hypoglycemia,저혈당,E16
+hypokalemia,저칼륨혈증,E87
+hyponatremia,저나트륨혈증,E87
+hypothyroidism,갑상선 기능저하증,E03
+hypovolemia,저혈량,E86
+idiopathic absence of menstruation,무월경,N91
+idiopathic excessive menstruation,월경 과다,N92
+idiopathic irregular menstrual cycle,불규칙 월경,N92
+idiopathic nonmenstrual bleeding,비정상 자궁 출혈,N93
+idiopathic painful menstruation,월경통,N94
+ileus,장폐색(장마비),K56
+impetigo,농가진,L01
+impulse control disorder,충동 조절 장애,F63
+indigestion,소화불량,K30
+induced abortion,인공 임신중절,O04
+infectious gastroenteritis,감염성 위장염,A09|A08
+ingrown toe nail,내성 발톱,L60
+inguinal hernia,서혜부 탈장,K40
+injury of the ankle,발목 손상,S93|S90
+injury to internal organ,내부 장기 손상,S36|S27
+injury to the arm,팔 손상,S40|S41|S50|S51
+injury to the face,얼굴 손상,S00|S01
+injury to the hand,손 손상,S60|S61|S63
+injury to the knee,무릎 손상,S83|S80
+injury to the leg,다리 손상,S70|S80|S81
+injury to the shoulder,어깨 손상,S43|S40
+injury to the trunk,몸통 손상,S20|S30
+insect bite,벌레 물림,T63|T14
+interstitial lung disease,간질성 폐질환,J84
+intertrigo (skin condition),간찰진,L30
+intestinal disease,장 질환,K63
+intestinal malabsorption,장 흡수 장애,K90
+intestinal obstruction,장폐색,K56
+intracerebral hemorrhage,뇌내출혈,I61
+intracranial hemorrhage,두개내 출혈,I62|S06
+iridocyclitis,홍채섬모체염,H20
+iron deficiency anemia,철결핍성 빈혈,D50
+irritable bowel syndrome,과민성 장증후군,K58
+ischemia of the bowel,허혈성 장질환,K55
+ischemic heart disease,허혈성 심장질환,I25
+itching of unknown cause,원인 불명 가려움증,L29
+jaw disorder,턱 질환,K10
+joint effusion,관절 삼출,M25
+kidney cancer,신장암,C64
+kidney failure,신부전,N18|N19
+kidney stone,요로 결석,N20
+knee ligament or meniscus tear,무릎 인대·반월상연골 파열,S83|M23
+labyrinthitis,미로염,H83
+lactose intolerance,유당 불내증,E73
+laryngitis,후두염,J04|J37
+lateral epicondylitis (tennis elbow),외측 상과염(테니스 엘보),M77
+lewy body dementia,루이소체 치매,G31
+lipoma,지방종,D17
+liver disease,간질환,K76
+lumbago,요통,M54
+lung cancer,폐암,C34
+lyme disease,라임병,A69
+lymphadenitis,림프절염,I88|L04
+lymphedema,림프부종,I89
+lymphoma,림프종,C83|C85|C81
+macular degeneration,황반변성,H35
+male genitalia infection,남성 생식기 감염,N49
+malignant hypertension,악성 고혈압,I10
+marijuana abuse,대마 남용,F12
+mastoiditis,유양돌기염,H70
+melanoma,흑색종,C43
+meniere disease,메니에르병,H81
+meningitis,수막염,G03|G00|A87
+menopause,폐경기 증상,N95
+migraine,편두통,G43
+missed abortion,계류 유산,O02
+mitral valve disease,승모판막 질환,I34
+mittelschmerz,배란통,N94
+molluscum contagiosum,물사마귀(전염성 연속종),B08
+mononeuritis,단신경염,G58
+mononucleosis,전염성 단핵구증,B27
+mucositis,점막염,K12
+multiple sclerosis,다발성 경화증,G35
+muscle spasm,근육 경련,M62
+myasthenia gravis,중증 근무력증,G70
+myopia,근시,H52
+myositis,근염,M60
+narcolepsy,기면증,G47
+nasal polyp,비용종,J33
+nerve impingement near the shoulder,어깨 신경 압박,M75|G54
+neuralgia,신경통,M79
+neurosis,신경증,F48
+noninfectious gastroenteritis,비감염성 위장염,K52
+nose disorder,코 질환,J34
+obsessive compulsive disorder (ocd),강박 장애,F42
+obstructive sleep apnea (osa),폐쇄성 수면무호흡,G47
+onychomycosis,손발톱 무좀,B35
+open wound of the foot,발 열린 상처,S91
+open wound of the mouth,입 열린 상처,S01
+oppositional disorder,적대적 반항 장애,F91
+oral mucosal lesion,구강 점막 병변,K13
+oral thrush (yeast infection),구강 칸디다증,B37
+orbital cellulitis,안와 봉와직염,H05
+orthostatic hypotension,기립성 저혈압,I95
+osteoarthritis,골관절염,M17|M19|M15
+osteochondroma,골연골종,D16
+osteochondrosis,골연골증,M92|M93
+osteomyelitis,골수염,M86
+osteoporosis,골다공증,M81|M80
+otitis externa (swimmer's ear),외이도염,H60
+otitis media,중이염,H66|H65
+ovarian cyst,난소 낭종,N83
+ovarian torsion,난소 염전,N83
+overflow incontinence,일류성 요실금,N39
+pain after an operation,수술 후 통증,T81|G89
+pain disorder affecting the neck,목 통증,M54
+pancreatic cancer,췌장암,C25
+panic attack,공황 발작,F41
+panic disorder,공황 장애,F41
+parasitic disease,기생충 질환,B89|B82
+parkinson disease,파킨슨병,G20
+paronychia,조갑 주위염,L03
+paroxysmal supraventricular tachycardia,발작성 상심실성 빈맥,I47
+paroxysmal ventricular tachycardia,발작성 심실 빈맥,I47
+pelvic inflammatory disease,골반 염증성 질환,N73|N70
+pelvic organ prolapse,골반 장기 탈출증,N81
+pericarditis,심낭염,I30|I31
+peripheral arterial disease,말초동맥 질환,I73|I70
+peripheral arterial embolism,말초동맥 색전증,I74
+peripheral nerve disorder,말초신경 질환,G62|G64
+perirectal infection,항문 주위 농양,K61
+peritonitis,복막염,K65
+peritonsillar abscess,편도 주위 농양,J36
+persistent vomiting of unknown cause,원인 불명 구토,R11
+personality disorder,성격 장애,F60
+phimosis,포경,N47
+pilonidal cyst,모소낭,L05
+pinworm infection,요충 감염,B80
+pityriasis rosea,장미색 비강진,L42
+plantar fasciitis,족저근막염,M72
+pleural effusion,흉막 삼출,J90|J91
+pneumonia,폐렴,J18|J15|J12
+pneumothorax,기흉,J93
+poisoning due to analgesics,진통제 중독,T39
+poisoning due to antimicrobial drugs,항생제 중독,T36|T37
+poisoning due to gas,가스 중독,T59
+poisoning due to sedatives,진정제 중독,T42
+polycystic kidney disease,다낭성 신장병,Q61
+polycystic ovarian syndrome (pcos),다낭성 난소 증후군,E28
+polymyalgia rheumatica,류마티스성 다발근통,M35
+post-traumatic stress disorder (ptsd),외상 후 스트레스 장애,F43
+postoperative infection,수술 후 감염,T81
+postpartum depression,산후 우울증,F53
+preeclampsia,전자간증,O14
+premature atrial contractions (pacs),심방 조기 수축,I49
+premature ventricular contractions (pvcs),심실 조기 수축,I49
+premenstrual tension syndrome,월경 전 증후군,N94
+presbyacusis,노인성 난청,H91
+presbyopia,노안,H52
+primary insomnia,불면증,G47|F51
+problem during pregnancy,임신 중 문제,O26|O99
+prostate cancer,전립선암,C61
+prostatitis,전립선염,N41
+psoriasis,건선,L40
+psychosexual disorder,정신성적 장애,F52|F65|F66
+psychotic disorder,정신병적 장애,F23|F29
+pterygium,익상편,H11
+pulmonary congestion,폐울혈,J81
+pulmonary embolism,폐색전증,I26
+pulmonary eosinophilia,호산구성 폐질환,J82
+pulmonary fibrosis,폐섬유증,J84
+pulmonary hypertension,폐동맥 고혈압,I27
+pyelonephritis,신우신염,N10
+pyogenic skin infection,화농성 피부 감염,L08|L02
+rectal disorder,직장 질환,K62
+restless leg syndrome,하지불안 증후군,G25
+retinal detachment,망막 박리,H33
+retinopathy due to high blood pressure,고혈압성 망막병증,H35
+rheumatoid arthritis,류마티스 관절염,M05|M06
+rosacea,주사(딸기코),L71
+rotator cuff injury,회전근개 손상,M75|S46
+sarcoidosis,사르코이드증,D86
+scabies,옴,B86
+scar,흉터,L90
+scarlet fever,성홍열,A38
+schizophrenia,조현병,F20
+sciatica,좌골신경통,M54
+scleroderma,경피증,M34
+scoliosis,척추측만증,M41
+seasonal allergies (hay fever),알레르기 비염(꽃가루),J30
+sebaceous cyst,피지낭종,L72
+seborrheic dermatitis,지루 피부염,L21
+seborrheic keratosis,지루 각화증(검버섯),L82
+sensorineural hearing loss,감각신경성 난청,H90
+sepsis,패혈증,A41
+septic arthritis,화농성 관절염,M00
+shingles (herpes zoster),대상포진,B02
+sialoadenitis,침샘염,K11
+sick sinus syndrome,동기능 부전 증후군,I49
+sickle cell anemia,겸상 적혈구 빈혈,D57
+sickle cell crisis,겸상 적혈구 위기,D57
+sinus bradycardia,동서맥,R00|I49
+sjogren syndrome,쇼그렌 증후군,M35
+skin cancer,피부암,C44
+skin disorder,피부 질환,L98
+skin pigmentation disorder,피부 색소 이상,L81
+skin polyp,피부 쥐젖,L91|D23
+smoking or tobacco addiction,니코틴 의존,F17
+social phobia,사회 불안 장애,F40
+soft tissue sarcoma,연부조직 육종,C49
+somatization disorder,신체화 장애,F45
+spermatocele,정액류,N43
+spina bifida,이분 척추,Q05
+spinal stenosis,척추관 협착증,M48
+spondylitis,척추염,M46
+spondylolisthesis,척추 전방전위증,M43
+spondylosis,척추증,M47
+spontaneous abortion,자연 유산,O03
+sprain or strain,염좌,S93|S83|S63|S13|T14
+stenosis of the tear duct,눈물길 협착,H04
+stomach cancer,위암,C16
+strep throat,연쇄상구균 인두염,J02
+stress incontinence,복압성 요실금,N39
+stricture of the esophagus,식도 협착,K22
+stroke,뇌졸중,I63|I64
+stye,다래끼,H00
+subarachnoid hemorrhage,지주막하 출혈,I60
+subconjunctival hemorrhage,결막하 출혈,H11
+subdural hemorrhage,경막하 출혈,I62|S06
+substance-related mental disorder,물질 관련 정신 장애,F19
+systemic lupus erythematosis (sle),전신 홍반 루푸스,M32
+teething syndrome,이앓이,K00
+temporary or benign blood in urine,일시적 혈뇨,R31
+temporomandibular joint disorder,턱관절 장애,K07
+tendinitis,건염,M77|M76|M65
+tension headache,긴장성 두통,G44
+testicular torsion,고환 염전,N44
+thoracic aortic aneurysm,흉부 대동맥류,I71
+thoracic outlet syndrome,흉곽출구 증후군,G54
+threatened pregnancy,절박 유산,O20
+thrombocytopenia,혈소판 감소증,D69
+thrombophlebitis,혈전 정맥염,I80
+thyroid nodule,갑상선 결절,E04
+tic (movement) disorder,틱 장애,F95
+tietze syndrome,티체 증후군(늑연골염),M94
+tinnitus of unknown cause,이명,H93
+tonsillar hypertrophy,편도 비대,J35
+tonsillitis,편도염,J03
+tooth abscess,치아 농양,K04
+tooth disorder,치아 질환,K08
+torticollis,사경,M43
+toxic multinodular goiter,독성 다결절성 갑상선종,E05
+tracheitis,기관염,J04
+transient ischemic attack,일과성 허혈 발작,G45
+trichomonas infection,트리코모나스 감염,A59
+trigeminal neuralgia,삼차신경통,G50
+trigger finger (finger disorder),방아쇠 손가락,M65
+ulcerative colitis,궤양성 대장염,K51
+urethral disorder,요도 질환,N36
+urethral stricture,요도 협착,N35
+urethritis,요도염,N34
+urge incontinence,절박성 요실금,N39|N32
+urinary tract infection,요로 감염,N39
+urinary tract obstruction,요로 폐색,N13
+uterine atony,자궁 무력증,O72
+uterine fibroids,자궁근종,D25
+vaginal cyst,질 낭종,N89
+vaginal yeast infection,질 칸디다증,B37
+vaginismus,질경련,N94|F52
+vaginitis,질염,N76
+varicocele of the testicles,정계정맥류,I86
+varicose veins,하지 정맥류,I83
+vasculitis,혈관염,M31|I77
+venous insufficiency,정맥 부전,I87
+viral exanthem,바이러스 발진,B09
+viral hepatitis,바이러스 간염,B15|B16|B17|B18|B19
+viral warts,사마귀,B07
+vitamin b12 deficiency,비타민 B12 결핍,E53|D51
+vitreous degeneration,유리체 변성(비문증),H43
+vitreous hemorrhage,유리체 출혈,H43
+vocal cord polyp,성대 용종,J38
+vulvar disorder,외음부 질환,N90
+vulvodynia,외음부 통증,N94
+white blood cell disease,백혈구 질환,D72
+yeast infection,칸디다 감염,B37
