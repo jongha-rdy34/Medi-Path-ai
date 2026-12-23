@@ -47,3 +47,22 @@ cd backend; py -3.12 -m venv .venv; .\.venv\Scripts\python.exe -m pip install -r
 ```
 
 `runs\dev50\score.md`, `score.json`이 생깁니다. 채점은 DB에 아무것도 쓰지 않습니다.
+
+## G3: 확대 사전 추출 (bash, 사용자 PC)
+
+E0 추출을 그대로 쓰고 사전만 `data/v12/symptoms_draft.csv`(331개, 위험 요인 제외)로 바꿉니다. 후보 k=30과 k=50을 각각 3회 돌립니다(150회 + 150회). 출력 폴더가 다르므로(`runs/dev50-g3-k30`, `runs/dev50-g3-k50`) 서로, 그리고 G1 결과와 섞이지 않습니다. **한 번에 하나씩** 실행합니다.
+
+```bash
+cd ml-service
+python -m llm.dept_eval collect --arm e0 --vocab ../data/v12/symptoms_draft.csv --k 30 --env-file ../.env --dry-run
+python -m llm.dept_eval collect --arm e0 --vocab ../data/v12/symptoms_draft.csv --k 30 --env-file ../.env
+python -m llm.dept_eval collect --arm e0 --vocab ../data/v12/symptoms_draft.csv --k 50 --env-file ../.env
+```
+
+비교 보고(LLM 호출 없음). G1 E0 결과 폴더를 함께 넣으면 같은 표에 나옵니다.
+
+```bash
+python -m llm.dept_eval report ../docs/perf/v1.2-baseline llm/dept_eval/runs/dev50-g3-k30 llm/dept_eval/runs/dev50-g3-k50 --out ../docs/perf/v1.2-g3
+```
+
+지표: 증상 0개 비율, 근거 확인 통과율(남은 증상 / (남은 증상 + 근거 문제로 버린 증상)), 새 증상 ID 비율, 3회 같은 증상 집합, 위급 문장에서 규칙 켜짐·규칙 OR LLM 다수결, 비위급 문장에서 규칙 켜짐. 진료과 정확도는 재지 않습니다. 지금 분류 모델은 새 증상을 모르므로, 정확도 비교는 모델을 다시 학습한 뒤(E3/E4)에 합니다.
