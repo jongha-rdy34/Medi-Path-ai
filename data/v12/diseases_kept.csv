@@ -1,0 +1,513 @@
+disease,unique_combos
+abdominal aortic aneurysm,40
+abdominal hernia,265
+abscess of nose,151
+abscess of the pharynx,164
+achalasia,25
+acne,306
+actinic keratosis,808
+acute bronchiolitis,1204
+acute bronchitis,1213
+acute bronchospasm,812
+acute glaucoma,148
+acute kidney injury,808
+acute otitis media,537
+acute pancreatitis,1207
+acute respiratory distress syndrome (ards),300
+acute sinusitis,828
+acute stress reaction,799
+adhesive capsulitis of the shoulder,33
+adjustment reaction,311
+alcohol abuse,313
+alcohol intoxication,160
+alcohol withdrawal,520
+alcoholic liver disease,99
+allergy,803
+alopecia,173
+alzheimer disease,172
+anal fissure,141
+anemia,157
+anemia due to chronic kidney disease,34
+angina,826
+ankylosing spondylitis,479
+anxiety,1198
+aortic valve disease,284
+aphthous ulcer,137
+aplastic anemia,32
+appendicitis,808
+arrhythmia,124
+arthritis of the hip,1210
+asperger syndrome,173
+asthma,814
+astigmatism,156
+atelectasis,34
+athlete's foot,180
+atonic bladder,21
+atrial fibrillation,68
+atrial flutter,134
+atrophic skin condition,283
+atrophic vaginitis,162
+attention deficit hyperactivity disorder (adhd),310
+autism,306
+balanitis,298
+bell palsy,534
+benign kidney cyst,90
+benign paroxysmal positional vertical (bppv),285
+benign prostatic hyperplasia (bph),1206
+benign vaginal discharge (leukorrhea),525
+bipolar disorder,537
+bladder cancer,66
+bladder disorder,303
+bladder obstruction,155
+blepharitis,802
+bone cancer,22
+bone disorder,91
+brachial neuritis,824
+brain cancer,140
+breast infection (mastitis),309
+broken tooth,80
+burn,30
+bursitis,1208
+callus,322
+carbon monoxide poisoning,37
+cardiac arrest,155
+cardiomyopathy,156
+carpal tunnel syndrome,819
+cataract,484
+celiac disease,43
+cellulitis or abscess of mouth,62
+central retinal artery or vein occlusion,37
+cerebral edema,36
+cerebral palsy,47
+cervical cancer,31
+cervicitis,184
+chalazion,524
+chickenpox,37
+chlamydia,47
+cholecystitis,1204
+choledocholithiasis,288
+chondromalacia of the patella,37
+chorioretinitis,22
+chronic back pain,805
+chronic constipation,827
+chronic glaucoma,522
+chronic knee pain,150
+chronic obstructive pulmonary disease (copd),812
+chronic otitis media,521
+chronic pain disorder,528
+chronic pancreatitis,149
+chronic rheumatic fever,77
+chronic sinusitis,507
+cirrhosis,163
+coagulation (bleeding) disorder,24
+cold sore,79
+colonic polyp,168
+common cold,813
+complex regional pain syndrome,1217
+concussion,1191
+conduct disorder,517
+conductive hearing loss,485
+conjunctivitis,825
+conjunctivitis due to allergy,1215
+conjunctivitis due to bacteria,44
+conjunctivitis due to virus,521
+contact dermatitis,823
+cornea infection,816
+corneal abrasion,307
+corneal disorder,524
+coronary atherosclerosis,100
+cranial nerve palsy,172
+crohn disease,273
+croup,807
+crushing injury,37
+cystitis,1219
+de quervain disease,62
+deep vein thrombosis (dvt),89
+degenerative disc disease,810
+delirium,460
+dementia,175
+dental caries,1185
+depression,830
+dermatitis due to sun exposure,293
+developmental disability,825
+deviated nasal septum,488
+diabetic ketoacidosis,526
+diabetic peripheral neuropathy,294
+diabetic retinopathy,295
+diaper rash,809
+dislocation of the elbow,65
+dislocation of the shoulder,38
+dissociative disorder,23
+diverticulitis,1214
+diverticulosis,518
+down syndrome,39
+drug abuse,471
+drug abuse (barbiturates),33
+drug abuse (cocaine),214
+drug abuse (methamphetamine),155
+drug abuse (opioids),486
+drug poisoning due to medication,93
+drug reaction,811
+drug withdrawal,93
+dry eye of unknown cause,787
+dyshidrosis,25
+dysthymic disorder,317
+ear drum damage,819
+ear wax impaction,529
+eating disorder,302
+ectopic pregnancy,177
+eczema,1207
+encephalitis,24
+endocarditis,33
+endometrial cancer,26
+endometriosis,267
+endophthalmitis,37
+envenomation from spider or animal bite,302
+epididymitis,320
+epilepsy,56
+erectile dysfunction,478
+esophagitis,1215
+essential tremor,74
+eustachian tube dysfunction (ear disorder),810
+extrapyramidal effect of drugs,32
+eye alignment disorder,289
+female genitalia infection,79
+fibroadenoma,42
+fibromyalgia,503
+flu,521
+fluid overload,171
+food allergy,285
+foreign body in the eye,155
+foreign body in the gastrointestinal tract,45
+foreign body in the throat,70
+fracture of the ankle,36
+fracture of the arm,391
+fracture of the facial bones,290
+fracture of the hand,98
+fracture of the jaw,33
+fracture of the leg,531
+fracture of the neck,23
+fracture of the patella,32
+fracture of the pelvis,86
+fracture of the rib,791
+fracture of the shoulder,83
+fracture of the vertebra,156
+fungal infection of the hair,1212
+fungal infection of the skin,533
+gallstone,812
+ganglion cyst,530
+gastritis,527
+gastroduodenal ulcer,526
+gastroesophageal reflux disease (gerd),302
+gastrointestinal hemorrhage,1214
+gastroparesis,74
+genital herpes,81
+glaucoma,313
+gonorrhea,40
+gout,1211
+graves disease,92
+gum disease,803
+gynecomastia,65
+head and neck cancer,166
+head injury,129
+headache after lumbar puncture,77
+heart attack,810
+heart block,476
+heart failure,813
+heat exhaustion,138
+hemangioma,514
+hemiplegia,310
+hemorrhoids,818
+hepatitis due to a toxin,163
+herniated disk,828
+herpangina,302
+hiatal hernia,815
+hidradenitis suppurativa,36
+hydrocele of the testicle,140
+hydrocephalus,72
+hydronephrosis,165
+hyperemesis gravidarum,815
+hyperkalemia,503
+hyperopia,36
+hypertension of pregnancy,36
+hypertensive heart disease,804
+hypoglycemia,1215
+hypokalemia,387
+hyponatremia,312
+hypothyroidism,33
+hypovolemia,287
+idiopathic absence of menstruation,292
+idiopathic excessive menstruation,832
+idiopathic irregular menstrual cycle,815
+idiopathic nonmenstrual bleeding,25
+idiopathic painful menstruation,805
+ileus,292
+impetigo,523
+impulse control disorder,167
+indigestion,291
+induced abortion,157
+infectious gastroenteritis,1212
+ingrown toe nail,469
+inguinal hernia,373
+injury of the ankle,132
+injury to internal organ,34
+injury to the arm,1209
+injury to the face,279
+injury to the hand,71
+injury to the knee,20
+injury to the leg,1206
+injury to the shoulder,317
+injury to the trunk,803
+insect bite,516
+interstitial lung disease,336
+intertrigo (skin condition),42
+intestinal disease,186
+intestinal malabsorption,66
+intestinal obstruction,288
+intracerebral hemorrhage,466
+intracranial hemorrhage,151
+iridocyclitis,301
+iron deficiency anemia,530
+irritable bowel syndrome,323
+ischemia of the bowel,97
+ischemic heart disease,797
+itching of unknown cause,312
+jaw disorder,168
+joint effusion,292
+kidney cancer,24
+kidney failure,161
+kidney stone,792
+knee ligament or meniscus tear,64
+labyrinthitis,504
+lactose intolerance,41
+laryngitis,522
+lateral epicondylitis (tennis elbow),175
+lewy body dementia,23
+lipoma,517
+liver disease,1209
+lumbago,69
+lung cancer,47
+lyme disease,86
+lymphadenitis,290
+lymphedema,315
+lymphoma,41
+macular degeneration,817
+male genitalia infection,40
+malignant hypertension,83
+marijuana abuse,1210
+mastoiditis,43
+melanoma,156
+meniere disease,160
+meningitis,159
+menopause,28
+migraine,203
+missed abortion,260
+mitral valve disease,304
+mittelschmerz,29
+molluscum contagiosum,313
+mononeuritis,530
+mononucleosis,159
+mucositis,156
+multiple sclerosis,825
+muscle spasm,522
+myasthenia gravis,50
+myopia,292
+myositis,41
+narcolepsy,79
+nasal polyp,164
+nerve impingement near the shoulder,159
+neuralgia,529
+neurosis,801
+noninfectious gastroenteritis,1206
+nose disorder,1218
+obsessive compulsive disorder (ocd),286
+obstructive sleep apnea (osa),1196
+onychomycosis,309
+open wound of the foot,27
+open wound of the mouth,29
+oppositional disorder,389
+oral mucosal lesion,492
+oral thrush (yeast infection),529
+orbital cellulitis,80
+orthostatic hypotension,146
+osteoarthritis,796
+osteochondroma,82
+osteochondrosis,42
+osteomyelitis,75
+osteoporosis,272
+otitis externa (swimmer's ear),808
+otitis media,807
+ovarian cyst,293
+ovarian torsion,34
+overflow incontinence,81
+pain after an operation,806
+pain disorder affecting the neck,266
+pancreatic cancer,84
+panic attack,67
+panic disorder,810
+parasitic disease,27
+parkinson disease,315
+paronychia,277
+paroxysmal supraventricular tachycardia,261
+paroxysmal ventricular tachycardia,517
+pelvic inflammatory disease,804
+pelvic organ prolapse,291
+pericarditis,38
+peripheral arterial disease,101
+peripheral arterial embolism,47
+peripheral nerve disorder,1215
+perirectal infection,41
+peritonitis,179
+peritonsillar abscess,85
+persistent vomiting of unknown cause,87
+personality disorder,816
+phimosis,35
+pilonidal cyst,168
+pinworm infection,36
+pityriasis rosea,41
+plantar fasciitis,87
+pleural effusion,480
+pneumonia,1212
+pneumothorax,155
+poisoning due to analgesics,35
+poisoning due to antimicrobial drugs,34
+poisoning due to gas,69
+poisoning due to sedatives,46
+polycystic kidney disease,118
+polycystic ovarian syndrome (pcos),148
+polymyalgia rheumatica,47
+post-traumatic stress disorder (ptsd),492
+postoperative infection,42
+postpartum depression,306
+preeclampsia,204
+premature atrial contractions (pacs),81
+premature ventricular contractions (pvcs),159
+premenstrual tension syndrome,42
+presbyacusis,23
+presbyopia,70
+primary insomnia,77
+problem during pregnancy,820
+prostate cancer,104
+prostatitis,510
+psoriasis,825
+psychosexual disorder,87
+psychotic disorder,802
+pterygium,76
+pulmonary congestion,304
+pulmonary embolism,791
+pulmonary eosinophilia,84
+pulmonary fibrosis,67
+pulmonary hypertension,284
+pyelonephritis,803
+pyogenic skin infection,834
+rectal disorder,808
+restless leg syndrome,156
+retinal detachment,154
+retinopathy due to high blood pressure,47
+rheumatoid arthritis,518
+rosacea,521
+rotator cuff injury,39
+sarcoidosis,161
+scabies,83
+scar,91
+scarlet fever,37
+schizophrenia,811
+sciatica,521
+scleroderma,170
+scoliosis,86
+seasonal allergies (hay fever),816
+sebaceous cyst,821
+seborrheic dermatitis,800
+seborrheic keratosis,782
+sensorineural hearing loss,529
+sepsis,824
+septic arthritis,21
+shingles (herpes zoster),244
+sialoadenitis,318
+sick sinus syndrome,120
+sickle cell anemia,136
+sickle cell crisis,808
+sinus bradycardia,814
+sjogren syndrome,32
+skin cancer,519
+skin disorder,520
+skin pigmentation disorder,805
+skin polyp,807
+smoking or tobacco addiction,792
+social phobia,309
+soft tissue sarcoma,89
+somatization disorder,20
+spermatocele,22
+spina bifida,37
+spinal stenosis,1207
+spondylitis,292
+spondylolisthesis,514
+spondylosis,1216
+spontaneous abortion,1212
+sprain or strain,1212
+stenosis of the tear duct,23
+stomach cancer,65
+strep throat,1210
+stress incontinence,91
+stricture of the esophagus,32
+stroke,478
+stye,832
+subarachnoid hemorrhage,45
+subconjunctival hemorrhage,143
+subdural hemorrhage,44
+substance-related mental disorder,88
+systemic lupus erythematosis (sle),46
+teething syndrome,290
+temporary or benign blood in urine,803
+temporomandibular joint disorder,172
+tendinitis,533
+tension headache,158
+testicular torsion,39
+thoracic aortic aneurysm,86
+thoracic outlet syndrome,48
+threatened pregnancy,818
+thrombocytopenia,68
+thrombophlebitis,292
+thyroid nodule,78
+tic (movement) disorder,39
+tietze syndrome,171
+tinnitus of unknown cause,159
+tonsillar hypertrophy,171
+tonsillitis,286
+tooth abscess,529
+tooth disorder,511
+torticollis,159
+toxic multinodular goiter,23
+tracheitis,70
+transient ischemic attack,525
+trichomonas infection,161
+trigeminal neuralgia,78
+trigger finger (finger disorder),42
+ulcerative colitis,269
+urethral disorder,151
+urethral stricture,157
+urethritis,299
+urge incontinence,293
+urinary tract infection,815
+urinary tract obstruction,532
+uterine atony,194
+uterine fibroids,288
+vaginal cyst,1215
+vaginal yeast infection,494
+vaginismus,31
+vaginitis,821
+varicocele of the testicles,530
+varicose veins,101
+vasculitis,163
+venous insufficiency,168
+viral exanthem,492
+viral hepatitis,20
+viral warts,289
+vitamin b12 deficiency,24
+vitreous degeneration,169
+vitreous hemorrhage,24
+vocal cord polyp,21
+vulvar disorder,44
+vulvodynia,1218
+white blood cell disease,313
+yeast infection,291
