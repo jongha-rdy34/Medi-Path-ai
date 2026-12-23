@@ -23,6 +23,8 @@ describe('ResultFeedback', () => {
     expect(ratings.map((b) => b.text().trim())).toEqual(['1', '2', '3', '4', '5'])
     expect(ratings[0]!.attributes('aria-label')).toBe('1점 전혀 아니에요')
     expect(ratings[4]!.attributes('aria-label')).toBe('5점 아주 도움이 됐어요')
+    // v1.1.1: the direction of the scale is spelled out with its numbers.
+    expect(w.find('[data-test="scale"]').text()).toMatch(/1\s*전혀 아니에요.*5\s*아주 도움이 됐어요/)
     expect(w.find('select[data-test="visited"] option[value="01"]').text()).toBe('내과')
     expect(w.find('select[data-test="visited"] option[value="24"]').exists()).toBe(false)
     const opinion = w.find('textarea[data-test="opinion"]')

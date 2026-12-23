@@ -179,3 +179,43 @@ def test_result_without_diseases_explains_the_department_without_calling_the_llm
     assert result["predictions"] == []
     assert "정형외과" in result["explanation"]
     assert "진단" not in result["explanation"].replace("의학적 진단이 아니며", "")
+
+
+# v1.1.1 (12/22 live: "속이 아픈데 왜 신경과"): real dropout-2026.11.0 output, 2026-12-23. The
+# training data's migraine rows list acidity and indigestion, so the model "backs" migraine with
+# them. Migraine needs a headache to be shown, and a disease with key signs
+# (disease_requirements.csv) is backed by the main symptom only when it is one of them.
+REFLUX_HEADACHE = Ranked(
+    [
+        ("migraine", 0.924),
+        ("gerd", 0.010),
+        ("hypertension", 0.008),
+        ("paralysis_brain_hemorrhage", 0.007),
+        ("malaria", 0.007),
+    ],
+    supporting={"migraine": ["indigestion", "acidity", "headache"], "gerd": ["acidity"]},
+)
+REFLUX = Ranked(
+    [("migraine", 0.791), ("gerd", 0.057), ("peptic_ulcer", 0.032), ("hemorrhoids", 0.005)],
+    supporting={"migraine": ["indigestion", "acidity"], "gerd": ["acidity"]},
+)
+
+
+def test_reflux_first_with_headache_goes_to_internal_medicine(monkeypatch):
+    result = result_for(monkeypatch, ["acidity", "indigestion", "headache"], REFLUX_HEADACHE)
+
+    assert dept(result) == "01"
+
+
+def test_migraine_is_not_shown_without_a_headache(monkeypatch):
+    result = result_for(monkeypatch, ["acidity", "indigestion"], REFLUX)
+
+    assert "migraine" not in top(result)
+    assert dept(result) == "01"
+
+
+def test_headache_first_with_migraine_stays_neurology(monkeypatch):
+    result = result_for(monkeypatch, ["headache", "acidity", "indigestion"], REFLUX_HEADACHE)
+
+    assert dept(result) == "02"
+    assert top(result)[0] == "migraine"

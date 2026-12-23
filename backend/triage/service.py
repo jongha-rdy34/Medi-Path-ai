@@ -98,6 +98,100 @@ DENTAL_EXPLANATION = (
     "않습니다. 가까운 치과에서 진료를 받아 보세요. 얼굴이 크게 붓거나 숨쉬기 어렵거나 열이 높으면 "
     "응급실로 가세요."
 )
+# v1.1.1 (12/22: 17 of 96 consults found no symptom and ended at 가정의학과). With no symptom, a
+# named department or an injury gets a department at once, like the dental check. Checked on this
+# turn's text in memory only; nothing about it is stored. Longer names first (정형외과 before 외과);
+# the short ones only as a whole word ("불안과" is not 안과).
+NAMED_DEPARTMENTS = (
+    ("정신건강의학과|정신과", "03"),
+    ("소아청소년과|소아과", "11"),
+    ("이비인후과", "13"),
+    ("비뇨의학과|비뇨기과", "15"),
+    ("재활의학과", "21"),
+    ("가정의학과", "23"),
+    ("산부인과", "10"),
+    ("정형외과", "05"),
+    ("신경외과", "06"),
+    ("성형외과", "08"),
+    ("피부과", "14"),
+    ("신경과", "02"),
+    ("(?<![가-힣])(?:안과)", "12"),
+    ("(?<![가-힣])(?:내과)", "01"),
+    ("(?<![가-힣])(?:외과)", "04"),
+)
+_NAMED = [(re.compile(p), code) for p, code in NAMED_DEPARTMENTS]
+NAMED_REASON = "말씀하신 {name} 진료를 안내합니다."
+NAMED_EXPLANATION = (
+    "말씀하신 {name}을(를) 안내합니다. 증상을 함께 적어 주시면 가능성 있는 질환과 진료과를 더 "
+    "자세히 안내해 드릴 수 있습니다. 증상이 갑자기 심해지면 119에 연락하세요."
+)
+INJURY = re.compile(
+    r"넘어[지졌져진짐]|자빠|미끄러[지졌져진]|부딪|부딫|박았|박고|찧|다쳤|다친|다쳐|삐었|삐끗"
+    r"|접질|골절|부러[지졌져진]|타박|베였|베인|찢어[지졌져진]"
+)
+CHILD = re.compile(r"아이|애기|아기|어린이|유아|\d+\s*살|딸|아들|우리\s*애")
+HEAD = re.compile(r"머리|이마|뒤통수|정수리")
+# 응급의료에 관한 법률 시행규칙 [별표 1] 1.가: 머리를 다친 뒤 구토, 의식 변화 (rule, not LLM alone).
+HEAD_WARNING = re.compile(
+    r"토해|토했|토하|토할|구토|게워|의식|정신(?:을|이)?\s*(?:잃|없|멍|혼미)|멍해|멍하|기절"
+    r"|깨워도|반응이\s*없|축\s*늘어|경련|발작|횡설"
+)
+HEAD_WARNING_IDS = {"vomiting", "altered_sensorium", "coma"}
+# An injury sentence often yields only the pain ("머리를 부딪쳤어요" -> headache). Those symptoms
+# alone still take the injury route; any other symptom (열, 기침 ...) goes through the model.
+INJURY_PAIN_IDS = frozenset(
+    [
+        "headache",
+        "back_pain",
+        "neck_pain",
+        "joint_pain",
+        "knee_pain",
+        "hip_joint_pain",
+        "muscle_pain",
+        "swelling_joints",
+        "movement_stiffness",
+        "painful_walking",
+        "stiff_neck",
+        "bruising",
+        "cramps",
+        "muscle_weakness",
+        "weakness_in_limbs",
+    ]
+)
+HEAD_INJURY_REASON = "머리를 다친 뒤 구토나 의식 변화가 있습니다."
+INJURY_DEPARTMENT, HEAD_INJURY_DEPARTMENT, CHILD_DEPARTMENT = "05", "06", "11"
+INJURY_REASON = "넘어지거나 부딪혀 다친 곳은 정형외과에서 진료합니다."
+HEAD_INJURY_DEPARTMENT_REASON = "머리를 다친 경우 신경외과에서 진료합니다."
+# Head injury without a warning sign: 신경외과, and the signs that mean the ER (confirmed
+# 2026-12-23 by the user: signs on a par with a brain hemorrhage emergency -> 응급실).
+HEAD_INJURY_EXPLANATION = (
+    "머리를 다친 경우는 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 "
+    "않습니다. 신경외과 진료를 권합니다. 다친 뒤에 심한 두통, 반복되는 구토, 의식이 흐려지거나 "
+    "자꾸 처지고 졸림, 한쪽 팔다리에 힘이 빠지거나 저림, 말이 어눌해짐, 경련, 앞이 잘 보이지 "
+    "않음 같은 증상이 나타나면 뇌출혈 같은 응급 상황일 수 있으니 바로 119에 연락하거나 응급실로 "
+    "가세요."
+)
+INJURY_EXPLANATION = (
+    "다친 곳은 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 않습니다. "
+    "{name} 진료를 권합니다. 심하게 붓거나 모양이 변했거나 움직이기 어렵거나, 머리를 다친 뒤 "
+    "구토·의식 변화·심한 두통이 있으면 119에 연락하세요."
+)
+
+
+def named_department(text: str) -> str | None:
+    """Department code the user asked for by name, or None."""
+    return next((code for pattern, code in _NAMED if pattern.search(text)), None)
+
+
+def head_injury_warning(text: str, symptoms: list[dict]) -> bool:
+    """Head injury with vomiting or a change in consciousness in this turn (or known symptoms)."""
+    if not (INJURY.search(text) and HEAD.search(text)):
+        return False
+    return bool(HEAD_WARNING.search(text)) or bool(
+        HEAD_WARNING_IDS & {s["symptom_id"] for s in symptoms}
+    )
+
+
 # The screen sends answers as "질문 → 답 / 질문 → 답" and "잘 모르겠어요" when nothing was picked
 # (frontend/src/stores/answers.ts). Same rule as ml-service llm/provider.drop_dont_know_answers.
 DONT_KNOW = "잘 모르겠어요"
@@ -147,6 +241,8 @@ def handle_message(session: TriageSession, text: str) -> dict:
 
     if extracted.emergency_suspected and extracted.emergency_reason:
         reasons.append(extracted.emergency_reason)
+    if head_injury_warning(text, session.symptoms):
+        reasons.append(HEAD_INJURY_REASON)
     if reasons:
         session.emergency, session.emergency_reasons = True, reasons
 
@@ -161,15 +257,27 @@ def handle_message(session: TriageSession, text: str) -> dict:
         session.turns > MAX_QUESTION_ROUNDS or (session.turns > 1 and only_dont_know(text))
     )
     dental = not session.emergency and bool(DENTAL.search(text))
+    # No symptom: a named department or an injury ends at once (v1.1.1); an emergency found by
+    # the rules or the LLM ends at once at the ER instead of asking questions.
+    ids = {s["symptom_id"] for s in session.symptoms}
+    routed = None
+    if not (session.emergency or dental):
+        if not ids:
+            routed = named_result(session, text) or injury_result(session, text)
+        elif ids <= INJURY_PAIN_IDS:
+            routed = injury_result(session, text)
+    give_up = give_up or (session.emergency and not session.symptoms)
     common = {
         "session_id": str(session.id),
         "structured_symptoms": structured(session),
         "emergency": session.emergency,
         "emergency_notice": emergency_notice(session),
     }
-    if ready or give_up or dental:
+    if ready or give_up or dental or routed:
         try:
-            if dental:
+            if routed:
+                session.result = routed
+            elif dental:
                 session.result = dental_result(session)
             else:
                 session.result = build_result(session) if ready else no_symptom_result(session)
@@ -363,6 +471,55 @@ def dental_result(session: TriageSession) -> dict:
     )
 
 
+def _department(code: str, reason: str) -> dict:
+    return {"code": code, "name_ko": mappings.departments()[code], "reason": reason}
+
+
+def named_result(session: TriageSession, text: str) -> dict | None:
+    """The user named a department and no symptom was found: that department, no disease."""
+    code = named_department(text)
+    if code is None:
+        return None
+    department = _department(code, "")
+    name = department["name_ko"]
+    department["reason"] = NAMED_REASON.format(name=name)
+    return _result(
+        session,
+        predictions=[],
+        order_adjusted=False,
+        recommended_departments=[department],
+        explanation=NAMED_EXPLANATION.format(name=name),
+        model_version=NO_MODEL,
+    )
+
+
+def injury_result(session: TriageSession, text: str) -> dict | None:
+    """An injury and no symptom: 정형외과 (신경외과 for the head), 소아청소년과 as the
+    alternative for a child. No disease (the model has none for injuries)."""
+    if not INJURY.search(text):
+        return None
+    head = bool(HEAD.search(text))
+    department = (
+        _department(HEAD_INJURY_DEPARTMENT, HEAD_INJURY_DEPARTMENT_REASON)
+        if head
+        else _department(INJURY_DEPARTMENT, INJURY_REASON)
+    )
+    alternatives = [CHILD_DEPARTMENT] if CHILD.search(text) else []
+    return _result(
+        session,
+        predictions=[],
+        order_adjusted=False,
+        recommended_departments=[department],
+        department_summary=department_summary(department, alternatives=alternatives),
+        explanation=(
+            HEAD_INJURY_EXPLANATION
+            if head
+            else INJURY_EXPLANATION.format(name=department["name_ko"])
+        ),
+        model_version=NO_MODEL,
+    )
+
+
 def no_symptom_result(session: TriageSession) -> dict:
     """No symptom after the question cap: no disease and no model call. A general department,
     or the ER when the LLM alone flagged an emergency."""
@@ -413,13 +570,18 @@ def main_symptom_department(
 ) -> tuple[str, mappings.SymptomDepartment] | None:
     """The 주증상 (first symptom) and its department (symptom_department.csv), unless the top
     disease is at least "보통" and backed by that same symptom: then the model's department
-    stays (e.g. 두통 + 콧물 + 기침 -> 감기 -> 내과)."""
+    stays (e.g. 두통 + 콧물 + 기침 -> 감기 -> 내과). A disease with key signs
+    (disease_requirements.csv) is backed only by one of them (v1.1.1: the training data backs
+    migraine with 신물·소화불량, which sent reflux to 신경과)."""
     rule = mappings.symptom_departments().get(ids[0]) if ids else None
     if rule is None:
         return None
     if predictions:
         first = predictions[0]
         backed = ids[0] in {s["symptom_id"] for s in first["supporting_symptoms"]}
+        key = mappings.disease_requirements().get(first["disease_id"])
+        if key is not None:
+            backed = backed and ids[0] in key.any_of | key.long_any_of
         if first["likelihood"] != "low" and backed:
             return None
     return ids[0], rule

@@ -78,10 +78,11 @@ async function answerConsent(allow: boolean) {
           {{ r.value }}
         </button>
       </div>
-      <!-- Numbers only, so five fit on a 320px phone; the ends say what the scale means. -->
-      <div class="scale" aria-hidden="true">
-        <span>{{ RATINGS[0].label }}</span>
-        <span>{{ RATINGS[4].label }}</span>
+      <!-- Numbers only, so five fit on a 320px phone; the ends say what the scale means, with
+           their numbers (v1.1.1: a 1 came with praise, so 1 = not helpful must be plain). -->
+      <div class="scale" aria-hidden="true" data-test="scale">
+        <span>1 {{ RATINGS[0].label }}</span>
+        <span>5 {{ RATINGS[4].label }}</span>
       </div>
 
       <label class="field">
@@ -153,7 +154,7 @@ h2 {
   display: flex;
   justify-content: space-between;
   margin-top: calc(-1 * var(--mp-space-2));
-  font-size: var(--mp-font-xs);
+  font-size: var(--mp-font-sm);
   color: var(--mp-color-text-muted);
 }
 .field {

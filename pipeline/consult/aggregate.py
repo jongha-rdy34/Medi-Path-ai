@@ -184,6 +184,7 @@ def daily_stats(spark, consults: list[dict], feedback: list[dict]) -> dict:
             region=[],
             top_symptoms=[],
             emergency={"count": 0, "ratio": 0.0, "reasons": emergency_reasons([], [])},
+            no_symptom={"count": 0, "ratio": 0.0},
             response_ms={"p50": None, "p95": None},
             llm_model={},
         )
@@ -194,6 +195,9 @@ def daily_stats(spark, consults: list[dict], feedback: list[dict]) -> dict:
     stats["department"] = _counts(df, "department_code", total)
     top1 = df.where(F.size("top3") > 0).select(F.col("top3")[0]["disease_id"].alias("disease"))
     stats["disease"] = _counts(top1, "disease", total, TOP_N)
+    # Ended with no symptom from the dictionary (가정의학과 or dental result, v1.1.1).
+    no_symptom = sum(1 for c in consults if not c.get("symptoms"))
+    stats["no_symptom"] = {"count": no_symptom, "ratio": round(no_symptom / total, 4)}
     emergency = df.where("is_emergency").count()
     stats["emergency"] = {
         "count": emergency,
@@ -381,7 +385,8 @@ def opinion_stats(opinions: list[str]) -> dict:
     words = Counter()
     for t in texts:
         clean = re.sub(r"\[[^\]]*\]", " ", t)  # masking tokens are not keywords
-        words.update(w for w in TOKEN.findall(clean) if w not in STOPWORDS)
+        # A word counts once per opinion: one opinion repeating a word is not a trend (v1.1.1).
+        words.update({w for w in TOKEN.findall(clean) if w not in STOPWORDS})
     types = Counter(opinion_type(t) for t in texts)
     return {
         "count": len(texts),

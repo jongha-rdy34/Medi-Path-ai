@@ -208,6 +208,14 @@ def test_opinion_types_and_keywords():
     assert "[전화번호]" not in words and "버튼이" in words
 
 
+def test_keyword_counts_once_per_opinion():
+    # v1.1.1: one opinion that repeats a word was the top keyword of the day.
+    got = aggregate.opinion_stats(["답답해 답답해 답답해", "화면이 답답해", "느려요"])
+
+    counts = {k["key"]: k["count"] for k in got["keywords"]}
+    assert counts["답답해"] == 2
+
+
 def test_opinion_types_cover_common_endings():
     texts = {
         "질문 선택지가 더 많았으면 좋겠어요": "기능 요청",
@@ -236,6 +244,25 @@ def test_noun_forms_match_conjugated_text():
 
 
 # --- report ------------------------------------------------------------------------------------
+
+
+def test_no_symptom_consults_are_counted(spark, consults, feedback):
+    # v1.1.1: consults that ended with no symptom (가정의학과 result) were 17 of 96 on 12/22.
+    rows = consults + [_consult(30 + i, dept="23", disease="") for i in range(3)]
+    for r in rows[-3:]:
+        r["symptoms"], r["top3"] = [], []
+    stats = aggregate.daily_stats(spark, rows, feedback)
+
+    assert stats["no_symptom"] == {"count": 3, "ratio": 0.2}
+    md = report.render(
+        date(2026, 12, 10),
+        stats,
+        aggregate.error_analysis(spark, feedback),
+        aggregate.opinion_stats([]),
+        review_count=0,
+        names={"departments": {}, "diseases": {}, "symptoms": {}},
+    )
+    assert "| 증상 0개로 끝난 상담 | 3건, 20.0% |" in md
 
 
 def test_report_markdown(spark, consults, feedback):

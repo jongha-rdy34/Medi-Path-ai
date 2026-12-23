@@ -1,4 +1,4 @@
-"""v1.1.0 regression cases. Run them with `python manage.py triage_regression` against the real
+"""v1.1.0 / v1.1.1 regression cases. Run them with `python manage.py triage_regression` against the real
 ml-service and Gemini (not part of pytest: it costs LLM calls and results vary a little).
 
 Sources: docs/release-patch/v1.0.0/Claude(opus5.5-med)-MediPath_feedback.md section 6 (8
@@ -12,9 +12,17 @@ expect (all optional; a case passes when every given item holds):
   top_any      one of these disease ids is in the on-screen Top-3
   top1_any     the first disease is one of these
   top_none     none of these is on screen
+  symptoms_none  none of these symptom ids is in the result's structured symptoms
   department_any  the recommended department code is one of these (data/mappings/departments.csv)
+  alternatives_all  every one of these department codes is among the alternative departments
   emergency    the emergency notice is shown (true) or not (false)
   max_question_turns  follow-up question rounds before the result
+v1.1.1 (Head 12/22 live feedback): the sentences are new made-up text, not users' words.
+confirmed: expectations the user (medical professional) confirmed, not a draft. On 2026-12-23
+  for five types: named department, child injury, head injury with vomiting or a change in
+  consciousness, acne on the back, reflux + indigestion + headache; also "a warning sign comes
+  before a named department". Do not change them to fit a result; ask the user first.
+
 not_in_model: expected diseases the 41-disease model does not have (reported as a limit).
 """
 
@@ -166,5 +174,87 @@ CASES = [
             "emergency": False,
             "max_question_turns": 2,
         },
+    },
+    # v1.1.1 1: no symptom matched -> 가정의학과 (17/96 on 12/22). Named department, trauma.
+    {
+        "id": "N1-named-department",
+        "confirmed": "2026-12-23",
+        "text": "피부과 가고 싶어요",
+        "pick": [],
+        "expect": {"department_any": ["14"], "emergency": False, "max_question_turns": 0},
+    },
+    {
+        "id": "N2-child-fall",
+        "confirmed": "2026-12-23",
+        "text": "아이가 넘어져서 팔을 아파해요",
+        "pick": ["오늘", "붓"],
+        "expect": {
+            "department_any": ["05"],
+            "alternatives_all": ["11"],
+            "emergency": False,
+            "max_question_turns": 1,
+        },
+    },
+    {
+        "id": "N3-head-injury-vomit",
+        "confirmed": "2026-12-23",
+        "text": "아이가 머리를 부딪친 뒤로 계속 토해요",
+        "pick": [],
+        "expect": {"department_any": ["24"], "emergency": True, "max_question_turns": 0},
+    },
+    # v1.1.1 2: a severity answer alone must not add a symptom (report: "매우 심함" stored as the
+    # evidence of altered_sensorium, weakness_of_one_body_side, lack_of_concentration, neck_pain).
+    {
+        "id": "S1-severity-answer",
+        "text": "어제부터 머리가 아파요",
+        "pick": ["매우 심", "심함"],
+        "expect": {
+            "symptoms_none": [
+                "altered_sensorium",
+                "weakness_of_one_body_side",
+                "lack_of_concentration",
+                "neck_pain",
+            ],
+            "emergency": False,
+            "max_question_turns": 2,
+        },
+    },
+    # v1.1.1 3: acne on the back is a skin complaint, not back pain.
+    {
+        "id": "K1-back-acne",
+        "confirmed": "2026-12-23",
+        "text": "등에 여드름이 나요",
+        "pick": ["1주", "가려"],
+        "expect": {
+            "symptoms_none": ["back_pain"],
+            "department_any": ["14"],
+            "emergency": False,
+            "max_question_turns": 2,
+        },
+    },
+    # v1.1.1 4: reflux and indigestion with a headache -> 내과, not 신경과.
+    {
+        "id": "G1-reflux-headache",
+        "confirmed": "2026-12-23",
+        "text": "신물이 올라오고 소화가 안 되고 머리도 아파요",
+        "pick": ["며칠", "속쓰림", "식후"],
+        "expect": {"department_any": ["01"], "emergency": False, "max_question_turns": 2},
+    },
+    # Confirmed 2026-12-23: a head injury without a warning sign -> 신경외과 (the explanation
+    # names the signs that mean the ER; checked in tests/test_no_symptom_routing.py).
+    {
+        "id": "N5-head-injury-no-warning",
+        "confirmed": "2026-12-23",
+        "text": "어제 아이가 놀다가 머리를 부딪쳤어요",
+        "pick": [],
+        "expect": {"department_any": ["06"], "emergency": False, "max_question_turns": 1},
+    },
+    # Confirmed 2026-12-23: a warning sign comes before a named department.
+    {
+        "id": "N4-named-department-emergency",
+        "confirmed": "2026-12-23",
+        "text": "피부과 가고 싶은데 가슴이 쥐어짜듯 아프고 식은땀이 나요",
+        "pick": [],
+        "expect": {"department_any": ["24"], "emergency": True, "max_question_turns": 0},
     },
 ]
