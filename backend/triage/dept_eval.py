@@ -100,6 +100,8 @@ def replay_e0(text: str, response: dict) -> dict:
         "symptom_count": len(response.get("symptoms") or []),
         "question_rounds": rounds,
         "top": [p["disease_id"] for p in result.get("predictions", [])],
+        # The model's top disease probability; None when it never ran (no symptom, emergency).
+        "confidence": (result.get("predictions") or [{}])[0].get("probability"),
         "llm_calls": llm.calls,
     }
 
@@ -253,3 +255,77 @@ def compare(cases: list[dict], e0: dict, e1: dict, primary_model: str) -> dict:
         "strict": table(cases, False),
         "allowed_without_fallback": table(clean, True) | {"cases": len(clean)},
     }
+
+
+# --- mixing E0 and E1 (v1.2): per-answer choice between the model flow and the LLM -------------
+
+CONF_THRESHOLDS = (0.3, 0.5, 0.7)
+EMERGENCY_CODE = "24"
+
+
+def _strategies() -> list[tuple[str, object]]:
+    """(id, pick) where pick(e0, e1) -> (department, emergency, from_llm). Every mix keeps the
+    emergency as rules OR LLM and then sends it to the ER first (AGENTS.md section 4)."""
+
+    def mixed(use_llm):
+        def pick(a, b):
+            llm = use_llm(a)
+            emergency = bool(a["emergency"] or b["emergency"])
+            dept = b["primary"] if llm else a["primary"]
+            return (EMERGENCY_CODE if emergency else dept), emergency, llm
+
+        return pick
+
+    out = [
+        ("e0", lambda a, b: (a["primary"], bool(a["emergency"]), False)),
+        ("e1", lambda a, b: (b["primary"], bool(b["emergency"]), True)),
+        ("e1_with_rules", mixed(lambda a: True)),
+        ("e0_or_e1_if_no_symptoms", mixed(lambda a: not a.get("symptom_count"))),
+    ]
+    for t in CONF_THRESHOLDS:
+        out.append(
+            (
+                f"e0_or_e1_if_conf_lt_{t}",
+                mixed(lambda a, t=t: a.get("confidence") is None or a["confidence"] < t),
+            )
+        )
+    return out
+
+
+def mix_compare(cases: list[dict], e0: dict, e1: dict) -> list[dict]:
+    """Accuracy of each strategy on sentences both arms answered; repeat r of E0 is paired with
+    repeat r of E1 (extra repeats of one arm are left out)."""
+    both = [c for c in cases if e0.get(c["id"]) and e1.get(c["id"])]
+    pairs = {c["id"]: list(zip(e0[c["id"]], e1[c["id"]], strict=False)) for c in both}
+    results = []
+    for sid, pick in _strategies():
+        picks = {cid: [pick(a, b) for a, b in items] for cid, items in pairs.items()}
+        flat = [(c, p) for c in both for p in picks[c["id"]]]
+        maj = {
+            c["id"]: (
+                majority([p[0] for p in picks[c["id"]]]),
+                majority([p[1] for p in picks[c["id"]]]) is True,
+            )
+            for c in both
+        }
+        results.append(
+            {
+                "id": sid,
+                "cases": len(both),
+                "answers": len(flat),
+                "majority": {
+                    k: _rate(sum(correct(maj[c["id"]][0], c, allowed) for c in both), len(both))
+                    for k, allowed in (("strict", False), ("allowed", True))
+                },
+                "per_answer": {
+                    k: _rate(sum(correct(p[0], c, allowed) for c, p in flat), len(flat))
+                    for k, allowed in (("strict", False), ("allowed", True))
+                },
+                "llm_share": _rate(sum(p[2] for _, p in flat), len(flat)),
+                "emergency": {
+                    "missed_cases": sum(c["emergency"] and not maj[c["id"]][1] for c in both),
+                    "over_cases": sum(not c["emergency"] and maj[c["id"]][1] for c in both),
+                },
+            }
+        )
+    return results

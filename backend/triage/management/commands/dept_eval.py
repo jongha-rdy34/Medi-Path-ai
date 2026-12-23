@@ -15,6 +15,7 @@ import json
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import ClassVar
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -122,6 +123,12 @@ class Command(BaseCommand):
                 if {"e0", "e1"} <= set(answers)
                 else None
             ),
+            # v1.2: per-answer mixes of the model flow (E0) and the LLM (E1), no LLM call.
+            "mix": (
+                dept_eval.mix_compare(case_list, answers["e0"], answers["e1"])
+                if {"e0", "e1"} <= set(answers)
+                else None
+            ),
             "cases": [
                 {
                     "id": c["id"],
@@ -135,7 +142,10 @@ class Command(BaseCommand):
                             "emergency": [x["emergency"] for x in a.get(c["id"], [])],
                             "served_model": [x["served_model"] for x in a.get(c["id"], [])],
                             **(
-                                {"symptoms": [x["symptom_count"] for x in a.get(c["id"], [])]}
+                                {
+                                    "symptoms": [x["symptom_count"] for x in a.get(c["id"], [])],
+                                    "confidence": [x["confidence"] for x in a.get(c["id"], [])],
+                                }
                                 if arm == "e0"
                                 else {}
                             ),
@@ -236,4 +246,40 @@ class Command(BaseCommand):
                 lines.append(
                     f"| {label} | {t['e0_only']} | {t['e1_only']} | {t['both']} | {t['neither']} | {t['p']} |"
                 )
+        lines += Command.mix_report(score.get("mix"))
         return "\n".join(lines) + "\n"
+
+    MIX_NAMES: ClassVar[dict[str, str]] = {
+        "e0": "E0 그대로",
+        "e1": "E1 그대로",
+        "e1_with_rules": "E1 진료과 + 위급(규칙 OR LLM)",
+        "e0_or_e1_if_no_symptoms": "E0, 증상 0개면 E1",
+        "e0_or_e1_if_conf_lt_0.3": "E0, 모델 확신 < 0.3이면 E1",
+        "e0_or_e1_if_conf_lt_0.5": "E0, 모델 확신 < 0.5이면 E1",
+        "e0_or_e1_if_conf_lt_0.7": "E0, 모델 확신 < 0.7이면 E1",
+    }
+
+    @staticmethod
+    def mix_report(mix: list[dict] | None) -> list[str]:
+        if not mix:
+            return []
+        lines = [
+            "",
+            "## E0·E1 섞기 (같은 응답으로 다시 계산, LLM 호출 없음)",
+            "",
+            "섞는 방식은 모두 위급을 규칙 OR LLM으로 판정하고, 위급이면 응급의학과(24)로 보냅니다.",
+            "",
+            (
+                "| 방식 | 다수결 (허용 과 포함) | 다수결 (정답만) | 응답별 (허용 과 포함) "
+                "| LLM이 고른 비율 | 위급 놓침 / 과잉 (문장) |"
+            ),
+            "|---|---|---|---|---|---|",
+        ]
+        for m in mix:
+            lines.append(
+                f"| {Command.MIX_NAMES.get(m['id'], m['id'])} | {pct(m['majority']['allowed'])} "
+                f"| {pct(m['majority']['strict'])} | {pct(m['per_answer']['allowed'])} "
+                f"| {pct(m['llm_share'])} "
+                f"| {m['emergency']['missed_cases']} / {m['emergency']['over_cases']} |"
+            )
+        return lines

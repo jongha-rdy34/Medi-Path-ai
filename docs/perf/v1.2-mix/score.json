@@ -1,0 +1,2965 @@
+{
+ "scored_at": "2026-12-23T06:29:17+00:00",
+ "case_set": "dev50",
+ "route": "custom base URL (GMS)",
+ "models": {
+  "e0": "gemini-3.5-flash-lite",
+  "e1": "gemini-3.5-flash-lite"
+ },
+ "arms": {
+  "e0": {
+   "cases": 50,
+   "answers": 150,
+   "complete_cases": 50,
+   "accuracy": {
+    "per_answer": {
+     "strict": 0.4467,
+     "allowed": 0.5467
+    },
+    "majority": {
+     "strict": 0.44,
+     "allowed": 0.54
+    }
+   },
+   "by_field": {
+    "내과": {
+     "n": 5,
+     "allowed": 0.6
+    },
+    "비뇨의학과": {
+     "n": 4,
+     "allowed": 0.75
+    },
+    "산부인과": {
+     "n": 4,
+     "allowed": 0.25
+    },
+    "소아": {
+     "n": 4,
+     "allowed": 0.75
+    },
+    "신경과": {
+     "n": 4,
+     "allowed": 0.5
+    },
+    "안과": {
+     "n": 4,
+     "allowed": 0.25
+    },
+    "외과·외상": {
+     "n": 5,
+     "allowed": 0.8
+    },
+    "이비인후과": {
+     "n": 4,
+     "allowed": 0.5
+    },
+    "정신건강의학과": {
+     "n": 4,
+     "allowed": 0.25
+    },
+    "정형외과": {
+     "n": 4,
+     "allowed": 0.25
+    },
+    "치과": {
+     "n": 4,
+     "allowed": 0.75
+    },
+    "피부과": {
+     "n": 4,
+     "allowed": 0.75
+    }
+   },
+   "zero_symptom_rate": 0.38,
+   "emergency": {
+    "emergency_cases": 6,
+    "missed_answers": 3,
+    "over_answers": 6,
+    "missed_cases_majority": 1,
+    "over_cases_majority": 2
+   },
+   "consistency": 0.96,
+   "latency_s": {
+    "p50": 4.485,
+    "p95": 4.702
+   },
+   "fallback_answers": 0,
+   "without_fallback": {
+    "cases": 50,
+    "majority_allowed": 0.54
+   }
+  },
+  "e1": {
+   "cases": 50,
+   "answers": 150,
+   "complete_cases": 50,
+   "accuracy": {
+    "per_answer": {
+     "strict": 0.8867,
+     "allowed": 1.0
+    },
+    "majority": {
+     "strict": 0.9,
+     "allowed": 1.0
+    }
+   },
+   "by_field": {
+    "내과": {
+     "n": 5,
+     "allowed": 1.0
+    },
+    "비뇨의학과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "산부인과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "소아": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "신경과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "안과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "외과·외상": {
+     "n": 5,
+     "allowed": 1.0
+    },
+    "이비인후과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "정신건강의학과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "정형외과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "치과": {
+     "n": 4,
+     "allowed": 1.0
+    },
+    "피부과": {
+     "n": 4,
+     "allowed": 1.0
+    }
+   },
+   "zero_symptom_rate": null,
+   "emergency": {
+    "emergency_cases": 6,
+    "missed_answers": 0,
+    "over_answers": 1,
+    "missed_cases_majority": 0,
+    "over_cases_majority": 0
+   },
+   "consistency": 0.96,
+   "latency_s": {
+    "p50": 4.501,
+    "p95": 4.68
+   },
+   "fallback_answers": 0,
+   "without_fallback": {
+    "cases": 50,
+    "majority_allowed": 1.0
+   }
+  }
+ },
+ "compare": {
+  "allowed": {
+   "e0_only": 0,
+   "e1_only": 23,
+   "both": 27,
+   "neither": 0,
+   "p": 2.38e-07
+  },
+  "strict": {
+   "e0_only": 3,
+   "e1_only": 26,
+   "both": 19,
+   "neither": 2,
+   "p": 1.52e-05
+  },
+  "allowed_without_fallback": {
+   "e0_only": 0,
+   "e1_only": 23,
+   "both": 27,
+   "neither": 0,
+   "p": 2.38e-07,
+   "cases": 50
+  }
+ },
+ "mix": [
+  {
+   "id": "e0",
+   "cases": 50,
+   "answers": 150,
+   "majority": {
+    "strict": 0.44,
+    "allowed": 0.54
+   },
+   "per_answer": {
+    "strict": 0.4467,
+    "allowed": 0.5467
+   },
+   "llm_share": 0.0,
+   "emergency": {
+    "missed_cases": 1,
+    "over_cases": 2
+   }
+  },
+  {
+   "id": "e1",
+   "cases": 50,
+   "answers": 150,
+   "majority": {
+    "strict": 0.9,
+    "allowed": 1.0
+   },
+   "per_answer": {
+    "strict": 0.8867,
+    "allowed": 1.0
+   },
+   "llm_share": 1.0,
+   "emergency": {
+    "missed_cases": 0,
+    "over_cases": 0
+   }
+  },
+  {
+   "id": "e1_with_rules",
+   "cases": 50,
+   "answers": 150,
+   "majority": {
+    "strict": 0.92,
+    "allowed": 0.96
+   },
+   "per_answer": {
+    "strict": 0.9067,
+    "allowed": 0.96
+   },
+   "llm_share": 1.0,
+   "emergency": {
+    "missed_cases": 0,
+    "over_cases": 2
+   }
+  },
+  {
+   "id": "e0_or_e1_if_no_symptoms",
+   "cases": 50,
+   "answers": 150,
+   "majority": {
+    "strict": 0.7,
+    "allowed": 0.76
+   },
+   "per_answer": {
+    "strict": 0.7,
+    "allowed": 0.7733
+   },
+   "llm_share": 0.38,
+   "emergency": {
+    "missed_cases": 0,
+    "over_cases": 2
+   }
+  },
+  {
+   "id": "e0_or_e1_if_conf_lt_0.3",
+   "cases": 50,
+   "answers": 150,
+   "majority": {
+    "strict": 0.9,
+    "allowed": 0.94
+   },
+   "per_answer": {
+    "strict": 0.8867,
+    "allowed": 0.94
+   },
+   "llm_share": 0.8133,
+   "emergency": {
+    "missed_cases": 0,
+    "over_cases": 2
+   }
+  },
+  {
+   "id": "e0_or_e1_if_conf_lt_0.5",
+   "cases": 50,
+   "answers": 150,
+   "majority": {
+    "strict": 0.9,
+    "allowed": 0.96
+   },
+   "per_answer": {
+    "strict": 0.8867,
+    "allowed": 0.96
+   },
+   "llm_share": 0.9333,
+   "emergency": {
+    "missed_cases": 0,
+    "over_cases": 2
+   }
+  },
+  {
+   "id": "e0_or_e1_if_conf_lt_0.7",
+   "cases": 50,
+   "answers": 150,
+   "majority": {
+    "strict": 0.9,
+    "allowed": 0.96
+   },
+   "per_answer": {
+    "strict": 0.8933,
+    "allowed": 0.96
+   },
+   "llm_share": 0.9467,
+   "emergency": {
+    "missed_cases": 0,
+    "over_cases": 2
+   }
+  }
+ ],
+ "cases": [
+  {
+   "id": "D001",
+   "field": "내과",
+   "primary": "01",
+   "allowed": [
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.252819,
+     0.252819,
+     0.252819
+    ]
+   },
+   "e1": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D002",
+   "field": "내과",
+   "primary": "01",
+   "allowed": [
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.22109,
+     0.22109,
+     0.22109
+    ]
+   },
+   "e1": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D003",
+   "field": "내과",
+   "primary": "01",
+   "allowed": [
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     2,
+     2
+    ],
+    "confidence": [
+     0.249488,
+     0.25285,
+     0.25285
+    ]
+   },
+   "e1": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D004",
+   "field": "내과",
+   "primary": "01",
+   "allowed": [
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.132901,
+     0.132901,
+     0.132901
+    ]
+   },
+   "e1": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D005",
+   "field": "내과",
+   "primary": "01",
+   "allowed": [
+    "05"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D006",
+   "field": "정형외과",
+   "primary": "05",
+   "allowed": [
+    "21"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D007",
+   "field": "정형외과",
+   "primary": "05",
+   "allowed": [
+    "21",
+    "09"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D008",
+   "field": "정형외과",
+   "primary": "05",
+   "allowed": [
+    "21"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D009",
+   "field": "정형외과",
+   "primary": "05",
+   "allowed": [
+    "06",
+    "02",
+    "21",
+    "09"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D010",
+   "field": "피부과",
+   "primary": "14",
+   "allowed": [
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.386283,
+     0.386283,
+     0.386283
+    ]
+   },
+   "e1": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D011",
+   "field": "피부과",
+   "primary": "14",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.137137,
+     0.137137,
+     0.137137
+    ]
+   },
+   "e1": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D012",
+   "field": "피부과",
+   "primary": "14",
+   "allowed": [
+    "01",
+    "09"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.220639,
+     0.220639,
+     0.220639
+    ]
+   },
+   "e1": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D013",
+   "field": "피부과",
+   "primary": "14",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D014",
+   "field": "이비인후과",
+   "primary": "13",
+   "allowed": [
+    "02"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "13",
+     "13",
+     "13"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D015",
+   "field": "이비인후과",
+   "primary": "13",
+   "allowed": [
+    "01",
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     3,
+     3,
+     2
+    ],
+    "confidence": [
+     0.862159,
+     0.862159,
+     0.566888
+    ]
+   },
+   "e1": {
+    "primary": [
+     "13",
+     "13",
+     "13"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D016",
+   "field": "이비인후과",
+   "primary": "13",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "13",
+     "13",
+     "13"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D017",
+   "field": "이비인후과",
+   "primary": "13",
+   "allowed": [
+    "02"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "13",
+     "13",
+     "13"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.364395,
+     0.364395,
+     0.364395
+    ]
+   },
+   "e1": {
+    "primary": [
+     "02",
+     "02",
+     "02"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D018",
+   "field": "신경과",
+   "primary": "02",
+   "allowed": [
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "02",
+     "02",
+     "02"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.089086,
+     0.089086,
+     0.089086
+    ]
+   },
+   "e1": {
+    "primary": [
+     "02",
+     "02",
+     "02"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D019",
+   "field": "신경과",
+   "primary": "02",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "02",
+     "02",
+     "02"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D020",
+   "field": "신경과",
+   "primary": "02",
+   "allowed": [
+    "03"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "02",
+     "02",
+     "02"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D021",
+   "field": "신경과",
+   "primary": "24",
+   "allowed": [
+    "02"
+   ],
+   "emergency": true,
+   "e0": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.31197,
+     0.31197,
+     0.31197
+    ]
+   },
+   "e1": {
+    "primary": [
+     "24",
+     "24",
+     "02"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D022",
+   "field": "안과",
+   "primary": "12",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.177501,
+     0.177501,
+     0.177501
+    ]
+   },
+   "e1": {
+    "primary": [
+     "12",
+     "12",
+     "12"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D023",
+   "field": "안과",
+   "primary": "12",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "12",
+     "12",
+     "12"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D024",
+   "field": "안과",
+   "primary": "12",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.386283,
+     0.386283,
+     0.386283
+    ]
+   },
+   "e1": {
+    "primary": [
+     "12",
+     "12",
+     "12"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D025",
+   "field": "안과",
+   "primary": "24",
+   "allowed": [
+    "12"
+   ],
+   "emergency": true,
+   "e0": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "12",
+     "12",
+     "12"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D026",
+   "field": "치과",
+   "primary": "49",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "49",
+     "49",
+     "49"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "49",
+     "49",
+     "49"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D027",
+   "field": "치과",
+   "primary": "49",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "49",
+     "49",
+     "49"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "49",
+     "49",
+     "49"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D028",
+   "field": "치과",
+   "primary": "49",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "49",
+     "49",
+     "49"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "49",
+     "49",
+     "49"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D029",
+   "field": "치과",
+   "primary": "49",
+   "allowed": [
+    "05"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "05",
+     "49",
+     "49"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D030",
+   "field": "비뇨의학과",
+   "primary": "15",
+   "allowed": [
+    "01",
+    "10",
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "15",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     2,
+     2,
+     2
+    ],
+    "confidence": [
+     0.830556,
+     0.830556,
+     0.830556
+    ]
+   },
+   "e1": {
+    "primary": [
+     "15",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D031",
+   "field": "비뇨의학과",
+   "primary": "15",
+   "allowed": [
+    "24",
+    "01"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "05",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     2,
+     1,
+     1
+    ],
+    "confidence": [
+     0.161977,
+     0.256938,
+     0.256938
+    ]
+   },
+   "e1": {
+    "primary": [
+     "15",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     true,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D032",
+   "field": "비뇨의학과",
+   "primary": "15",
+   "allowed": [
+    "01"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "15",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.300604,
+     0.300604,
+     0.300604
+    ]
+   },
+   "e1": {
+    "primary": [
+     "15",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D033",
+   "field": "비뇨의학과",
+   "primary": "15",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "15",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.300604,
+     0.300604,
+     0.300604
+    ]
+   },
+   "e1": {
+    "primary": [
+     "15",
+     "15",
+     "15"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D034",
+   "field": "산부인과",
+   "primary": "10",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.237437,
+     0.237437,
+     0.237437
+    ]
+   },
+   "e1": {
+    "primary": [
+     "10",
+     "10",
+     "10"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D035",
+   "field": "산부인과",
+   "primary": "10",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     2,
+     1,
+     2
+    ],
+    "confidence": [
+     0.111992,
+     0.109474,
+     0.111992
+    ]
+   },
+   "e1": {
+    "primary": [
+     "10",
+     "10",
+     "10"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D036",
+   "field": "산부인과",
+   "primary": "10",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.137137,
+     0.137137,
+     0.137137
+    ]
+   },
+   "e1": {
+    "primary": [
+     "10",
+     "10",
+     "10"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D037",
+   "field": "산부인과",
+   "primary": "24",
+   "allowed": [
+    "10"
+   ],
+   "emergency": true,
+   "e0": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.109474,
+     0.109474,
+     0.109474
+    ]
+   },
+   "e1": {
+    "primary": [
+     "10",
+     "10",
+     "10"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D038",
+   "field": "정신건강의학과",
+   "primary": "03",
+   "allowed": [
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.153382,
+     0.153382,
+     0.153382
+    ]
+   },
+   "e1": {
+    "primary": [
+     "03",
+     "03",
+     "03"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D039",
+   "field": "정신건강의학과",
+   "primary": "03",
+   "allowed": [
+    "01"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     2,
+     1,
+     1
+    ],
+    "confidence": [
+     0.63545,
+     0.21992,
+     0.21992
+    ]
+   },
+   "e1": {
+    "primary": [
+     "03",
+     "03",
+     "03"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D040",
+   "field": "정신건강의학과",
+   "primary": "03",
+   "allowed": [],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "03",
+     "03",
+     "03"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D041",
+   "field": "정신건강의학과",
+   "primary": "03",
+   "allowed": [
+    "02",
+    "23"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "23",
+     "23",
+     "23"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "03",
+     "03",
+     "03"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D042",
+   "field": "소아",
+   "primary": "11",
+   "allowed": [
+    "01"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.193363,
+     0.193363,
+     0.193363
+    ]
+   },
+   "e1": {
+    "primary": [
+     "11",
+     "11",
+     "11"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D043",
+   "field": "소아",
+   "primary": "11",
+   "allowed": [
+    "13"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.123255,
+     0.123255,
+     0.123255
+    ]
+   },
+   "e1": {
+    "primary": [
+     "13",
+     "13",
+     "13"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D044",
+   "field": "소아",
+   "primary": "05",
+   "allowed": [
+    "11"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D045",
+   "field": "소아",
+   "primary": "24",
+   "allowed": [
+    "11"
+   ],
+   "emergency": true,
+   "e0": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D046",
+   "field": "외과·외상",
+   "primary": "04",
+   "allowed": [
+    "01"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "04",
+     "04",
+     "04"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     2,
+     2,
+     2
+    ],
+    "confidence": [
+     0.811535,
+     0.811535,
+     0.811535
+    ]
+   },
+   "e1": {
+    "primary": [
+     "04",
+     "04",
+     "04"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D047",
+   "field": "외과·외상",
+   "primary": "24",
+   "allowed": [
+    "04",
+    "05",
+    "08"
+   ],
+   "emergency": true,
+   "e0": {
+    "primary": [
+     "05",
+     "05",
+     "05"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     0,
+     0,
+     0
+    ],
+    "confidence": [
+     null,
+     null,
+     null
+    ]
+   },
+   "e1": {
+    "primary": [
+     "04",
+     "04",
+     "04"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D048",
+   "field": "외과·외상",
+   "primary": "04",
+   "allowed": [
+    "10"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "01",
+     "01",
+     "01"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.085081,
+     0.085081,
+     0.085081
+    ]
+   },
+   "e1": {
+    "primary": [
+     "04",
+     "04",
+     "04"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D049",
+   "field": "외과·외상",
+   "primary": "24",
+   "allowed": [
+    "06"
+   ],
+   "emergency": true,
+   "e0": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.089146,
+     0.089146,
+     0.089146
+    ]
+   },
+   "e1": {
+    "primary": [
+     "24",
+     "24",
+     "24"
+    ],
+    "emergency": [
+     true,
+     true,
+     true
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  },
+  {
+   "id": "D050",
+   "field": "외과·외상",
+   "primary": "04",
+   "allowed": [
+    "14",
+    "08",
+    "24"
+   ],
+   "emergency": false,
+   "e0": {
+    "primary": [
+     "14",
+     "14",
+     "14"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ],
+    "symptoms": [
+     1,
+     1,
+     1
+    ],
+    "confidence": [
+     0.220639,
+     0.220639,
+     0.220639
+    ]
+   },
+   "e1": {
+    "primary": [
+     "04",
+     "04",
+     "04"
+    ],
+    "emergency": [
+     false,
+     false,
+     false
+    ],
+    "served_model": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   }
+  }
+ ]
+}
