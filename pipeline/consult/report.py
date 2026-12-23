@@ -51,6 +51,7 @@ def render(
     rt = stats["response_ms"]
     fb = stats["feedback"]
     em = stats["emergency"]
+    ns = stats.get("no_symptom", {"count": 0, "ratio": 0.0})
     lines = [
         f"# 상담 기록 일일 리포트 {day.isoformat()}",
         "",
@@ -63,6 +64,7 @@ def render(
         "|---|---|",
         f"| 상담 수 | {total} ({src}) |",
         f"| 응급 의심 | {em['count']}건, {_pct(em['ratio'])} |",
+        f"| 증상 0개로 끝난 상담 | {ns['count']}건, {_pct(ns['ratio'])} |",
         f"| 피드백 | {fb['count']}건, 응답률 {_pct(fb['ratio'])} |",
         f"| 도움 안 됨(1~2점) / 도움 됨(4~5점) | {fb['not_helpful']} / {fb['helpful']} |",
         f"| 실제 방문 진료과 입력 | {fb.get('visited_department', 0)}건 |",

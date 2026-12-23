@@ -246,6 +246,25 @@ def test_noun_forms_match_conjugated_text():
 # --- report ------------------------------------------------------------------------------------
 
 
+def test_no_symptom_consults_are_counted(spark, consults, feedback):
+    # v1.1.1: consults that ended with no symptom (가정의학과 result) were 17 of 96 on 12/22.
+    rows = consults + [_consult(30 + i, dept="23", disease="") for i in range(3)]
+    for r in rows[-3:]:
+        r["symptoms"], r["top3"] = [], []
+    stats = aggregate.daily_stats(spark, rows, feedback)
+
+    assert stats["no_symptom"] == {"count": 3, "ratio": 0.2}
+    md = report.render(
+        date(2026, 12, 10),
+        stats,
+        aggregate.error_analysis(spark, feedback),
+        aggregate.opinion_stats([]),
+        review_count=0,
+        names={"departments": {}, "diseases": {}, "symptoms": {}},
+    )
+    assert "| 증상 0개로 끝난 상담 | 3건, 20.0% |" in md
+
+
 def test_report_markdown(spark, consults, feedback):
     stats = aggregate.daily_stats(spark, consults, feedback)
     errors = aggregate.error_analysis(spark, feedback)
