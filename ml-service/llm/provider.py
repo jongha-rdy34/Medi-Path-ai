@@ -151,6 +151,101 @@ def _squash(text: str) -> str:
     return re.sub(r"\s+", "", text)
 
 
+# v1.1.1: a severity or duration chip ("→ 매우 심함", "→ 1~2일 전") on a card that names a symptom
+# came back as that symptom with the chip as its evidence (12/22 report: 4 symptoms from "매우
+# 심함"). Such evidence cannot show which symptom the user has. "네" or wording that names the
+# symptom ("의식이 흐려지거나") is not in these lists and is kept. Longest words first.
+_SEVERITY_DURATION_WORDS = sorted(
+    [
+        "매우",
+        "아주",
+        "너무",
+        "많이",
+        "조금",
+        "약간",
+        "살짝",
+        "꽤",
+        "정말",
+        "엄청",
+        "극심한",
+        "극심",
+        "심각한",
+        "심각",
+        "심하게",
+        "심함",
+        "심한",
+        "심해요",
+        "심해",
+        "심하다",
+        "보통",
+        "중간",
+        "중등도",
+        "가벼운",
+        "가벼움",
+        "가볍게",
+        "경미한",
+        "경미",
+        "참을만함",
+        "참을만",
+        "견딜만함",
+        "견딜만",
+        "참기힘든",
+        "참기힘듦",
+        "힘든",
+        "힘듦",
+        "정도",
+        "통증",
+        "아픔",
+        "일상생활",
+        "생활",
+        "가능한",
+        "가능",
+        "지장을주는",
+        "지장이",
+        "지장",
+        "불편함",
+        "불편한",
+        "불편",
+        "오늘",
+        "어제",
+        "그제",
+        "며칠",
+        "일주일",
+        "주일",
+        "이상",
+        "이하",
+        "이내",
+        "지난주",
+        "한달",
+        "개월",
+        "시간",
+        "시작됨",
+        "시작",
+        "지속됨",
+        "지속",
+        "됨",
+        "전부터",
+        "부터",
+        "전",
+        "째",
+        "일",
+        "주",
+        "달",
+        "분",
+    ],
+    key=len,
+    reverse=True,
+)
+_SEVERITY_DURATION = re.compile("|".join(map(re.escape, _SEVERITY_DURATION_WORDS)) + r"|\d+")
+_LEFTOVER = re.compile(r"[\s~\-.,·/()→>?!]+|[을를이가은는에의도로함임요다게한]")
+
+
+def is_severity_or_duration_only(evidence: str) -> bool:
+    """True when the evidence has only severity or duration words (and particles)."""
+    rest = _SEVERITY_DURATION.sub("", _squash(evidence))
+    return bool(evidence.strip()) and not _LEFTOVER.sub("", rest)
+
+
 def sanitize_symptoms(
     items: list, allowed: set[str], text: str | None = None, dropped: dict | None = None
 ) -> list[Symptom]:
@@ -174,9 +269,11 @@ def sanitize_symptoms(
             cause = (
                 "evidence_missing"
                 if not evidence
-                else None
-                if _squash(evidence) in haystack
                 else "evidence_not_in_input"
+                if _squash(evidence) not in haystack
+                else "evidence_severity_only"
+                if is_severity_or_duration_only(evidence)
+                else None
             )
             if cause:
                 log.info("symptom_dropped cause=%s", cause)
