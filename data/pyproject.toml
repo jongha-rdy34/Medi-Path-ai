@@ -1,6 +1,6 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["scripts", "aihub"]
+pythonpath = ["scripts", "aihub", "v12"]
 
 [tool.ruff]
 line-length = 100
