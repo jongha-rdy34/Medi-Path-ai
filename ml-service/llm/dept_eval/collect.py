@@ -1,8 +1,11 @@
-"""Collect raw LLM answers for the v1.2 baseline (G1 = E0 extraction, G2 = E1 direct question).
+"""Collect raw LLM answers for the v1.2 baseline (G1 = E0 extraction, G2 = E1 direct question,
+G3 = E0 extraction with the expanded dictionary draft, --vocab and --k).
 
     python -m llm.dept_eval collect --arm e0 --env-file ../.env --limit 5 --reps 1   # trial
     python -m llm.dept_eval collect --arm e0 --env-file ../.env                      # G1
     python -m llm.dept_eval collect --arm e1 --env-file ../.env                      # G2
+    python -m llm.dept_eval collect --arm e0 --vocab ../data/v12/symptoms_draft.csv --k 30 \
+        --env-file ../.env                                                            # G3, k=30
 
 - E0: the service's own extraction (app.main.load_llm: same prompt, candidate list, model,
   fallback, retries and time limits as POST /llm/extract). Only the first sentence; no follow-up
@@ -147,8 +150,20 @@ def arm_version(provider, arm: str) -> str:
     from llm import provider as provider_mod
 
     sources = [inspect.getsource(m) for m in (gemini, provider_mod, candidates)]
-    dictionary = provider_mod.SYMPTOMS_CSV.read_bytes().decode("utf-8")
+    source = Path(getattr(provider, "vocab_source", None) or provider_mod.SYMPTOMS_CSV)
+    dictionary = source.read_bytes().decode("utf-8")
     return _sha("e0", *sources, dictionary, f"k={provider.candidate_k}")
+
+
+def use_vocab(provider, path: Path) -> None:
+    """G3: extract with another dictionary (data/v12/symptoms_draft.csv). Risk factors stay out;
+    the file goes into the version, so these answers never mix with the service dictionary's."""
+    from llm.provider import RISK_FACTORS, load_symptom_dictionary
+
+    provider.vocab = {
+        k: v for k, v in load_symptom_dictionary(Path(path)).items() if k not in RISK_FACTORS
+    }
+    provider.vocab_source = Path(path)
 
 
 def item_key(arm: str, version: str, model: str, case: dict, rep: int) -> str:
@@ -307,6 +322,8 @@ def _collect(
         "model": provider.model,
         "fallback_model": provider.fallback_model,
         "candidate_k": provider.candidate_k,
+        "vocab": Path(getattr(provider, "vocab_source", None) or "service").name,
+        "vocab_size": len(provider.vocab),
         "route": route,
         "cases": cases_name,
         "redacted": redact,
