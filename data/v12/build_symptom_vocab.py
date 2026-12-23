@@ -39,6 +39,8 @@ RAW_CSV = (
     / "Final_Augmented_dataset_Diseases_and_Symptoms.csv"
 )
 MAP_CSV = HERE / "kaggle773_symptom_map.csv"
+# Symptoms the 773 data lacks but an emergency rule needs (review R9, 2026-12-23).
+EXTRA_CSV = HERE / "extra_symptoms.csv"
 V11_CSV = DATA / "mappings" / "symptoms.csv"
 MIN_COMBOS = 20
 RISK_FACTORS = {"extra_marital_contacts", "receiving_unsterile_injections", "family_history"}
@@ -65,8 +67,17 @@ def kept_diseases(raw_csv: Path, min_combos: int = MIN_COMBOS) -> tuple[dict[str
     return kept, used
 
 
-def validate(map_rows: list[dict[str, str]], v11_rows: list[dict[str, str]]) -> list[str]:
-    """Problems in the map; empty means the draft can be built."""
+def _as_map(extra_rows) -> list[dict[str, str]]:
+    return [
+        {**r, "kaggle_column": f"manual:{r['symptom_id']}", "action": "new"} for r in extra_rows
+    ]
+
+
+def validate(
+    map_rows: list[dict[str, str]], v11_rows: list[dict[str, str]], extra_rows=()
+) -> list[str]:
+    """Problems in the map and the manual extras; empty means the draft can be built."""
+    map_rows = [*map_rows, *_as_map(extra_rows)]
     errors: list[str] = []
     v11_ids = {r["symptom_id"] for r in v11_rows}
     new_ids: set[str] = set()
@@ -112,7 +123,7 @@ def validate(map_rows: list[dict[str, str]], v11_rows: list[dict[str, str]]) -> 
 
 
 def build_rows(
-    map_rows: list[dict[str, str]], v11_rows: list[dict[str, str]]
+    map_rows: list[dict[str, str]], v11_rows: list[dict[str, str]], extra_rows=()
 ) -> list[dict[str, str]]:
     """v1.1 rows unchanged first, then new rows; kaggle_columns lists merged columns."""
     cols: dict[str, list[str]] = defaultdict(list)
@@ -142,6 +153,17 @@ def build_rows(
         for r in map_rows
         if r["action"] == "new"
     ]
+    rows += [
+        {
+            "symptom_id": r["symptom_id"],
+            "name_ko": r["name_ko"],
+            "synonyms_ko": r["synonyms_ko"],
+            "source": "manual",
+            "kaggle_columns": "",
+            "note": r["note"],
+        }
+        for r in extra_rows
+    ]
     return rows
 
 
@@ -159,8 +181,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=HERE)
     args = parser.parse_args(argv)
 
-    map_rows, v11_rows = read_csv(MAP_CSV), read_csv(V11_CSV)
-    errors = validate(map_rows, v11_rows)
+    map_rows, v11_rows, extra_rows = read_csv(MAP_CSV), read_csv(V11_CSV), read_csv(EXTRA_CSV)
+    errors = validate(map_rows, v11_rows, extra_rows)
     kept, used = kept_diseases(args.raw, args.min_combos)
     mapped = {r["kaggle_column"] for r in map_rows}
     errors += [f"column used but not in map: {c}" for c in sorted(used - mapped)]
@@ -169,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(errors), file=sys.stderr)
         return 1
 
-    rows = build_rows(map_rows, v11_rows)
+    rows = build_rows(map_rows, v11_rows, extra_rows)
     write_csv(args.out / "symptoms_draft.csv", DRAFT_FIELDS, rows)
     write_csv(
         args.out / "diseases_kept.csv",
@@ -179,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     counts = {a: sum(r["action"] == a for r in map_rows) for a in sorted(ACTIONS)}
     print(
         f"diseases kept {len(kept)}, columns {len(used)} {counts}, "
-        f"symptoms {len(rows)} (v1.1 {len(v11_rows)} + new {counts['new']})"
+        f"symptoms {len(rows)} (v1.1 {len(v11_rows)} + new {counts['new']} + manual {len(extra_rows)})"
     )
     return 0
 
