@@ -61,3 +61,48 @@ def test_mix_table_pairs_repeats_with_e1():
     assert table["model_or_e1_if_no_symptoms"]["majority"]["strict"] == pytest.approx(1.0)
     assert table["model_or_e1_if_no_symptoms"]["llm_share"] == pytest.approx(0.5)
     assert table["model"]["cases"] == 2
+
+
+def test_main_takes_a_private_case_file_and_run_folders(tmp_path):
+    import json
+
+    from triage import train_v12
+
+    model = train_v12.fit(
+        [(frozenset({"ear_pain"}), "otitis"), (frozenset({"toothache"}), "tooth")],
+        ["ear_pain", "toothache"],
+        version="t",
+    )
+    path = model.save(tmp_path)
+    cases = tmp_path / "locked.jsonl"
+    cases.write_text(
+        "\n".join(json.dumps(c, ensure_ascii=False) for c in CASES[:2]), encoding="utf-8"
+    )
+    dept = tmp_path / "dept.csv"
+    dept.write_text("disease,department_code\notitis,13\ntooth,49\n", encoding="utf-8")
+
+    def folder(name, arm, rows):
+        d = tmp_path / name
+        d.mkdir()
+        (d / "run.json").write_text(json.dumps([{"arm": arm, "version": "v"}]))
+        (d / "responses.jsonl").write_text(
+            "\n".join(json.dumps({**r, "arm": arm, "status": "ok", "version": "v"}) for r in rows)
+        )
+        return d
+
+    g3_dir = folder("g3", "e0", [g3("A", 1, ["ear_pain"]), g3("B", 1, ["toothache"])])
+    e1 = folder("e1", "e1", [
+        {"case_id": c, "rep": 1, "response": {"primary": p, "emergency": False}}
+        for c, p in (("A", "13"), ("B", "01"))
+    ])  # fmt: skip
+    out = tmp_path / "out"
+    v12_eval.main([
+        "--out", str(out), "--cases", str(cases), "--model", str(path), "--dept", str(dept),
+        "--e1-runs", str(e1), "--g1-runs", "none", "--g3-runs", str(g3_dir),
+    ])  # fmt: skip
+    result = json.loads((out / "e3.json").read_text(encoding="utf-8"))
+    assert list(result) == ["E3 g3 (확대 사전, 재학습)"]
+    model_only = result["E3 g3 (확대 사전, 재학습)"][0]
+    assert (model_only["id"], model_only["majority"]["strict"]) == ("model", 1.0)
+    text = (out / "e3.md").read_text(encoding="utf-8")
+    assert "비공개" in text

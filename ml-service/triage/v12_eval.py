@@ -177,31 +177,48 @@ def render(results: dict[str, list[dict]]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m triage.v12_eval")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cases", type=Path, default=cases_mod.DEV_CASES,
+                        help="a file other than dev50.jsonl is private: counts only")  # fmt: skip
     parser.add_argument("--model", type=Path, default=MODELS_DIR / "v12-773-draft.joblib")
+    parser.add_argument("--dept", type=Path, default=DEPT_CSV)
     parser.add_argument(
         "--baseline-model", type=Path, default=MODELS_DIR / "dropout-2026.11.0.joblib"
     )
+    parser.add_argument("--e1-runs", type=Path, default=BASELINE, help="G2 (e1) folder")
+    parser.add_argument("--g1-runs", default=str(BASELINE),
+                        help="G1 (e0, v1.1 dictionary) folder for the current model, or none")  # fmt: skip
+    parser.add_argument("--g3-runs", type=Path, nargs="+", default=[G3 / "k30", G3 / "k50"],
+                        help="G3 (e0, expanded dictionary) folders for the new model")  # fmt: skip
     args = parser.parse_args(argv)
-    cases = cases_mod.load(cases_mod.DEV_CASES)
-    e1 = _e1(BASELINE)
-    runs = {
-        "E0-simple (v1.1 사전, 지금 모델 41종)": (
-            BASELINE, TriageModel.load(args.baseline_model), _v11_dept()),
-    }  # fmt: skip
+    private = args.cases.resolve() != cases_mod.DEV_CASES.resolve()
+    cases = cases_mod.load(args.cases)
+    e1 = _e1(args.e1_runs)
+    runs = {}
+    if args.g1_runs != "none":
+        runs["E0-simple (v1.1 사전, 지금 모델 41종)"] = (
+            Path(args.g1_runs),
+            TriageModel.load(args.baseline_model),
+            _v11_dept(),
+        )
     new = TriageModel.load(args.model)
-    dept = load_dept_map(DEPT_CSV)
-    for k in ("k30", "k50"):
-        runs[f"E3 {k} (확대 사전, 재학습 512종)"] = (G3 / k, new, dept)
+    dept = load_dept_map(args.dept)
+    for folder in args.g3_runs:
+        runs[f"E3 {folder.name} (확대 사전, 재학습)"] = (folder, new, dept)
     results = {}
     for name, (folder, model, dmap) in runs.items():
         _, rows = _latest(folder)
         results[name] = mix_table(cases, answers(rows, model, dmap), e1)
+    md = render(results)
+    if private:  # aggregates only: no sentence, id or per-case answer is written
+        md = md.replace(
+            "(개발용 50문장, LLM 호출 없음)", f"(비공개 문장 {len(cases)}개, LLM 호출 없음)"
+        )
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "e3.json").write_text(
         json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8"
     )
-    (args.out / "e3.md").write_text(render(results), encoding="utf-8")
-    print(render(results))
+    (args.out / "e3.md").write_text(md, encoding="utf-8")
+    print(md)
     return 0
 
 
