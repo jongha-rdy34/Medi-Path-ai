@@ -1,0 +1,51 @@
+{
+  "passed": 2,
+  "total": 2,
+  "cases": [
+    {
+      "id": "N2-child-fall",
+      "reached_result": true,
+      "question_turns": 0,
+      "questions": [],
+      "symptoms": [],
+      "top": [],
+      "top_ko": [],
+      "department": "05",
+      "department_ko": "정형외과",
+      "alternatives": [
+        "11"
+      ],
+      "emergency": false,
+      "explanation": "다친 곳은 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 않습니다. 정형외과 진료를 권합니다. 심하게 붓거나 모양이 변했거나 움직이기 어렵거나, 머리를 다친 뒤 구토·의식 변화·심한 두통이 있으면 119에 연락하세요.",
+      "failed": [],
+      "passed": true
+    },
+    {
+      "id": "N4-named-department-emergency",
+      "reached_result": true,
+      "question_turns": 0,
+      "questions": [],
+      "symptoms": [
+        "chest_pain",
+        "sweating"
+      ],
+      "top": [
+        "heart_attack",
+        "pneumonia",
+        "hypertension"
+      ],
+      "top_ko": [
+        "심근경색(high)",
+        "폐렴(low)",
+        "고혈압(low)"
+      ],
+      "department": "24",
+      "department_ko": "응급의학과",
+      "alternatives": [],
+      "emergency": true,
+      "explanation": "심장에 산소와 피가 부족해 생기는 심각한 문제일 수 있습니다.\n지금 바로 119에 연락하거나 가까운 응급실로 가세요.",
+      "failed": [],
+      "passed": true
+    }
+  ]
+}
