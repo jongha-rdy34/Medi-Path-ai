@@ -229,3 +229,15 @@ def test_command_refuses_answers_for_unknown_cases(tmp_path):
 
     with pytest.raises(CommandError, match="Z"):
         call_command("dept_eval", runs=str(run), cases=str(tmp_path / "cases.jsonl"))
+
+
+@pytest.mark.django_db
+def test_missing_run_header_falls_back_to_the_model_that_answered_most(tmp_path):
+    direct = {"primary": "01", "alternatives": [], "emergency": False, "parsed": True}
+    run = write_run(tmp_path, CASES, {}, {"A": [("m", direct), ("m", direct), ("fb", direct)]})
+    (run / "run.json").write_text("[]")
+
+    call_command("dept_eval", runs=str(run), cases=str(tmp_path / "cases.jsonl"))
+
+    score = json.loads((run / "score.json").read_text(encoding="utf-8"))
+    assert score["models"] == {"e1": "m"} and score["arms"]["e1"]["fallback_answers"] == 1

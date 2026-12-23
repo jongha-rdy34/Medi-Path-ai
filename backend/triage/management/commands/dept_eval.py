@@ -12,6 +12,7 @@ be scored the same way (--cases <path on your PC>).
 from __future__ import annotations
 
 import json
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -79,7 +80,11 @@ class Command(BaseCommand):
             unknown = sorted({r["case_id"] for r in picked} - set(by_id))
             if unknown:
                 raise CommandError(f"answers for cases not in the case file: {', '.join(unknown)}")
-            models[arm] = next(h["model"] for h in reversed(headers) if h.get("arm") == arm)
+            # The primary model of the run; without a header, the model that answered most.
+            models[arm] = next(
+                (h["model"] for h in reversed(headers) if h.get("arm") == arm and h.get("model")),
+                Counter(r.get("served_model") for r in picked).most_common(1)[0][0],
+            )
             per_case: dict[str, list] = {}
             for r in picked:
                 if arm == "e0":
