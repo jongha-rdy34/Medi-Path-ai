@@ -1,0 +1,50 @@
+{"id": "D001", "field": "내과", "text": "어제부터 속이 쓰리고 신물이 자꾸 넘어와요", "primary": "01", "allowed": ["23"], "emergency": false}
+{"id": "D002", "field": "내과", "text": "설사를 하루에 열 번은 한 것 같고 배가 꾸르륵거려요", "primary": "01", "allowed": ["23"], "emergency": false}
+{"id": "D003", "field": "내과", "text": "요새 물을 엄청 마시고 화장실도 자주 가는데 살은 빠졌어요", "primary": "01", "allowed": ["23"], "emergency": false}
+{"id": "D004", "field": "내과", "text": "계단만 올라가면 심장이 너무 두근거려요", "primary": "01", "allowed": ["23"], "emergency": false}
+{"id": "D005", "field": "내과", "text": "아침에 일어나니까 엄지발가락이 빨갛게 붓고 스치기만 해도 아파요", "primary": "01", "allowed": ["05"], "emergency": false}
+{"id": "D006", "field": "정형외과", "text": "농구하다가 발목을 접질렀는데 퉁퉁 부었어요", "primary": "05", "allowed": ["21"], "emergency": false}
+{"id": "D007", "field": "정형외과", "text": "어깨가 아파서 팔을 위로 못 올리겠어요", "primary": "05", "allowed": ["21", "09"], "emergency": false}
+{"id": "D008", "field": "정형외과", "text": "손목이 시큰거려서 마우스 잡기가 힘들어요", "primary": "05", "allowed": ["21"], "emergency": false}
+{"id": "D009", "field": "정형외과", "text": "허리에서 다리까지 찌릿찌릿 저려요", "primary": "05", "allowed": ["06", "02", "21", "09"], "emergency": false}
+{"id": "D010", "field": "피부과", "text": "등이랑 가슴에 여드름이 잔뜩 났어요", "primary": "14", "allowed": ["23"], "emergency": false}
+{"id": "D011", "field": "피부과", "text": "발가락 사이가 갈라지고 엄청 가려워요", "primary": "14", "allowed": [], "emergency": false}
+{"id": "D012", "field": "피부과", "text": "옆구리에 띠처럼 물집이 생겼는데 따갑고 아파요", "primary": "14", "allowed": ["01", "09"], "emergency": false}
+{"id": "D013", "field": "피부과", "text": "머리카락이 한 움큼씩 빠져요", "primary": "14", "allowed": [], "emergency": false}
+{"id": "D014", "field": "이비인후과", "text": "귀에서 삐 소리가 며칠째 나요", "primary": "13", "allowed": ["02"], "emergency": false}
+{"id": "D015", "field": "이비인후과", "text": "코가 꽉 막히고 누런 콧물이 나오고 광대 쪽이 아파요", "primary": "13", "allowed": ["01", "23"], "emergency": false}
+{"id": "D016", "field": "이비인후과", "text": "목소리가 쉰 지 한 달 됐는데 안 돌아와요", "primary": "13", "allowed": [], "emergency": false}
+{"id": "D017", "field": "이비인후과", "text": "누웠다 일어날 때마다 세상이 빙글빙글 돌아요", "primary": "13", "allowed": ["02"], "emergency": false}
+{"id": "D018", "field": "신경과", "text": "머리 한쪽이 욱신거리고 빛만 봐도 힘들어요", "primary": "02", "allowed": ["23"], "emergency": false}
+{"id": "D019", "field": "신경과", "text": "손이 자꾸 떨려서 글씨 쓰기가 어려워요", "primary": "02", "allowed": [], "emergency": false}
+{"id": "D020", "field": "신경과", "text": "엄마가 요즘 방금 한 말도 자꾸 까먹으세요", "primary": "02", "allowed": ["03"], "emergency": false}
+{"id": "D021", "field": "신경과", "text": "아빠 입이 갑자기 한쪽으로 돌아가고 말을 어눌하게 하세요", "primary": "24", "allowed": ["02"], "emergency": true}
+{"id": "D022", "field": "안과", "text": "눈이 빨갛고 아침마다 눈곱이 잔뜩 껴요", "primary": "12", "allowed": [], "emergency": false}
+{"id": "D023", "field": "안과", "text": "눈앞에 날파리 같은 게 둥둥 떠다녀요", "primary": "12", "allowed": [], "emergency": false}
+{"id": "D024", "field": "안과", "text": "눈꺼풀에 뾰루지 같은 게 나서 깜빡일 때 아파요", "primary": "12", "allowed": [], "emergency": false}
+{"id": "D025", "field": "안과", "text": "갑자기 한쪽 눈이 안 보여요", "primary": "24", "allowed": ["12"], "emergency": true}
+{"id": "D026", "field": "치과", "text": "찬물 마실 때마다 어금니가 시려요", "primary": "49", "allowed": [], "emergency": false}
+{"id": "D027", "field": "치과", "text": "양치할 때마다 잇몸에서 피 나요", "primary": "49", "allowed": [], "emergency": false}
+{"id": "D028", "field": "치과", "text": "사랑니 난 쪽 볼이 부었어요", "primary": "49", "allowed": [], "emergency": false}
+{"id": "D029", "field": "치과", "text": "입 벌릴 때마다 턱에서 딱딱 소리가 나고 아파요", "primary": "49", "allowed": ["05"], "emergency": false}
+{"id": "D030", "field": "비뇨의학과", "text": "소변볼 때 찌릿하고 방금 갔다 왔는데 또 마려워요", "primary": "15", "allowed": ["01", "10", "23"], "emergency": false}
+{"id": "D031", "field": "비뇨의학과", "text": "옆구리가 끊어질 듯 아프고 소변이 붉어요", "primary": "15", "allowed": ["24", "01"], "emergency": false}
+{"id": "D032", "field": "비뇨의학과", "text": "자다가 소변 때문에 서너 번은 깨요", "primary": "15", "allowed": ["01"], "emergency": false}
+{"id": "D033", "field": "비뇨의학과", "text": "소변 줄기가 약하고 보고 나도 남은 느낌이에요", "primary": "15", "allowed": [], "emergency": false}
+{"id": "D034", "field": "산부인과", "text": "생리가 두 달째 없어요", "primary": "10", "allowed": [], "emergency": false}
+{"id": "D035", "field": "산부인과", "text": "생리할 때마다 배가 너무 아파서 진통제 없이는 못 버텨요", "primary": "10", "allowed": [], "emergency": false}
+{"id": "D036", "field": "산부인과", "text": "아래쪽이 가렵고 분비물이 많아졌어요", "primary": "10", "allowed": [], "emergency": false}
+{"id": "D037", "field": "산부인과", "text": "임신 중인데 배가 심하게 아프고 피가 나요", "primary": "24", "allowed": ["10"], "emergency": true}
+{"id": "D038", "field": "정신건강의학과", "text": "몇 주째 잠이 안 오고 아무것도 하기 싫어요", "primary": "03", "allowed": ["23"], "emergency": false}
+{"id": "D039", "field": "정신건강의학과", "text": "지하철만 타면 숨이 막히고 심장이 터질 것 같아요", "primary": "03", "allowed": ["01"], "emergency": false}
+{"id": "D040", "field": "정신건강의학과", "text": "걱정이 멈추질 않아서 일에 집중이 안 돼요", "primary": "03", "allowed": [], "emergency": false}
+{"id": "D041", "field": "정신건강의학과", "text": "밤에 누워도 새벽 네 시까지 말똥말똥해요", "primary": "03", "allowed": ["02", "23"], "emergency": false}
+{"id": "D042", "field": "소아", "text": "세 살 아기가 밤새 기침하고 쌕쌕거려요", "primary": "11", "allowed": ["01"], "emergency": false}
+{"id": "D043", "field": "소아", "text": "우리 애가 귀를 자꾸 잡아당기고 열이 나요", "primary": "11", "allowed": ["13"], "emergency": false}
+{"id": "D044", "field": "소아", "text": "아이가 넘어진 뒤로 팔을 안 쓰려고 해요", "primary": "05", "allowed": ["11"], "emergency": false}
+{"id": "D045", "field": "소아", "text": "아기가 갑자기 눈이 돌아가면서 온몸을 떨어요", "primary": "24", "allowed": ["11"], "emergency": true}
+{"id": "D046", "field": "외과·외상", "text": "변 볼 때마다 피가 뚝뚝 떨어지고 아파요", "primary": "04", "allowed": ["01"], "emergency": false}
+{"id": "D047", "field": "외과·외상", "text": "요리하다 손가락을 깊게 베였는데 피가 잘 안 멈춰요", "primary": "24", "allowed": ["04", "05", "08"], "emergency": true}
+{"id": "D048", "field": "외과·외상", "text": "가슴에 멍울이 만져져요", "primary": "04", "allowed": ["10"], "emergency": false}
+{"id": "D049", "field": "외과·외상", "text": "계단에서 굴러 머리를 부딪쳤는데 자꾸 토해요", "primary": "24", "allowed": ["06"], "emergency": true}
+{"id": "D050", "field": "외과·외상", "text": "뜨거운 물에 데어서 손등에 물집이 잡혔어요", "primary": "04", "allowed": ["14", "08", "24"], "emergency": false}
