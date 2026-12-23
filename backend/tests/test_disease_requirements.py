@@ -63,11 +63,12 @@ def test_tuberculosis_needs_two_weeks_of_cough_or_a_strong_sign(monkeypatch):
 
 
 def test_low_back_pain_shows_no_neck_or_tropical_disease(monkeypatch):
-    ranked = [("cervical_spondylosis", 0.3), ("dengue", 0.19), ("migraine", 0.05)]
+    # arthritis has no key-sign rule (v1.1.1: migraine now needs a headache, so it is not used here).
+    ranked = [("cervical_spondylosis", 0.3), ("dengue", 0.19), ("arthritis", 0.05)]
 
     result = result_for(monkeypatch, [{"symptom_id": "back_pain"}], ranked)
 
-    assert top(result) == ["migraine"]
+    assert top(result) == ["arthritis"]
 
 
 def test_hypoglycemia_comes_first_without_chest_pain_or_neck_pain(monkeypatch):

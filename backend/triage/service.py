@@ -557,13 +557,18 @@ def main_symptom_department(
 ) -> tuple[str, mappings.SymptomDepartment] | None:
     """The 주증상 (first symptom) and its department (symptom_department.csv), unless the top
     disease is at least "보통" and backed by that same symptom: then the model's department
-    stays (e.g. 두통 + 콧물 + 기침 -> 감기 -> 내과)."""
+    stays (e.g. 두통 + 콧물 + 기침 -> 감기 -> 내과). A disease with key signs
+    (disease_requirements.csv) is backed only by one of them (v1.1.1: the training data backs
+    migraine with 신물·소화불량, which sent reflux to 신경과)."""
     rule = mappings.symptom_departments().get(ids[0]) if ids else None
     if rule is None:
         return None
     if predictions:
         first = predictions[0]
         backed = ids[0] in {s["symptom_id"] for s in first["supporting_symptoms"]}
+        key = mappings.disease_requirements().get(first["disease_id"])
+        if key is not None:
+            backed = backed and ids[0] in key.any_of | key.long_any_of
         if first["likelihood"] != "low" and backed:
             return None
     return ids[0], rule

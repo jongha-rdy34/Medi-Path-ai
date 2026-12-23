@@ -12,3 +12,5 @@ hip_joint_pain,05,21,"고관절 통증은 정형외과 진료를 권합니다.",
 swelling_joints,05,01,"관절이 부으면 정형외과나 내과(류마티스) 진료를 권합니다.",draft
 movement_stiffness,05,21,"몸이 뻣뻣하게 굳으면 정형외과나 재활의학과 진료를 권합니다.",draft
 painful_walking,05,21,"걸을 때 아프면 정형외과 진료를 권합니다.",draft
+acidity,01,,"신물이 올라오는 증상이 주된 증상이면 내과(소화기) 진료를 권합니다.",draft
+indigestion,01,,"소화가 안 되는 증상이 주된 증상이면 내과(소화기) 진료를 권합니다.",draft
