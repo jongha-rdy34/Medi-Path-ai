@@ -1,0 +1,15 @@
+[
+ {
+  "arm": "e0",
+  "version": "0f35ad287edfb9d876a4e5ceed15c44866ec60c602280685f42b90af9c51993f",
+  "model": "gemini-3.5-flash-lite",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "candidate_k": 30,
+  "vocab": "symptoms_draft.csv",
+  "vocab_size": 331,
+  "route": "custom base URL (GMS)",
+  "cases": "dev50.jsonl",
+  "redacted": false,
+  "started_at": "2026-12-23T05:18:31+00:00"
+ }
+]

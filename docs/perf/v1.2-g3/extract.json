@@ -1,0 +1,92 @@
+[
+ {
+  "run": "v1.2-baseline",
+  "vocab": "service",
+  "vocab_size": null,
+  "candidate_k": 30,
+  "model": "gemini-3.5-flash-lite",
+  "answers": 150,
+  "cases": 50,
+  "zero_symptom_rate": 0.38,
+  "mean_symptoms": 0.7333333333333333,
+  "evidence_pass_rate": 1.0,
+  "new_id_share": 0.0,
+  "fallback_answers": 0,
+  "same_set_all_reps": 0.9,
+  "emergency": {
+   "rule_hit_answers": "6/18",
+   "rule_or_llm_majority": "4/6",
+   "over_answers": "6/132"
+  },
+  "latency_p50_s": 4.4855,
+  "zero_symptom_cases": [
+   "D005",
+   "D006",
+   "D007",
+   "D008",
+   "D009",
+   "D013",
+   "D014",
+   "D016",
+   "D019",
+   "D020",
+   "D023",
+   "D026",
+   "D027",
+   "D028",
+   "D029",
+   "D041",
+   "D044",
+   "D045",
+   "D047"
+  ]
+ },
+ {
+  "run": "k30",
+  "vocab": "symptoms_draft.csv",
+  "vocab_size": 331,
+  "candidate_k": 30,
+  "model": "gemini-3.5-flash-lite",
+  "answers": 150,
+  "cases": 50,
+  "zero_symptom_rate": 0.02666666666666667,
+  "mean_symptoms": 1.28,
+  "evidence_pass_rate": 0.9948186528497409,
+  "new_id_share": 0.6145833333333334,
+  "fallback_answers": 0,
+  "same_set_all_reps": 0.86,
+  "emergency": {
+   "rule_hit_answers": "5/18",
+   "rule_or_llm_majority": "5/6",
+   "over_answers": "1/132"
+  },
+  "latency_p50_s": 4.485,
+  "zero_symptom_cases": [
+   "D029"
+  ]
+ },
+ {
+  "run": "k50",
+  "vocab": "symptoms_draft.csv",
+  "vocab_size": 331,
+  "candidate_k": 50,
+  "model": "gemini-3.5-flash-lite",
+  "answers": 150,
+  "cases": 50,
+  "zero_symptom_rate": 0.02,
+  "mean_symptoms": 1.28,
+  "evidence_pass_rate": 0.9896907216494846,
+  "new_id_share": 0.625,
+  "fallback_answers": 0,
+  "same_set_all_reps": 0.92,
+  "emergency": {
+   "rule_hit_answers": "5/18",
+   "rule_or_llm_majority": "5/6",
+   "over_answers": "0/132"
+  },
+  "latency_p50_s": 4.499,
+  "zero_symptom_cases": [
+   "D029"
+  ]
+ }
+]
