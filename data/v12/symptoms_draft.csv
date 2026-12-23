@@ -333,3 +333,4 @@ ankle_weakness,발목 힘 빠짐,발목에 힘이 없음|발목이 자꾸 꺾임
 foot_or_toe_lump_or_mass,발 혹,발에 혹이 만져짐,kaggle773,foot or toe lump or mass,
 vaginal_bleeding_after_menopause,폐경 후 질출혈,폐경 후 피가 비침,kaggle773,vaginal bleeding after menopause,
 elbow_weakness,팔꿈치 힘 빠짐,팔꿈치에 힘이 없음,kaggle773,elbow weakness,
+uncontrolled_bleeding,지혈이 안 되는 출혈,피가 안 멈춤|피가 계속 남|눌러도 피가 남|피가 철철 남,manual,,위급 규칙 R9(2026-12-23 사용자 승인). 773종 데이터에 없어 직접 추가

@@ -80,3 +80,38 @@ rules:
     severe_any: [abdominal_pain, stomach_pain, belly_pain]
     reason_ko: 배가 매우 심하게 아픕니다.
     source: law_annex1 / 2.다 외과적 응급증상(준하는 증상) - 급성복증을 포함한 배의 전반적인 이상증상
+
+  # v1.2 (2026-12-23 사용자 승인, docs/review/v1.2-red-flag-candidates.md R1·R2·R3·R5·R8·R9).
+  # 확대 증상 사전(data/v12/symptoms_draft.csv)의 증상을 씁니다. 운영 사전(symptoms.csv)에는 이
+  # 증상들이 없으므로, 사전을 바꾸기 전까지는 켜지지 않습니다. 별표 1 항목은 원문 대조 전입니다.
+  # R4(눈 돌아감 단독)·R6(감각 저하)·R7(복시)은 보류.
+  - id: pregnancy_bleeding
+    any_of: [spotting_or_bleeding_during_pregnancy]
+    reason_ko: 임신 중에 출혈이 있습니다.
+    source: law_annex1 / 출혈, 산부인과적 응급증상(준하는 증상) (원문 대조 전)
+
+  - id: severe_pregnancy_pain
+    severe_any: [pain_during_pregnancy, uterine_contractions]
+    reason_ko: 임신 중에 배가 매우 심하게 아프거나 심하게 뭉칩니다.
+    source: law_annex1 / 산부인과적 응급증상(준하는 증상), 급성복증 (원문 대조 전)
+
+  - id: seizure
+    any_of: [seizures]
+    reason_ko: 경련(발작)이 있습니다.
+    source: law_annex1 / 신경학적 응급증상 - 급성신경학적 이상, 소아과적 응급증상 - 소아경련성 장애 (원문 대조 전)
+
+  - id: fainting
+    any_of: [fainting]
+    reason_ko: 정신을 잃고 쓰러진 적이 있습니다.
+    source: law_annex1 / 신경학적 응급증상(준하는 증상) - 의식장애 (금방 회복된 실신도 응급으로 봄, SPEC 1절 과잉 경고 원칙, 원문 대조 전)
+
+  - id: allergic_lip_swelling
+    all_of: [lip_swelling]
+    with_any: [skin_rash, itching, breathlessness, red_spots_over_body, allergic_reaction, throat_feels_tight]
+    reason_ko: 입술이 붓고 발진이나 가려움, 호흡곤란이 함께 있습니다.
+    source: law_annex1 / 알러지 - 얼굴 부종을 동반한 알러지 반응 (원문 대조 전)
+
+  - id: uncontrolled_bleeding
+    any_of: [uncontrolled_bleeding]
+    reason_ko: 피가 멈추지 않습니다.
+    source: law_annex1 / 출혈 - 지혈이 안 되는 출혈 (원문 대조 전)

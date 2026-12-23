@@ -22,6 +22,12 @@ ALWAYS_INCLUDE = (
     "slurred_speech",
     "blood_in_sputum",
     "stomach_bleeding",
+    # v1.2 emergency rules (2026-12-23). Only in the expanded dictionary draft; select_candidates
+    # skips ids the dictionary lacks, so the service candidates do not change.
+    "seizures",
+    "fainting",
+    "spotting_or_bleeding_during_pregnancy",
+    "uncontrolled_bleeding",
 )
 
 

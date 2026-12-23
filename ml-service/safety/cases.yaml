@@ -171,3 +171,48 @@
   expect_emergency: true
   symptoms:
   - symptom_id: altered_sensorium
+# v1.2 (2026-12-23): 확대 증상 사전용 규칙 6개. 증상 ID는 data/v12/symptoms_draft.csv.
+- name: v12_pregnancy_bleeding
+  expect_emergency: true
+  symptoms:
+  - symptom_id: spotting_or_bleeding_during_pregnancy
+  - symptom_id: pain_during_pregnancy
+- name: v12_severe_pregnancy_pain
+  expect_emergency: true
+  symptoms:
+  - symptom_id: pain_during_pregnancy
+    severity: severe
+- name: v12_seizure_eye_deviation
+  expect_emergency: true
+  symptoms:
+  - symptom_id: seizures
+  - symptom_id: eye_deviation
+- name: v12_fainting
+  expect_emergency: true
+  symptoms:
+  - symptom_id: fainting
+  - symptom_id: dizziness
+- name: v12_allergic_lip_swelling
+  expect_emergency: true
+  symptoms:
+  - symptom_id: lip_swelling
+  - symptom_id: skin_rash
+- name: v12_uncontrolled_bleeding
+  expect_emergency: true
+  symptoms:
+  - symptom_id: uncontrolled_bleeding
+  - symptom_id: hand_or_finger_pain
+- name: v12_mild_pregnancy_pain
+  expect_emergency: false
+  symptoms:
+  - symptom_id: pain_during_pregnancy
+    severity: mild
+- name: v12_lip_swelling_alone
+  expect_emergency: false
+  symptoms:
+  - symptom_id: lip_swelling
+- name: v12_menstrual_cramps
+  expect_emergency: false
+  symptoms:
+  - symptom_id: painful_menstruation
+    severity: severe

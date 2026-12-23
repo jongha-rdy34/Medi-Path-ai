@@ -15,7 +15,7 @@ def test_candidate_list_is_bounded_and_keeps_emergency_symptoms():
     picked = select_candidates("무릎이 아파요", VOCAB, k=20)
 
     assert len(picked) <= 20 + len(ALWAYS_INCLUDE)
-    assert set(ALWAYS_INCLUDE) <= set(picked)
+    assert set(ALWAYS_INCLUDE) & set(VOCAB) <= set(picked)
     assert "knee_pain" in picked
 
 
@@ -27,7 +27,19 @@ def test_never_offers_risk_factors_or_unknown_ids():
 
 
 def test_always_include_ids_exist_in_the_dictionary():
-    assert set(ALWAYS_INCLUDE) <= set(VOCAB)
+    from pathlib import Path
+
+    draft = Path(__file__).resolve().parents[2] / "data" / "v12" / "symptoms_draft.csv"
+    assert set(ALWAYS_INCLUDE) <= set(VOCAB) | set(load_symptom_dictionary(draft))
+
+
+def test_v12_emergency_ids_are_always_offered_with_the_draft_dictionary():
+    v12 = {"seizures", "fainting", "spotting_or_bleeding_during_pregnancy",
+           "uncontrolled_bleeding"}  # fmt: skip
+    vocab = {**VOCAB, **{sid: "x" for sid in v12}}
+    assert v12 <= set(select_candidates("머리가 아파요", vocab, k=5))
+    # The service dictionary has none of them, so its candidates do not change.
+    assert not v12 & set(select_candidates("머리가 아파요", VOCAB, k=5))
 
 
 def test_dictionary_location_can_be_overridden_for_containers(tmp_path, monkeypatch):

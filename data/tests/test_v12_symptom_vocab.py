@@ -103,5 +103,29 @@ def test_committed_draft_matches_the_map_and_keeps_every_v11_symptom():
     map_rows = read("kaggle773_symptom_map.csv")
     v11 = vocab.read_csv(vocab.V11_CSV)
     draft = read("symptoms_draft.csv")
-    assert draft == vocab.build_rows(map_rows, v11)
+    assert draft == vocab.build_rows(map_rows, v11, read("extra_symptoms.csv"))
     assert [r["symptom_id"] for r in draft[: len(v11)]] == [r["symptom_id"] for r in v11]
+
+
+EXTRA = [{"symptom_id": "uncontrolled_bleeding", "name_ko": "지혈이 안 되는 출혈",
+          "synonyms_ko": "피가 안 멈춤", "note": "R9"}]  # fmt: skip
+
+
+def test_manual_extra_symptoms_are_appended_and_validated():
+    out = vocab.build_rows([], V11, EXTRA)
+    assert out[-1]["symptom_id"] == "uncontrolled_bleeding"
+    assert out[-1]["source"] == "manual"
+    assert vocab.validate([], V11, EXTRA) == []
+    clash = [{**EXTRA[0], "symptom_id": "headache"}]
+    assert "already in v1.1" in "\n".join(vocab.validate([], V11, clash))
+    term = [{**EXTRA[0], "synonyms_ko": "가슴 통증"}]
+    assert "in both chest_pain" in "\n".join(vocab.validate([], V11, term))
+
+
+def test_committed_draft_has_the_manual_extras():
+    extra = read("extra_symptoms.csv")
+    assert [r["symptom_id"] for r in extra] == ["uncontrolled_bleeding"]
+    draft = read("symptoms_draft.csv")
+    assert draft == vocab.build_rows(
+        read("kaggle773_symptom_map.csv"), vocab.read_csv(vocab.V11_CSV), extra
+    )
