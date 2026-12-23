@@ -50,6 +50,10 @@ def check(expect: dict, out: dict) -> list[str]:
         failed.append("symptoms_none")
     if "department_any" in expect and out["department"] not in expect["department_any"]:
         failed.append("department_any")
+    if "alternatives_all" in expect and not set(expect["alternatives_all"]) <= set(
+        out.get("alternatives", [])
+    ):
+        failed.append("alternatives_all")
     if "emergency" in expect and out["emergency"] is not expect["emergency"]:
         failed.append("emergency")
     if (
@@ -98,6 +102,8 @@ def run_case(client: Client, case: dict) -> dict:
     deps = result.get("recommended_departments") or [{}]
     out["department"] = deps[0].get("code")
     out["department_ko"] = deps[0].get("name_ko")
+    summary = result.get("department_summary") or {}
+    out["alternatives"] = [a["code"] for a in summary.get("alternatives", [])]
     out["emergency"] = bool(result.get("emergency"))
     out["explanation"] = result.get("explanation")
     out["failed"] = check(case.get("expect", {}), out)

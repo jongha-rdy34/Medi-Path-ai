@@ -20,6 +20,7 @@ KEYS = {
     "top1_any",
     "top_none",
     "symptoms_none",
+    "alternatives_all",
     "department_any",
     "emergency",
     "max_question_turns",
@@ -27,8 +28,8 @@ KEYS = {
 
 
 def test_cases_with_known_ids():
-    assert len(CASES) == 20  # v1.1.0 14 + v1.1.1 6
-    assert len({c["id"] for c in CASES}) == 20
+    assert len(CASES) == 21  # v1.1.0 14 + v1.1.1 7
+    assert len({c["id"] for c in CASES}) == 21
     diseases, departments = mappings.diseases(), mappings.departments()
     symptoms = mappings.symptom_names()
     for c in CASES:
@@ -80,6 +81,32 @@ def test_check_symptoms_none():
     }
     assert check({"symptoms_none": ["altered_sensorium"]}, out) == ["symptoms_none"]
     assert check({"symptoms_none": ["neck_pain"]}, out) == []
+
+
+def test_check_alternatives_all():
+    out = {
+        "top": [],
+        "department": "05",
+        "emergency": False,
+        "question_turns": 0,
+        "reached_result": True,
+        "alternatives": ["11"],
+    }
+    assert check({"alternatives_all": ["11"]}, out) == []
+    assert check({"alternatives_all": ["11"]}, out | {"alternatives": []}) == ["alternatives_all"]
+
+
+def test_confirmed_cases_cover_the_five_types_and_emergency_first():
+    # Confirmed by the user (medical professional) on 2026-12-23; not to be changed to fit results.
+    confirmed = {c["id"]: c["expect"] for c in CASES if c.get("confirmed") == "2026-12-23"}
+
+    assert confirmed["N1-named-department"]["department_any"] == ["14"]
+    assert confirmed["N2-child-fall"]["department_any"] == ["05"]
+    assert confirmed["N2-child-fall"]["alternatives_all"] == ["11"]
+    assert confirmed["N3-head-injury-vomit"]["emergency"] is True
+    assert confirmed["K1-back-acne"]["department_any"] == ["14"]
+    assert confirmed["G1-reflux-headache"]["department_any"] == ["01"]
+    assert confirmed["N4-named-department-emergency"]["emergency"] is True
 
 
 def test_runs_end_to_end_on_stub_clients(tmp_path):
