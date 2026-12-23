@@ -219,12 +219,12 @@ jaw_swelling,턱 부기,턱이 부음|볼이 부음,kaggle773,jaw swelling,
 elbow_swelling,팔꿈치 부기,팔꿈치가 부음,kaggle773,elbow swelling,
 ankle_swelling,발목 부기,발목이 부음|발목이 퉁퉁 부음,kaggle773,ankle swelling,
 rib_pain,갈비뼈 통증,갈비뼈가 아픔|옆가슴이 아픔,kaggle773,rib pain,
-pain_in_testicles,고환 통증,고환이 아픔|불알이 아픔,kaggle773,pain in testicles,민감(성 관련): 사용 여부 사용자 결정
+pain_in_testicles,고환 통증,고환이 아픔|불알이 아픔,kaggle773,pain in testicles,민감(성 관련): 유지(2026-12-23 사용자 확정)
 painful_menstruation,월경통,생리통|생리할 때 배가 아픔,kaggle773,painful menstruation,
 neck_swelling,목 부기,목이 부음|목이 퉁퉁 부음,kaggle773,neck swelling,
 irritable_infant,아기가 보챔,아기가 계속 보챔|아기가 자꾸 울음,kaggle773,irritable infant,
 irregular_appearing_nails,손발톱 모양 이상,손톱 모양이 변함|손톱 색이 변함,kaggle773,irregular appearing nails,
-impotence,발기 부전,발기가 안 됨,kaggle773,impotence,민감(성 관련): 사용 여부 사용자 결정
+impotence,발기 부전,발기가 안 됨,kaggle773,impotence,민감(성 관련): 유지(2026-12-23 사용자 확정)
 antisocial_behavior,반사회적 행동,규칙을 자꾸 어김|남에게 해를 끼침,kaggle773,antisocial behavior,
 itchy_scalp,두피 가려움,머리가 가려움|두피가 가려움,kaggle773,itchy scalp,
 decreased_heart_rate,느린 맥박,맥박이 느림|서맥,kaggle773,decreased heart rate,
@@ -233,7 +233,7 @@ obsessions_and_compulsions,강박,같은 행동을 반복함|생각이 멈추지
 abnormal_movement_of_eyelid,눈꺼풀 떨림,눈꺼풀이 떨림|눈밑이 떨림,kaggle773,abnormal movement of eyelid,
 arm_weakness,팔 힘 빠짐,팔에 힘이 없음|팔을 못 듦,kaggle773,arm weakness,
 excessive_urination_at_night,야간뇨,밤에 소변 때문에 깸|자다가 화장실에 감,kaggle773,excessive urination at night,
-swelling_of_scrotum,음낭 부기,음낭이 부음,kaggle773,swelling of scrotum,민감(성 관련): 사용 여부 사용자 결정
+swelling_of_scrotum,음낭 부기,음낭이 부음,kaggle773,swelling of scrotum,민감(성 관련): 유지(2026-12-23 사용자 확정)
 congestion_in_chest,가슴 울혈,가슴에 가래가 찬 느낌|가슴이 그렁그렁함,kaggle773,congestion in chest,
 neck_mass,목 혹,목에 혹이 만져짐|목에 멍울이 만져짐,kaggle773,neck mass,
 uterine_contractions,자궁 수축,배가 뭉침|배가 단단해짐,kaggle773,uterine contractions,임신 관련
@@ -244,7 +244,7 @@ nosebleed,코피,코피가 남|코에서 피가 남,kaggle773,nosebleed,
 groin_mass,사타구니 혹,사타구니에 혹이 튀어나옴|서혜부 혹,kaggle773,groin mass,
 hysterical_behavior,히스테리 행동,감정이 폭발함|소리를 지름,kaggle773,hysterical behavior,
 vaginal_redness,외음부 붉어짐,아래가 빨개짐,kaggle773,vaginal redness,
-pain_during_intercourse,성교통,성관계 때 아픔,kaggle773,pain during intercourse,민감(성 관련): 사용 여부 사용자 결정
+pain_during_intercourse,성교통,성관계 때 아픔,kaggle773,pain during intercourse,민감(성 관련): 유지(2026-12-23 사용자 확정)
 hot_flashes,안면 홍조·열감,얼굴이 화끈거림|갑자기 열이 오름,kaggle773,hot flashes,
 back_cramps_or_spasms,등·허리 근육 경련,등에 쥐가 남|허리가 뭉침|허리에 쥐가 남,kaggle773,back cramps or spasms|low back cramps or spasms,
 hand_or_finger_stiffness_or_tightness,손가락 뻣뻣함,손가락이 뻣뻣함|아침에 손이 굳음,kaggle773,hand or finger stiffness or tightness,
@@ -253,14 +253,14 @@ mass_on_eyelid,눈꺼풀 혹,눈꺼풀에 뭐가 남|다래끼,kaggle773,mass on
 knee_stiffness_or_tightness,무릎 뻣뻣함,무릎이 굳음,kaggle773,knee stiffness or tightness,
 too_little_hair,탈모,머리카락이 빠짐|머리숱이 줄어듦|머리가 한 움큼씩 빠짐,kaggle773,too little hair,
 knee_weakness,무릎 힘 빠짐,무릎에 힘이 없음|무릎이 꺾임,kaggle773,knee weakness,
-infertility,난임,아이가 안 생김,kaggle773,infertility,민감: 사용 여부 사용자 결정
+infertility,난임,아이가 안 생김,kaggle773,infertility,민감: 유지(2026-12-23 사용자 확정)
 itchy_ear_s,귀 가려움,귀가 가려움|귓속이 간지러움,kaggle773,itchy ear(s),
 skin_on_leg_or_foot_looks_infected,다리·발 피부 감염,다리 상처가 곪음|발이 빨갛게 붓고 열이 남,kaggle773,skin on leg or foot looks infected,
 frequent_menstruation,잦은 월경,생리를 자주 함,kaggle773,frequent menstruation,
 hand_or_finger_lump_or_mass,손 혹,손에 혹이 만져짐,kaggle773,hand or finger lump or mass,
 mouth_dryness,입마름,입이 마름|침이 안 나옴,kaggle773,mouth dryness,
 low_urine_output,소변량 감소,소변이 적게 나옴,kaggle773,low urine output,
-mass_in_scrotum,음낭 혹,음낭에 혹이 만져짐,kaggle773,mass in scrotum,민감(성 관련): 사용 여부 사용자 결정
+mass_in_scrotum,음낭 혹,음낭에 혹이 만져짐,kaggle773,mass in scrotum,민감(성 관련): 유지(2026-12-23 사용자 확정)
 leg_stiffness_or_tightness,다리 뻣뻣함,다리가 굳음,kaggle773,leg stiffness or tightness,
 bleeding_gums,잇몸 출혈,잇몸에서 피가 남|양치할 때 피가 남,kaggle773,bleeding gums,v1.1은 치과 문장 규칙으로 처리
 diaper_rash,기저귀 발진,기저귀 찬 곳이 빨개짐,kaggle773,diaper rash,
@@ -275,7 +275,7 @@ pus_draining_from_ear,귀 고름,귀에서 고름이 나옴|귀에서 진물이 
 bleeding_from_ear,귀 출혈,귀에서 피가 남,kaggle773,bleeding from ear,
 kidney_mass,콩팥 혹,콩팥에 혹이 있다고 들음,kaggle773,kidney mass,
 bleeding_from_eye,눈 출혈,눈에서 피가 남|흰자에 피가 고임,kaggle773,bleeding from eye,
-loss_of_sex_drive,성욕 감퇴,성욕이 없음,kaggle773,loss of sex drive,민감(성 관련): 사용 여부 사용자 결정
+loss_of_sex_drive,성욕 감퇴,성욕이 없음,kaggle773,loss of sex drive,민감(성 관련): 유지(2026-12-23 사용자 확정)
 eyelid_lesion_or_rash,눈꺼풀 발진,눈꺼풀이 빨갛게 됨,kaggle773,eyelid lesion or rash,
 eye_deviation,눈 돌아감,눈이 한쪽으로 돌아감|눈동자가 돌아감,kaggle773,eye deviation,위급 규칙 후보(경련과 함께)
 dry_or_flaky_scalp,두피 각질,비듬|두피가 건조함,kaggle773,dry or flaky scalp,
@@ -287,7 +287,7 @@ pain_or_soreness_of_breast,유방 통증,가슴(유방)이 아픔|유방이 땡�
 eye_moves_abnormally,안구 운동 이상,눈이 이상하게 움직임|눈이 떨림,kaggle773,eye moves abnormally,
 vulvar_irritation,외음부 자극,외음부가 따가움,kaggle773,vulvar irritation,
 nightmares,악몽,악몽을 자주 꿈,kaggle773,nightmares,
-penis_pain,음경 통증,음경이 아픔,kaggle773,penis pain,민감(성 관련): 사용 여부 사용자 결정
+penis_pain,음경 통증,음경이 아픔,kaggle773,penis pain,민감(성 관련): 유지(2026-12-23 사용자 확정)
 absence_of_menstruation,무월경,생리가 없음|생리가 끊김|생리를 안 함,kaggle773,absence of menstruation,
 wrist_lump_or_mass,손목 혹,손목에 혹이 만져짐|손목 결절,kaggle773,wrist lump or mass,
 shoulder_lump_or_mass,어깨 혹,어깨에 혹이 만져짐,kaggle773,shoulder lump or mass,
@@ -298,10 +298,10 @@ lump_in_throat,목 이물감,목에 뭔가 걸린 느낌|목에 덩어리 느낌
 difficulty_eating,먹기 힘듦,음식을 먹기 힘듦,kaggle773,difficulty eating,
 bleeding_or_discharge_from_nipple,유두 분비물,유두에서 피나 분비물이 나옴,kaggle773,bleeding or discharge from nipple,
 foot_or_toe_stiffness_or_tightness,발가락 뻣뻣함,발가락이 굳음,kaggle773,foot or toe stiffness or tightness,
-penile_discharge,요도 분비물,요도에서 고름이 나옴,kaggle773,penile discharge,민감(성 관련): 사용 여부 사용자 결정
-penis_redness,음경 붉어짐,음경이 빨개짐,kaggle773,penis redness,민감(성 관련): 사용 여부 사용자 결정
+penile_discharge,요도 분비물,요도에서 고름이 나옴,kaggle773,penile discharge,민감(성 관련): 유지(2026-12-23 사용자 확정)
+penis_redness,음경 붉어짐,음경이 빨개짐,kaggle773,penis redness,민감(성 관련): 유지(2026-12-23 사용자 확정)
 dry_lips,입술 건조,입술이 마름|입술이 트고 갈라짐,kaggle773,dry lips,
-bumps_on_penis,음경 돌기,음경에 오돌토돌한 것이 남,kaggle773,bumps on penis,민감(성 관련): 사용 여부 사용자 결정
+bumps_on_penis,음경 돌기,음경에 오돌토돌한 것이 남,kaggle773,bumps on penis,민감(성 관련): 유지(2026-12-23 사용자 확정)
 cross_eyed,사시,눈이 몰림|사시,kaggle773,cross-eyed,
 irregular_belly_button,배꼽 모양 이상,배꼽이 튀어나옴,kaggle773,irregular belly button,
 throat_redness,목 안 붉어짐,목 안이 빨감,kaggle773,throat redness,
@@ -318,7 +318,7 @@ muscle_swelling,근육 부기,근육이 부음,kaggle773,muscle swelling,
 back_weakness,등 힘 빠짐,허리에 힘이 없음,kaggle773,back weakness,
 leg_lump_or_mass,다리 혹,다리에 혹이 만져짐,kaggle773,leg lump or mass,
 poor_circulation,혈액순환 저하,혈액순환이 안 됨|손발이 저리고 참,kaggle773,poor circulation,
-premature_ejaculation,조루,사정이 너무 빠름,kaggle773,premature ejaculation,민감(성 관련): 사용 여부 사용자 결정
+premature_ejaculation,조루,사정이 너무 빠름,kaggle773,premature ejaculation,민감(성 관련): 유지(2026-12-23 사용자 확정)
 shoulder_swelling,어깨 부기,어깨가 부음,kaggle773,shoulder swelling,
 lip_sore,입술 상처,입술이 헐었음|입술 물집,kaggle773,lip sore,
 vulvar_sore,외음부 상처,외음부가 헐었음,kaggle773,vulvar sore,
