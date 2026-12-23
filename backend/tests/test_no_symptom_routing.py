@@ -147,3 +147,12 @@ def test_no_named_department_or_injury_still_ends_at_family_medicine(client):
 
     assert res["status"] == "result_ready"
     assert body["recommended_departments"][0]["code"] == service.GENERAL_DEPARTMENT
+
+
+def test_emergency_comes_first_even_when_a_department_is_named(client):
+    # 2026-12-23 user (medical professional): a named department never outranks a warning sign.
+    res, body = result_of(client, "피부과 가고 싶은데 가슴이 쥐어짜듯 아파요")
+
+    assert res["status"] == "result_ready"
+    assert body["emergency"] is True
+    assert body["recommended_departments"][0]["code"] == "24"
