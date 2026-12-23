@@ -15,18 +15,28 @@ from triage.regression_cases import CASES
 
 pytestmark = pytest.mark.django_db
 
-KEYS = {"top_any", "top1_any", "top_none", "department_any", "emergency", "max_question_turns"}
+KEYS = {
+    "top_any",
+    "top1_any",
+    "top_none",
+    "symptoms_none",
+    "department_any",
+    "emergency",
+    "max_question_turns",
+}
 
 
-def test_eleven_cases_with_known_ids():
-    assert len(CASES) == 14
-    assert len({c["id"] for c in CASES}) == 14
+def test_cases_with_known_ids():
+    assert len(CASES) == 20  # v1.1.0 14 + v1.1.1 6
+    assert len({c["id"] for c in CASES}) == 20
     diseases, departments = mappings.diseases(), mappings.departments()
+    symptoms = mappings.symptom_names()
     for c in CASES:
         assert set(c["expect"]) <= KEYS, c["id"]
         for key in ("top_any", "top1_any", "top_none"):
             assert set(c["expect"].get(key, [])) <= set(diseases), c["id"]
         assert set(c["expect"].get("department_any", [])) <= set(departments), c["id"]
+        assert set(c["expect"].get("symptoms_none", [])) <= set(symptoms), c["id"]
 
 
 def test_answers_pick_matching_chips_like_the_screen():
@@ -57,6 +67,19 @@ def test_check_names_each_failed_expectation():
     }
     assert check(expect, out) == ["top1_any", "top_none", "max_question_turns"]
     assert check({}, out | {"reached_result": False}) == ["no_result"]
+
+
+def test_check_symptoms_none():
+    out = {
+        "top": [],
+        "department": "02",
+        "emergency": False,
+        "question_turns": 1,
+        "reached_result": True,
+        "symptoms": ["headache", "altered_sensorium"],
+    }
+    assert check({"symptoms_none": ["altered_sensorium"]}, out) == ["symptoms_none"]
+    assert check({"symptoms_none": ["neck_pain"]}, out) == []
 
 
 def test_runs_end_to_end_on_stub_clients(tmp_path):

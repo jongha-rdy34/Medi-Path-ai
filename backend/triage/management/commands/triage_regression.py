@@ -1,4 +1,4 @@
-"""Run the v1.1.0 regression cases (triage/regression_cases.py) through the real flow.
+"""Run the v1.1.0 / v1.1.1 regression cases (triage/regression_cases.py) through the real flow.
 
 Each case goes through the same API views as the screen (create session, messages, result),
 so the configured ml-service and LLM answer. Follow-up cards are answered as the case's `pick`
@@ -46,6 +46,8 @@ def check(expect: dict, out: dict) -> list[str]:
         failed.append("top1_any")
     if "top_none" in expect and set(expect["top_none"]) & set(top):
         failed.append("top_none")
+    if "symptoms_none" in expect and set(expect["symptoms_none"]) & set(out.get("symptoms", [])):
+        failed.append("symptoms_none")
     if "department_any" in expect and out["department"] not in expect["department_any"]:
         failed.append("department_any")
     if "emergency" in expect and out["emergency"] is not expect["emergency"]:
@@ -104,7 +106,7 @@ def run_case(client: Client, case: dict) -> dict:
 
 
 class Command(BaseCommand):
-    help = "Run the v1.1.0 regression cases against the configured ml-service and LLM."
+    help = "Run the v1.1.0 / v1.1.1 regression cases against the configured ml-service and LLM."
 
     def add_arguments(self, parser):
         parser.add_argument("--out", help="write the results as JSON here")
