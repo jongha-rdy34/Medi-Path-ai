@@ -88,6 +88,10 @@ def test_head_injury_without_warning_signs_goes_to_neurosurgery(client):
 
     assert body["emergency"] is False
     assert body["recommended_departments"][0]["code"] == "06"
+    # Confirmed 2026-12-23 by the user: signs like those of a brain hemorrhage -> the ER.
+    assert body["explanation"] == service.HEAD_INJURY_EXPLANATION
+    for sign in ("심한 두통", "구토", "의식", "한쪽", "말이 어눌", "경련", "응급실"):
+        assert sign in body["explanation"], sign
 
 
 @pytest.mark.parametrize(

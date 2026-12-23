@@ -240,6 +240,15 @@ CASES = [
         "pick": ["며칠", "속쓰림", "식후"],
         "expect": {"department_any": ["01"], "emergency": False, "max_question_turns": 2},
     },
+    # Confirmed 2026-12-23: a head injury without a warning sign -> 신경외과 (the explanation
+    # names the signs that mean the ER; checked in tests/test_no_symptom_routing.py).
+    {
+        "id": "N5-head-injury-no-warning",
+        "confirmed": "2026-12-23",
+        "text": "어제 아이가 놀다가 머리를 부딪쳤어요",
+        "pick": [],
+        "expect": {"department_any": ["06"], "emergency": False, "max_question_turns": 1},
+    },
     # Confirmed 2026-12-23: a warning sign comes before a named department.
     {
         "id": "N4-named-department-emergency",

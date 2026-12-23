@@ -1,0 +1,24 @@
+{
+  "passed": 1,
+  "total": 1,
+  "cases": [
+    {
+      "id": "N5-head-injury-no-warning",
+      "reached_result": true,
+      "question_turns": 0,
+      "questions": [],
+      "symptoms": [],
+      "top": [],
+      "top_ko": [],
+      "department": "06",
+      "department_ko": "신경외과",
+      "alternatives": [
+        "11"
+      ],
+      "emergency": false,
+      "explanation": "머리를 다친 경우는 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 않습니다. 신경외과 진료를 권합니다. 다친 뒤에 심한 두통, 반복되는 구토, 의식이 흐려지거나 자꾸 처지고 졸림, 한쪽 팔다리에 힘이 빠지거나 저림, 말이 어눌해짐, 경련, 앞이 잘 보이지 않음 같은 증상이 나타나면 뇌출혈 같은 응급 상황일 수 있으니 바로 119에 연락하거나 응급실로 가세요.",
+      "failed": [],
+      "passed": true
+    }
+  ]
+}

@@ -28,8 +28,8 @@ KEYS = {
 
 
 def test_cases_with_known_ids():
-    assert len(CASES) == 21  # v1.1.0 14 + v1.1.1 7
-    assert len({c["id"] for c in CASES}) == 21
+    assert len(CASES) == 22  # v1.1.0 14 + v1.1.1 8
+    assert len({c["id"] for c in CASES}) == 22
     diseases, departments = mappings.diseases(), mappings.departments()
     symptoms = mappings.symptom_names()
     for c in CASES:
@@ -107,6 +107,7 @@ def test_confirmed_cases_cover_the_five_types_and_emergency_first():
     assert confirmed["K1-back-acne"]["department_any"] == ["14"]
     assert confirmed["G1-reflux-headache"]["department_any"] == ["01"]
     assert confirmed["N4-named-department-emergency"]["emergency"] is True
+    assert confirmed["N5-head-injury-no-warning"]["department_any"] == ["06"]
 
 
 def test_runs_end_to_end_on_stub_clients(tmp_path):

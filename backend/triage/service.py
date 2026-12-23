@@ -162,6 +162,15 @@ HEAD_INJURY_REASON = "머리를 다친 뒤 구토나 의식 변화가 있습니�
 INJURY_DEPARTMENT, HEAD_INJURY_DEPARTMENT, CHILD_DEPARTMENT = "05", "06", "11"
 INJURY_REASON = "넘어지거나 부딪혀 다친 곳은 정형외과에서 진료합니다."
 HEAD_INJURY_DEPARTMENT_REASON = "머리를 다친 경우 신경외과에서 진료합니다."
+# Head injury without a warning sign: 신경외과, and the signs that mean the ER (confirmed
+# 2026-12-23 by the user: signs on a par with a brain hemorrhage emergency -> 응급실).
+HEAD_INJURY_EXPLANATION = (
+    "머리를 다친 경우는 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 "
+    "않습니다. 신경외과 진료를 권합니다. 다친 뒤에 심한 두통, 반복되는 구토, 의식이 흐려지거나 "
+    "자꾸 처지고 졸림, 한쪽 팔다리에 힘이 빠지거나 저림, 말이 어눌해짐, 경련, 앞이 잘 보이지 "
+    "않음 같은 증상이 나타나면 뇌출혈 같은 응급 상황일 수 있으니 바로 119에 연락하거나 응급실로 "
+    "가세요."
+)
 INJURY_EXPLANATION = (
     "다친 곳은 이 서비스가 다루는 질환 목록에 없어 가능성 있는 질환은 보여 드리지 않습니다. "
     "{name} 진료를 권합니다. 심하게 붓거나 모양이 변했거나 움직이기 어렵거나, 머리를 다친 뒤 "
@@ -502,7 +511,11 @@ def injury_result(session: TriageSession, text: str) -> dict | None:
         order_adjusted=False,
         recommended_departments=[department],
         department_summary=department_summary(department, alternatives=alternatives),
-        explanation=INJURY_EXPLANATION.format(name=department["name_ko"]),
+        explanation=(
+            HEAD_INJURY_EXPLANATION
+            if head
+            else INJURY_EXPLANATION.format(name=department["name_ko"])
+        ),
         model_version=NO_MODEL,
     )
 
