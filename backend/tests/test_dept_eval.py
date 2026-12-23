@@ -196,6 +196,8 @@ def test_command_scores_both_arms_and_writes_no_sentence(tmp_path):
     assert score["arms"]["e1"]["fallback_answers"] == 3
     assert score["compare"]["allowed"]["e0_only"] == 1
     assert score["route"] == "custom base URL (GMS)"
+    assert {m["id"] for m in score["mix"]} >= {"e0", "e1", "e0_or_e1_if_no_symptoms"}
+    assert "E0·E1 섞기" in (run / "score.md").read_text(encoding="utf-8")
     written = (run / "score.json").read_text(encoding="utf-8") + (run / "score.md").read_text(
         encoding="utf-8"
     )
@@ -241,3 +243,51 @@ def test_missing_run_header_falls_back_to_the_model_that_answered_most(tmp_path)
 
     score = json.loads((run / "score.json").read_text(encoding="utf-8"))
     assert score["models"] == {"e1": "m"} and score["arms"]["e1"]["fallback_answers"] == 1
+
+
+# --- mixing E0 and E1 (v1.2, no LLM call) ---------------------------------------------------
+
+
+def e0a(primary, conf, emergency=False, symptoms=1):
+    return ans(primary, emergency, symptoms=symptoms) | {"confidence": conf}
+
+
+def test_replay_reports_the_model_confidence():
+    out = dept_eval.replay_e0(CASES[0]["text"], response("cough", "phlegm"))
+    assert 0 < out["confidence"] <= 1
+    assert dept_eval.replay_e0("뭔가 이상해요", response())["confidence"] is None
+
+
+def test_mix_strategies_pick_per_answer_and_keep_the_emergency_or():
+    e0 = {
+        "A": [e0a("01", 0.9)] * 3,  # model sure and right
+        "B": [e0a("23", None, symptoms=0)] * 3,  # no symptom: model never ran
+        "C": [e0a("01", 0.2)] * 3,  # emergency missed by rules, low confidence
+    }
+    e1 = {
+        "A": [ans("05")] * 3,
+        "B": [ans("49")] * 3,
+        "C": [ans("01", emergency=True)] * 3,  # LLM flags it but names 내과
+    }
+    got = {s["id"]: s for s in dept_eval.mix_compare(CASES, e0, e1)}
+
+    assert got["e0"]["majority"]["strict"] == pytest.approx(1 / 3, abs=1e-4)
+    assert got["e1"]["majority"]["strict"] == pytest.approx(1 / 3, abs=1e-4)  # B only
+    # E0, E1 when no symptom: A from the model, B from the LLM; C: LLM emergency -> 24.
+    assert got["e0_or_e1_if_no_symptoms"]["majority"]["strict"] == pytest.approx(1)
+    assert got["e0_or_e1_if_no_symptoms"]["llm_share"] == pytest.approx(1 / 3, abs=1e-4)
+    # Low confidence (< 0.5) also goes to the LLM: same picks here.
+    assert got["e0_or_e1_if_conf_lt_0.5"]["majority"]["strict"] == pytest.approx(1)
+    assert got["e0_or_e1_if_conf_lt_0.5"]["llm_share"] == pytest.approx(2 / 3, abs=1e-4)
+    # Emergency is rules OR LLM in every mix: no miss on C.
+    for s in got.values():
+        if s["id"] != "e0":
+            assert s["emergency"]["missed_cases"] == 0, s["id"]
+    assert got["e0"]["emergency"]["missed_cases"] == 1
+
+
+def test_mix_pairs_repeats_and_skips_cases_one_arm_did_not_answer():
+    e0 = {"A": [e0a("01", 0.9), e0a("01", 0.9)]}
+    e1 = {"A": [ans("05")], "B": [ans("49")]}
+    got = {s["id"]: s for s in dept_eval.mix_compare(CASES, e0, e1)}
+    assert got["e0"]["answers"] == 1 and got["e0"]["cases"] == 1
