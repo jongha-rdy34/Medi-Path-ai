@@ -373,3 +373,17 @@ def test_env_file_sets_only_llm_names_and_never_overrides(tmp_path, monkeypatch,
     assert "POSTGRES_PASSWORD" not in os.environ
     assert loaded == ["GEMINI_API_KEY", "GOOGLE_GEMINI_BASE_URL"]
     assert "secret-value" not in capsys.readouterr().out
+
+
+def test_a_second_run_on_the_same_folder_is_refused_while_one_is_running(tmp_path):
+    # G1 and G2 run at once in two terminals each kept their own call count (2026-12-23).
+    (tmp_path / collect.LOCK).write_text("busy")
+
+    with pytest.raises(SystemExit, match="already running"):
+        run(tmp_path, "e0", [EXTRACT_REPLY] * 2, reps=1)
+
+
+def test_the_lock_is_removed_when_a_run_ends(tmp_path):
+    run(tmp_path, "e0", [EXTRACT_REPLY] * 2, reps=1)
+
+    assert not (tmp_path / collect.LOCK).exists()

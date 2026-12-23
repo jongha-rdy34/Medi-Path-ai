@@ -122,7 +122,7 @@ def mcnemar(b: int, c: int) -> float:
     if n == 0:
         return 1.0
     tail = sum(math.comb(n, k) for k in range(min(b, c) + 1)) / 2**n
-    return round(min(1.0, 2 * tail), 6)
+    return float(f"{min(1.0, 2 * tail):.3g}")  # 3 significant digits: tiny p stays visible
 
 
 def correct(primary, case: dict, allowed: bool) -> bool:

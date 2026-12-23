@@ -1,0 +1,57 @@
+[
+ {
+  "arm": "e0",
+  "version": "91270c5d9bae0e8a002a416b18684ea63254a72ef4b9412a13f0b4c8d4c8e71a",
+  "model": "gemini-3.5-flash-lite",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "candidate_k": 30,
+  "route": "custom base URL (GMS)",
+  "cases": "dev50.jsonl",
+  "redacted": false,
+  "started_at": "2026-12-23T03:07:06+00:00"
+ },
+ {
+  "arm": "e0",
+  "version": "91270c5d9bae0e8a002a416b18684ea63254a72ef4b9412a13f0b4c8d4c8e71a",
+  "model": "gemini-3.5-flash-lite",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "candidate_k": 30,
+  "route": "custom base URL (GMS)",
+  "cases": "dev50.jsonl",
+  "redacted": false,
+  "started_at": "2026-12-23T03:10:28+00:00"
+ },
+ {
+  "arm": "e1",
+  "version": "44ca5583ef7d074d23480fbe0bb782b0b068f84eda09c657b124f74559b310c8",
+  "model": "gemini-3.5-flash-lite",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "candidate_k": 30,
+  "route": "custom base URL (GMS)",
+  "cases": "dev50.jsonl",
+  "redacted": false,
+  "started_at": "2026-12-23T03:11:22+00:00"
+ },
+ {
+  "arm": "e0",
+  "version": "91270c5d9bae0e8a002a416b18684ea63254a72ef4b9412a13f0b4c8d4c8e71a",
+  "model": "gemini-3.5-flash-lite",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "candidate_k": 30,
+  "route": "custom base URL (GMS)",
+  "cases": "dev50.jsonl",
+  "redacted": false,
+  "started_at": "2026-12-23T03:12:05+00:00"
+ },
+ {
+  "arm": "e1",
+  "version": "44ca5583ef7d074d23480fbe0bb782b0b068f84eda09c657b124f74559b310c8",
+  "model": "gemini-3.5-flash-lite",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "candidate_k": 30,
+  "route": "custom base URL (GMS)",
+  "cases": "dev50.jsonl",
+  "redacted": false,
+  "started_at": "2026-12-23T03:12:59+00:00"
+ }
+]

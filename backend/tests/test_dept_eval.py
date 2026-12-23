@@ -40,10 +40,10 @@ def test_majority_needs_two_of_three_and_all_different_counts_as_no_answer():
 
 @pytest.mark.parametrize(
     ("b", "c", "p"),
-    [(0, 0, 1.0), (0, 6, 0.03125), (6, 0, 0.03125), (2, 3, 1.0), (1, 9, 0.021484)],
+    [(0, 0, 1.0), (0, 6, 0.0312), (6, 0, 0.0312), (2, 3, 1.0), (1, 9, 0.0215), (0, 23, 2.38e-7)],
 )
 def test_exact_mcnemar(b, c, p):
-    assert dept_eval.mcnemar(b, c) == pytest.approx(p, abs=1e-6)
+    assert dept_eval.mcnemar(b, c) == pytest.approx(p, rel=1e-3)
 
 
 def test_arm_metrics():

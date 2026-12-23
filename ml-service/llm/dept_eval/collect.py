@@ -38,6 +38,7 @@ ARMS = ("e0", "e1")
 RUNS_DIR = Path(__file__).with_name("runs")  # gitignored
 MIN_SLEEP_S = 4.0
 MAX_429_STREAK = 3
+LOCK = ".lock"  # one run per output folder: the call count is kept in that folder
 DEFAULT_MAX_CALLS = 300  # G1 150 + G2 150, retries included (v1.2 plan 10.1)
 # Only these names are read from --env-file; values are never printed.
 ENV_NAMES = (
@@ -271,6 +272,26 @@ def collect(
         raise SystemExit(f"unknown arm: {arm}")
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    lock = out / LOCK
+    try:
+        lock.open("x").close()
+    except FileExistsError:
+        raise SystemExit(
+            f"another collect is already running on {out} (one run at a time: e0, then e1). "
+            f"If none is running, delete {lock} and rerun."
+        ) from None
+    try:
+        return _collect(
+            provider, arm, cases, reps, out, max_calls, sleep_s, redact, clock, sleep, route,
+            cases_name,
+        )  # fmt: skip
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _collect(
+    provider, arm, cases, reps, out, max_calls, sleep_s, redact, clock, sleep, route, cases_name
+) -> dict:
     version = arm_version(provider, arm)
     todo = _todo(provider, arm, cases, reps, out)
     ledger = Ledger(out / "calls.json")
