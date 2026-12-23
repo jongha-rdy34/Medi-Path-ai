@@ -1,0 +1,26 @@
+{
+  "split": {
+    "unique_combinations": 147821,
+    "diseases": 512,
+    "train": 133035,
+    "test": 14786,
+    "train_rows_after_cap_and_augment": 252120,
+    "features": 332,
+    "seed": 42,
+    "max_per_disease": 300
+  },
+  "metrics": {
+    "group_test": {
+      "rows": 14786,
+      "top1": 0.8057,
+      "top3": 0.9337,
+      "department_top1": 0.9523
+    },
+    "short_test": {
+      "rows": 20379,
+      "top1": 0.461,
+      "top3": 0.7204,
+      "department_top1": 0.839
+    }
+  }
+}
