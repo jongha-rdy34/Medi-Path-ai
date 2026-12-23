@@ -381,7 +381,8 @@ def opinion_stats(opinions: list[str]) -> dict:
     words = Counter()
     for t in texts:
         clean = re.sub(r"\[[^\]]*\]", " ", t)  # masking tokens are not keywords
-        words.update(w for w in TOKEN.findall(clean) if w not in STOPWORDS)
+        # A word counts once per opinion: one opinion repeating a word is not a trend (v1.1.1).
+        words.update({w for w in TOKEN.findall(clean) if w not in STOPWORDS})
     types = Counter(opinion_type(t) for t in texts)
     return {
         "count": len(texts),

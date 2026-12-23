@@ -208,6 +208,14 @@ def test_opinion_types_and_keywords():
     assert "[전화번호]" not in words and "버튼이" in words
 
 
+def test_keyword_counts_once_per_opinion():
+    # v1.1.1: one opinion that repeats a word was the top keyword of the day.
+    got = aggregate.opinion_stats(["답답해 답답해 답답해", "화면이 답답해", "느려요"])
+
+    counts = {k["key"]: k["count"] for k in got["keywords"]}
+    assert counts["답답해"] == 2
+
+
 def test_opinion_types_cover_common_endings():
     texts = {
         "질문 선택지가 더 많았으면 좋겠어요": "기능 요청",
