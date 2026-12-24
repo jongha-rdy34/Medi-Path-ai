@@ -30,8 +30,8 @@ def test_caution_adds_the_emergency_department_and_overrides_win():
         ["cold", "감기", "J00", "01", "", "", "1", "", "draft"],
     )
     out = {r["disease"]: r for r in ar.apply(rows, [
-        review(disease="aaa", caution="Y", caution_reason="aortic rupture"),
-        review(disease="mi", caution="Y", department_code="24", alt_department_codes="01"),
+        review(disease="aaa", caution="Y", caution_level="urgent", caution_reason="aortic rupture"),
+        review(disease="mi", caution="Y", caution_level="urgent", department_code="24", alt_department_codes="01"),
         review(disease="jaw", department_code="04", alt_department_codes="05"),
     ])}  # fmt: skip
     assert out["aaa"]["alt_department_codes"] == "01|04|24" and out["aaa"]["caution"] == "Y"
@@ -91,3 +91,37 @@ def test_population_draft_names_known_diseases_with_a_sex_or_an_age():
     assert rows and {r["disease"] for r in rows} <= known
     for r in rows:
         assert r["sex"] in {"F", "M", ""} and (r["sex"] or r["min_age"].isdigit())
+
+
+def test_caution_level_is_urgent_or_soon_and_cancers_default_to_soon():
+    rows = draft(
+        ["lung cancer", "폐암", "C34", "01", "", "", "1", "", "draft"],
+        ["mi", "심근경색", "I21", "01", "", "", "1", "", "draft"],
+    )
+    out = {r["disease"]: r for r in ar.apply(rows, [
+        review(disease="mi", caution="Y", caution_level="urgent", caution_reason="heart attack"),
+    ])}  # fmt: skip
+    assert out["lung cancer"]["caution_level"] == "soon"
+    assert out["mi"]["caution_level"] == "urgent"
+    with pytest.raises(SystemExit, match="caution_level"):
+        ar.apply(rows, [review(disease="mi", caution="Y", caution_reason="x")])
+
+
+def test_committed_counts_56_caution_26_urgent_30_soon_and_24_listed():
+    rows = read("disease_department_reviewed.csv")
+    caution = [r for r in rows if r["caution"] == "Y"]
+    assert len(caution) == 56
+    assert sum(r["caution_level"] == "urgent" for r in caution) == 26
+    assert sum(r["caution_level"] == "soon" for r in caution) == 30
+    for r in caution:
+        assert "24" in (r["department_code"], *r["alt_department_codes"].split("|"))
+    assert {r["caution_level"] for r in rows if r["caution"] != "Y"} == {""}
+
+
+def test_sensitive_draft_names_known_diseases_with_a_proposal():
+    known = {r["disease"]: r for r in read("disease_department_reviewed.csv")}
+    rows = read("sensitive_diseases_draft.csv")
+    assert {r["proposal"] for r in rows} <= {"hide", "review"}
+    assert {r["review_status"] for r in rows} == {"draft"}
+    for r in rows:
+        assert r["disease"] in known and r["name_ko"] == known[r["disease"]]["name_ko"]

@@ -4,6 +4,8 @@
 
 - department_review.csv: per-disease overrides (department_code, alt_department_codes) and the
   caution tier ("주의": not an emergency now, may become one; see a doctor soon).
+- caution_level: urgent (check now: go to the ER or call 119 for advice) or soon (see a doctor
+  soon). When both appear, the screen shows only the urgent text.
 - A caution disease also lists 24 (응급의학과) among its alternatives.
 - Every cancer (a KCD code starting with C) is caution and name_notice=Y even if not listed:
   when it is a top candidate it is shown with a notice that this is not a doctor's judgment
@@ -21,9 +23,11 @@ DRAFT = HERE / "disease_department_draft.csv"
 REVIEW = HERE / "department_review.csv"
 OUT = HERE / "disease_department_reviewed.csv"
 EMERGENCY = "24"
-REVIEW_FIELDS = ("disease", "caution", "caution_reason", "caution_condition", "condition_symptoms",
+# urgent: check now (ER or 119 for advice); soon: see a doctor soon (user decision 2026-12-24)
+LEVELS = ("urgent", "soon")
+REVIEW_FIELDS = ("disease", "caution", "caution_level", "caution_reason", "caution_condition", "condition_symptoms",
                  "guidance", "department_code", "alt_department_codes", "note")  # fmt: skip
-ADDED = ("caution", "caution_reason", "caution_condition", "condition_symptoms", "guidance",
+ADDED = ("caution", "caution_level", "caution_reason", "caution_condition", "condition_symptoms", "guidance",
          "name_notice")  # fmt: skip
 
 
@@ -49,6 +53,9 @@ def apply(draft: list[dict], review: list[dict]) -> list[dict]:
         if is_cancer(row["kcd3"]):
             new["caution"], new["name_notice"] = "Y", "Y"
             new["caution_reason"] = new["caution_reason"] or "malignancy"
+            new["caution_level"] = new["caution_level"] or "soon"
+        if new["caution"] == "Y" and new["caution_level"] not in LEVELS:
+            raise SystemExit(f"{row['disease']}: caution_level must be one of {', '.join(LEVELS)}")
         alts = [c for c in new["alt_department_codes"].split("|") if c]
         if new["caution"] == "Y" and EMERGENCY not in (new["department_code"], *alts):
             alts.append(EMERGENCY)

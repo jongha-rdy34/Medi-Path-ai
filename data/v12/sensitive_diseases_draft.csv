@@ -1,0 +1,11 @@
+disease_id,disease,name_ko,kcd3,proposal,reason,review_status
+viral_hepatitis,viral hepatitis,바이러스 간염,B15|B16|B17|B18|B19,hide,민감 질환(감염 경로). B형·C형·D형 간염을 포함 (v1.1의 hepatitis_b·c·d와 같음),draft
+chlamydia,chlamydia,클라미디아 감염,A56,hide,민감 질환(성매개 감염),draft
+gonorrhea,gonorrhea,임질,A54,hide,민감 질환(성매개 감염),draft
+genital_herpes,genital herpes,생식기 헤르페스,A60,hide,민감 질환(성매개 감염),draft
+trichomonas_infection,trichomonas infection,트리코모나스 감염,A59,hide,민감 질환(성매개 감염),draft
+pelvic_inflammatory_disease,pelvic inflammatory disease,골반 염증성 질환,N73|N70,review,성매개 감염이 원인인 경우가 많음. 숨길지 검토,draft
+urethritis,urethritis,요도염,N34,review,성매개 감염이 원인인 경우가 많음. 숨길지 검토,draft
+cervicitis,cervicitis,자궁경부염,N72,review,성매개 감염이 원인인 경우가 있음. 숨길지 검토,draft
+epididymitis,epididymitis,부고환염,N45,review,젊은 남성에서는 성매개 감염이 흔한 원인. 숨길지 검토,draft
+molluscum_contagiosum,molluscum contagiosum,물사마귀(전염성 연속종),B08,review,성인은 성접촉 전파가 있으나 소아에게 흔함. 숨기지 않는 쪽을 제안,draft

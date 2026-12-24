@@ -7,6 +7,7 @@ disease id (snake_case name, the v12 model's class) and, for diseases the curren
 41 diseases) also has, under its v1.1 id (V11_ALIASES). Korean texts are built here:
 - reason_ko: why this needs a quick visit (from caution_reason)
 - advice_ko: when to call 119 at once (from caution_condition), shown under the reason
+- caution_level: urgent or soon (the backend does not read it yet; one text is shown today)
 - condition_symptoms: if set, the caution only turns on when one of these symptoms is present
 """
 
@@ -18,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REVIEWED = HERE / "disease_department_reviewed.csv"
 OUT = HERE.parent / "mappings" / "caution.csv"
-FIELDS = ("disease_id", "name_ko", "reason_ko", "advice_ko", "condition_symptoms", "guidance",
+FIELDS = ("disease_id", "name_ko", "caution_level", "reason_ko", "advice_ko", "condition_symptoms", "guidance",
           "name_notice")  # fmt: skip
 
 # v1.1 disease id -> v1.2 disease (same illness)
@@ -46,6 +47,18 @@ REASON_KO = {
     "shock and multi-organ failure": "쇼크와 여러 장기 손상으로 진행할 수 있어",
     "acute coma": "의식 저하로 이어질 수 있어",
     "malignancy": "정확한 확인을 위해 검사가 필요할 수 있어",
+    # added with the 12 caution diseases (user, 2026-12-24)
+    "increased intracranial pressure": "뇌압이 올라갈 수 있어",
+    "sepsis / brain damage": "패혈증이나 뇌 손상으로 진행할 수 있어",
+    "coma": "의식을 잃을 수 있어",
+    "hypovolemic shock": "출혈로 쇼크가 올 수 있어",
+    "perforation / peritonitis": "터지거나 복막염으로 진행할 수 있어",
+    "rupture / hemorrhagic shock": "파열되어 출혈성 쇼크가 올 수 있어",
+    "ovarian necrosis": "난소가 괴사할 수 있어",
+    "testicular necrosis": "고환이 괴사할 수 있어",
+    "eclampsia (seizure)": "자간증(경련)으로 진행할 수 있어",
+    "permanent vision loss": "시력을 영구히 잃을 수 있어",
+    "sudden death": "생명이 위험할 수 있어",
 }
 
 # A disease whose own name is the reason ("heart attack") gets its own sentence.
@@ -93,6 +106,7 @@ def rows(reviewed: list[dict]) -> list[dict]:
         return {
             "disease_id": disease_id,
             "name_ko": r["name_ko"],
+            "caution_level": r["caution_level"],
             "reason_ko": f"{topic(r['name_ko'])} {reason} 빠른 진료가 필요합니다.",
             "advice_ko": ADVICE_KO.get(r["disease"], ""),
             "condition_symptoms": r["condition_symptoms"],

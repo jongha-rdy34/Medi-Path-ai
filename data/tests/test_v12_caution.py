@@ -18,7 +18,8 @@ def read(path: Path) -> list[dict]:
 
 
 def reviewed(**kw):
-    base = {"disease": "x", "name_ko": "엑스", "caution": "Y", "caution_reason": "necrosis",
+    base = {"disease": "x", "name_ko": "엑스", "caution": "Y", "caution_level": "soon",
+            "caution_reason": "necrosis",
             "condition_symptoms": "", "guidance": "", "name_notice": ""}  # fmt: skip
     return {**base, **kw}
 
@@ -62,3 +63,11 @@ def test_committed_caution_csv_matches_and_its_keys_resolve():
             assert g["steps_ko"] and g["go_er_ko"] and g["review_status"] == "reviewed"
         assert "진단" not in r["reason_ko"] + r["advice_ko"]
     assert texts["common"]["caution"]["body_ko"] and texts["common"]["name_notice"]["body_ko"]
+
+
+def test_each_caution_level_has_its_common_text():
+    rows = read(DATA / "mappings/caution.csv")
+    assert {r["caution_level"] for r in rows} == {"urgent", "soon"}
+    texts = json.loads((DATA / "mappings/caution_guidance.json").read_text(encoding="utf-8"))
+    for key in ("caution", "caution_urgent"):  # soon, urgent (urgent wins when both are on)
+        assert texts["common"][key]["title_ko"] and texts["common"][key]["body_ko"]
