@@ -1,242 +1,440 @@
 {
- "E0-simple (v1.1 사전, 지금 모델 41종)": [
-  {
-   "id": "model",
+ "E0-simple (v1.1 사전, 지금 모델 41종)": {
+  "coverage": {
    "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.24,
-    "allowed": 0.36
+   "scored": 50,
+   "missing": 0,
+   "short": 0,
+   "model_reps": {
+    "3": 50
    },
-   "per_answer_allowed": 0.36,
-   "llm_share": 0.0,
-   "emergency_missed": 2,
-   "emergency_over": 2
+   "e1_reps": {
+    "3": 50
+   }
   },
-  {
-   "id": "e1_with_rules",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.92,
-    "allowed": 0.96
+  "table": [
+   {
+    "id": "model",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.24,
+     "allowed": 0.36
+    },
+    "per_answer_allowed": 0.36,
+    "llm_share": 0.0,
+    "emergency_missed": 2,
+    "emergency_over": 2
    },
-   "per_answer_allowed": 0.96,
-   "llm_share": 1.0,
-   "emergency_missed": 0,
-   "emergency_over": 2
+   {
+    "id": "e1_with_rules",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.92,
+     "allowed": 0.96
+    },
+    "per_answer_allowed": 0.96,
+    "llm_share": 1.0,
+    "emergency_missed": 0,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_no_symptoms",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.6,
+     "allowed": 0.7
+    },
+    "per_answer_allowed": 0.7,
+    "llm_share": 0.38,
+    "emergency_missed": 1,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.3",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.6,
+     "allowed": 0.7
+    },
+    "per_answer_allowed": 0.7,
+    "llm_share": 0.38,
+    "emergency_missed": 1,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.5",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.72,
+     "allowed": 0.78
+    },
+    "per_answer_allowed": 0.78,
+    "llm_share": 0.5933333333333334,
+    "emergency_missed": 1,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.7",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.88,
+     "allowed": 0.96
+    },
+    "per_answer_allowed": 0.96,
+    "llm_share": 0.86,
+    "emergency_missed": 0,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_no_symptoms_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.62,
+     "allowed": 0.72
+    },
+    "per_answer_allowed": 0.72,
+    "llm_share": 0.38,
+    "emergency_missed": 0,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.3_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.62,
+     "allowed": 0.72
+    },
+    "per_answer_allowed": 0.72,
+    "llm_share": 0.38,
+    "emergency_missed": 0,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.5_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.74,
+     "allowed": 0.8
+    },
+    "per_answer_allowed": 0.8,
+    "llm_share": 0.5933333333333334,
+    "emergency_missed": 0,
+    "emergency_over": 2
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.7_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.88,
+     "allowed": 0.96
+    },
+    "per_answer_allowed": 0.96,
+    "llm_share": 0.86,
+    "emergency_missed": 0,
+    "emergency_over": 2
+   }
+  ]
+ },
+ "E3 k30 (확대 사전, 재학습)": {
+  "coverage": {
+   "cases": 50,
+   "scored": 50,
+   "missing": 0,
+   "short": 0,
+   "model_reps": {
+    "3": 50
+   },
+   "e1_reps": {
+    "3": 50
+   }
   },
-  {
-   "id": "model_or_e1_if_no_symptoms",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.62,
-    "allowed": 0.72
+  "table": [
+   {
+    "id": "model",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.72,
+     "allowed": 0.86
+    },
+    "per_answer_allowed": 0.8533333333333334,
+    "llm_share": 0.0,
+    "emergency_missed": 1,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.72,
-   "llm_share": 0.38,
-   "emergency_missed": 0,
-   "emergency_over": 2
+   {
+    "id": "e1_with_rules",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.96,
+     "allowed": 1.0
+    },
+    "per_answer_allowed": 0.9933333333333333,
+    "llm_share": 1.0,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_no_symptoms",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.74,
+     "allowed": 0.88
+    },
+    "per_answer_allowed": 0.8733333333333333,
+    "llm_share": 0.02666666666666667,
+    "emergency_missed": 1,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.3",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.82,
+     "allowed": 0.96
+    },
+    "per_answer_allowed": 0.9533333333333334,
+    "llm_share": 0.19333333333333333,
+    "emergency_missed": 1,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.5",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.9,
+     "allowed": 0.98
+    },
+    "per_answer_allowed": 0.9733333333333334,
+    "llm_share": 0.44666666666666666,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.7",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.94,
+     "allowed": 1.0
+    },
+    "per_answer_allowed": 0.9933333333333333,
+    "llm_share": 0.8333333333333334,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_no_symptoms_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.76,
+     "allowed": 0.88
+    },
+    "per_answer_allowed": 0.8733333333333333,
+    "llm_share": 0.02666666666666667,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.3_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.84,
+     "allowed": 0.96
+    },
+    "per_answer_allowed": 0.9533333333333334,
+    "llm_share": 0.19333333333333333,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.5_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.9,
+     "allowed": 0.98
+    },
+    "per_answer_allowed": 0.9733333333333334,
+    "llm_share": 0.44666666666666666,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   },
+   {
+    "id": "model_or_e1_if_conf_lt_0.7_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.94,
+     "allowed": 1.0
+    },
+    "per_answer_allowed": 0.9933333333333333,
+    "llm_share": 0.8333333333333334,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   }
+  ]
+ },
+ "E3 k50 (확대 사전, 재학습)": {
+  "coverage": {
+   "cases": 50,
+   "scored": 50,
+   "missing": 0,
+   "short": 0,
+   "model_reps": {
+    "3": 50
+   },
+   "e1_reps": {
+    "3": 50
+   }
   },
-  {
-   "id": "model_or_e1_if_conf_lt_0.3",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.62,
-    "allowed": 0.72
+  "table": [
+   {
+    "id": "model",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.72,
+     "allowed": 0.86
+    },
+    "per_answer_allowed": 0.8533333333333334,
+    "llm_share": 0.0,
+    "emergency_missed": 1,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.72,
-   "llm_share": 0.38,
-   "emergency_missed": 0,
-   "emergency_over": 2
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.5",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.74,
-    "allowed": 0.8
+   {
+    "id": "e1_with_rules",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.96,
+     "allowed": 1.0
+    },
+    "per_answer_allowed": 1.0,
+    "llm_share": 1.0,
+    "emergency_missed": 0,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.8,
-   "llm_share": 0.5933333333333334,
-   "emergency_missed": 0,
-   "emergency_over": 2
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.7",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.88,
-    "allowed": 0.96
+   {
+    "id": "model_or_e1_if_no_symptoms",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.74,
+     "allowed": 0.88
+    },
+    "per_answer_allowed": 0.8733333333333333,
+    "llm_share": 0.02,
+    "emergency_missed": 1,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.96,
-   "llm_share": 0.86,
-   "emergency_missed": 0,
-   "emergency_over": 2
-  }
- ],
- "E3 k30 (확대 사전, 재학습)": [
-  {
-   "id": "model",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.72,
-    "allowed": 0.86
+   {
+    "id": "model_or_e1_if_conf_lt_0.3",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.82,
+     "allowed": 0.96
+    },
+    "per_answer_allowed": 0.9533333333333334,
+    "llm_share": 0.18,
+    "emergency_missed": 1,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.8533333333333334,
-   "llm_share": 0.0,
-   "emergency_missed": 1,
-   "emergency_over": 0
-  },
-  {
-   "id": "e1_with_rules",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.96,
-    "allowed": 1.0
+   {
+    "id": "model_or_e1_if_conf_lt_0.5",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.9,
+     "allowed": 0.98
+    },
+    "per_answer_allowed": 0.9733333333333334,
+    "llm_share": 0.4266666666666667,
+    "emergency_missed": 0,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.9933333333333333,
-   "llm_share": 1.0,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_no_symptoms",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.76,
-    "allowed": 0.88
+   {
+    "id": "model_or_e1_if_conf_lt_0.7",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.94,
+     "allowed": 1.0
+    },
+    "per_answer_allowed": 0.9933333333333333,
+    "llm_share": 0.8333333333333334,
+    "emergency_missed": 0,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.8733333333333333,
-   "llm_share": 0.02666666666666667,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.3",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.84,
-    "allowed": 0.96
+   {
+    "id": "model_or_e1_if_no_symptoms_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.76,
+     "allowed": 0.88
+    },
+    "per_answer_allowed": 0.8733333333333333,
+    "llm_share": 0.02,
+    "emergency_missed": 0,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.9533333333333334,
-   "llm_share": 0.19333333333333333,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.5",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.9,
-    "allowed": 0.98
+   {
+    "id": "model_or_e1_if_conf_lt_0.3_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.84,
+     "allowed": 0.96
+    },
+    "per_answer_allowed": 0.9533333333333334,
+    "llm_share": 0.18,
+    "emergency_missed": 0,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.9733333333333334,
-   "llm_share": 0.44666666666666666,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.7",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.96,
-    "allowed": 1.0
+   {
+    "id": "model_or_e1_if_conf_lt_0.5_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.9,
+     "allowed": 0.98
+    },
+    "per_answer_allowed": 0.9733333333333334,
+    "llm_share": 0.4266666666666667,
+    "emergency_missed": 0,
+    "emergency_over": 0
    },
-   "per_answer_allowed": 0.9933333333333333,
-   "llm_share": 0.8533333333333334,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  }
- ],
- "E3 k50 (확대 사전, 재학습)": [
-  {
-   "id": "model",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.72,
-    "allowed": 0.86
-   },
-   "per_answer_allowed": 0.8533333333333334,
-   "llm_share": 0.0,
-   "emergency_missed": 1,
-   "emergency_over": 0
-  },
-  {
-   "id": "e1_with_rules",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.96,
-    "allowed": 1.0
-   },
-   "per_answer_allowed": 1.0,
-   "llm_share": 1.0,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_no_symptoms",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.76,
-    "allowed": 0.88
-   },
-   "per_answer_allowed": 0.8733333333333333,
-   "llm_share": 0.02,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.3",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.84,
-    "allowed": 0.96
-   },
-   "per_answer_allowed": 0.9533333333333334,
-   "llm_share": 0.18,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.5",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.9,
-    "allowed": 0.98
-   },
-   "per_answer_allowed": 0.9733333333333334,
-   "llm_share": 0.4266666666666667,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  },
-  {
-   "id": "model_or_e1_if_conf_lt_0.7",
-   "cases": 50,
-   "answers": 150,
-   "majority": {
-    "strict": 0.96,
-    "allowed": 1.0
-   },
-   "per_answer_allowed": 0.9933333333333333,
-   "llm_share": 0.8533333333333334,
-   "emergency_missed": 0,
-   "emergency_over": 0
-  }
- ]
+   {
+    "id": "model_or_e1_if_conf_lt_0.7_ref_or_always",
+    "cases": 50,
+    "answers": 150,
+    "majority": {
+     "strict": 0.94,
+     "allowed": 1.0
+    },
+    "per_answer_allowed": 0.9933333333333333,
+    "llm_share": 0.8333333333333334,
+    "emergency_missed": 0,
+    "emergency_over": 0
+   }
+  ]
+ }
 }

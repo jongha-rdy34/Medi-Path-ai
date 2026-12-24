@@ -34,6 +34,7 @@ V11_DEPT_CSV = REPO / "data/mappings/disease_department.csv"
 EMERGENCY = "24"
 NO_SYMPTOM = "23"
 THRESHOLDS = (0.3, 0.5, 0.7)
+REPS = 3  # answers per sentence in collect (default --reps)
 
 
 def answer(row: dict, model, dept: dict[str, str]) -> dict:
@@ -72,26 +73,57 @@ def _correct(primary, case: dict, allowed: bool) -> bool:
 
 
 def _strategies():
-    def mixed(use_llm):
+    """Candidate A (user decision 2026-12-24): E1's emergency only counts on answers where E1 was
+    actually called. The "_ref_or_always" rows keep the earlier OR-with-E1-always for reference."""
+
+    def mixed(use_llm, e1_emergency_always=False):
         def pick(a, b):
             llm = use_llm(a)
-            emergency = bool(a["emergency"] or b["emergency"])
+            emergency = bool(a["emergency"] or ((llm or e1_emergency_always) and b["emergency"]))
             dept = b["primary"] if llm else a["primary"]
             return (EMERGENCY if emergency else dept), emergency, llm
 
         return pick
 
+    rules = [
+        ("model_or_e1_if_no_symptoms", lambda a: not a["symptom_count"]),
+        *[
+            (f"model_or_e1_if_conf_lt_{t}",
+             lambda a, t=t: a["confidence"] is None or a["confidence"] < t)
+            for t in THRESHOLDS
+        ],
+    ]  # fmt: skip
     out = [
         ("model", lambda a, b: (a["primary"], a["emergency"], False)),
         ("e1_with_rules", mixed(lambda a: True)),
-        ("model_or_e1_if_no_symptoms", mixed(lambda a: not a["symptom_count"])),
     ]
-    out += [
-        (f"model_or_e1_if_conf_lt_{t}",
-         mixed(lambda a, t=t: a["confidence"] is None or a["confidence"] < t))
-        for t in THRESHOLDS
-    ]  # fmt: skip
+    out += [(sid, mixed(rule)) for sid, rule in rules]
+    out += [(f"{sid}_ref_or_always", mixed(rule, e1_emergency_always=True)) for sid, rule in rules]
     return out
+
+
+def coverage(cases: list[dict], model_answers: dict, e1: dict, reps: int) -> dict:
+    """How many sentences were scored and how many answers each had (counts only, no ids)."""
+
+    def hist(answers):
+        counts: dict[str, int] = defaultdict(int)
+        for c in cases:
+            counts[str(len(answers.get(c["id"], [])))] += 1
+        return dict(sorted(counts.items(), key=lambda kv: int(kv[0])))
+
+    scored = [c for c in cases if model_answers.get(c["id"]) and e1.get(c["id"])]
+    short = [
+        c for c in scored
+        if len(model_answers[c["id"]]) < reps or len(e1[c["id"]]) < reps
+    ]  # fmt: skip
+    return {
+        "cases": len(cases),
+        "scored": len(scored),
+        "missing": len(cases) - len(scored),
+        "short": len(short),
+        "model_reps": hist(model_answers),
+        "e1_reps": hist(e1),
+    }
 
 
 def mix_table(cases: list[dict], model_answers: dict, e1: dict) -> list[dict]:
@@ -150,20 +182,51 @@ NAMES = {
     "model": "모델만",
     "e1_with_rules": "E1 진료과 + 위급(규칙 OR LLM)",
     "model_or_e1_if_no_symptoms": "모델, 증상 0개면 E1",
-    "model_or_e1_if_conf_lt_0.3": "모델, 진료과 확신 < 0.3이면 E1",
+    "model_or_e1_if_conf_lt_0.3": "**후보 A**: 모델, 진료과 확신 < 0.3이면 E1",
     "model_or_e1_if_conf_lt_0.5": "모델, 진료과 확신 < 0.5이면 E1",
     "model_or_e1_if_conf_lt_0.7": "모델, 진료과 확신 < 0.7이면 E1",
 }
+for _sid, _name in list(NAMES.items())[2:]:
+    NAMES[f"{_sid}_ref_or_always"] = (
+        f"(참고) {_name.replace('**후보 A**: ', '')}, E1 위급을 항상 OR"
+    )
 
 
-def render(results: dict[str, list[dict]]) -> str:
-    lines = ["# v1.2 E3: 재학습 모델 진료과 정확도 (개발용 50문장, LLM 호출 없음)", ""]
-    for run, table in results.items():
+def _reps(hist: dict) -> str:
+    return ", ".join(f"{k}회 {v}문장" for k, v in hist.items())
+
+
+def render(results: dict[str, dict]) -> str:
+    lines = [
+        "# v1.2 E3: 재학습 모델 진료과 정확도 (개발용 50문장, LLM 호출 없음)",
+        "",
+        (
+            "후보 A와 섞는 방식은 E1을 실제로 부른 응답에만 E1의 위급 판단을 더합니다(규칙 OR 호출한 "
+            'E1). "(참고)" 행은 E1을 부르지 않은 응답에도 E1 위급을 더한 이전 방식입니다. '
+            '"LLM이 고른 비율"은 E1 호출 비율입니다.'
+        ),
+        "",
+    ]
+    for run, body in results.items():
+        cov, table = body["coverage"], body["table"]
         header = (
             "| 방식 | 다수결 (허용 과 포함) | 다수결 (정답만) | 응답별 (허용 과 포함) "
             "| LLM이 고른 비율 | 위급 놓침 / 과잉 (문장) |"
         )
-        lines += [f"## {run}", "", header, "|---|---|---|---|---|---|"]
+        lines += [
+            f"## {run}",
+            "",
+            (
+                f"채점 문장 {cov['scored']} / {cov['cases']}. "
+                f"문장별 응답 수: 모델 {_reps(cov['model_reps'])}; E1 {_reps(cov['e1_reps'])}."
+            ),
+        ]
+        if cov["missing"] or cov["short"]:
+            lines.append(
+                f"\n> **경고**: 응답이 없어 빠진 문장 {cov['missing']}개, 3회가 안 되는 문장 "
+                f"{cov['short']}개. 수집을 이어서 마친 뒤 다시 채점하세요."
+            )
+        lines += ["", header, "|---|---|---|---|---|---|"]
         for m in table:
             lines.append(
                 f"| {NAMES[m['id']]} | {m['majority']['allowed']:.1%} | {m['majority']['strict']:.1%} "
@@ -207,7 +270,11 @@ def main(argv: list[str] | None = None) -> int:
     results = {}
     for name, (folder, model, dmap) in runs.items():
         _, rows = _latest(folder)
-        results[name] = mix_table(cases, answers(rows, model, dmap), e1)
+        model_answers = answers(rows, model, dmap)
+        results[name] = {
+            "coverage": coverage(cases, model_answers, e1, REPS),
+            "table": mix_table(cases, model_answers, e1),
+        }
     md = render(results)
     if private:  # aggregates only: no sentence, id or per-case answer is written
         md = md.replace(
