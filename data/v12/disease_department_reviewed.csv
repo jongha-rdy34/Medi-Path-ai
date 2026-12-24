@@ -1,0 +1,513 @@
+disease,name_ko,kcd3,department_code,alt_department_codes,shares,patients,flag,caution,caution_reason,caution_condition,condition_symptoms,guidance,hide_name,review_status
+abdominal aortic aneurysm,복부 대동맥류,I71,07,01|04|24,07:46%|01:33%|04:15%,53019,,Y,aortic rupture,,,,,reviewed
+abdominal hernia,복벽 탈장,K43|K42,04,24,04:79%|11:7%|01:7%,18953,,Y,necrosis / peritonitis to sepsis,,,,,reviewed
+abscess of nose,코 농양,J34,13,,13:97%|08:1%|11:1%,1269404,,,,,,,,reviewed
+abscess of the pharynx,인두 농양,J39,13,11,13:66%|11:19%|01:9%,369680,,,,,,,,reviewed
+achalasia,식도 이완불능증,K22,01,,01:83%|13:5%|24:4%,20671,,,,,,,,reviewed
+acne,여드름,L70,14,,14:54%|15:9%|01:9%,50360,,,,,,,,reviewed
+actinic keratosis,광선 각화증,L57,14,,14:83%|15:6%|08:4%,26342,,,,,,,,reviewed
+acute bronchiolitis,급성 세기관지염,J21,11,13|01,11:40%|13:31%|01:21%,692260,,,,,,,,reviewed
+acute bronchitis,급성 기관지염,J20,01,13|11,01:32%|13:30%|11:29%,14452551,top_share_below_40,,,,,,,reviewed
+acute bronchospasm,급성 기관지 경련,J98,01,,01:78%|07:9%|23:5%,238000,,,,,,,,reviewed
+acute glaucoma,급성 녹내장,H40,12,,12:99%|01:0%|23:0%,1328531,,,,,,,,reviewed
+acute kidney injury,급성 신손상,N17,01,24,01:88%|24:6%|04:1%,53259,,Y,chronic renal failure,,,,,reviewed
+acute otitis media,급성 중이염,H66|H65,13,11,13:55%|11:41%|01:2%,1554335,,,,,,,,reviewed
+acute pancreatitis,급성 췌장염,K85,01,24,01:82%|24:9%|04:5%,43984,,Y,extreme pain,,,,,reviewed
+acute respiratory distress syndrome (ards),급성 호흡곤란 증후군,J80,01,24,01:76%|07:5%|24:5%,1601,,Y,acute respiratory failure,,,,,reviewed
+acute sinusitis,급성 부비동염,J01,13,11,13:70%|11:21%|01:6%,4007595,,,,,,,,reviewed
+acute stress reaction,급성 스트레스 반응,F43,03,,03:95%|01:2%|02:1%,232686,,,,,,,,reviewed
+adhesive capsulitis of the shoulder,오십견(유착성 관절낭염),M75,05,09,05:65%|09:16%|21:7%,2380730,,,,,,,,reviewed
+adjustment reaction,적응 장애,F43,03,,03:95%|01:2%|02:1%,232686,,,,,,,,reviewed
+alcohol abuse,알코올 남용,F10,03,,03:88%|24:7%|01:2%,61190,,,,,,,,reviewed
+alcohol intoxication,알코올 중독(급성),F10|T51,03,,03:86%|24:8%|01:2%,62305,,,,,,,,reviewed
+alcohol withdrawal,알코올 금단,F10,03,,03:88%|24:7%|01:2%,61190,,,,,,,,reviewed
+alcoholic liver disease,알코올성 간질환,K70,01,,01:89%|23:4%|24:3%,86295,,,,,,,,reviewed
+allergy,알레르기,T78|J30,13,11|01|24,13:47%|11:27%|01:19%,6695459,,Y,airway swelling,breathlessness or neck swelling,breathlessness,,,reviewed
+alopecia,탈모,L63|L64|L65,14,,14:81%|15:9%|01:3%,169085,,,,,,,,reviewed
+alzheimer disease,알츠하이머병,G30|F00,02,03,02:43%|03:17%|01:12%,833437,,,,,,,,reviewed
+anal fissure,치열,K60,04,,04:97%|11:1%|01:1%,132892,,,,,,,,reviewed
+anemia,빈혈,D64,01,,01:78%|23:8%|11:5%,153329,,,,,,,,reviewed
+anemia due to chronic kidney disease,만성 콩팥병 빈혈,D63|N18,01,,01:82%|04:9%|07:3%,463933,,,,,,,,reviewed
+angina,협심증,I20,01,24,01:94%|24:2%|07:2%,713629,,Y,heart attack,chest pain lasting 10 minutes or more: visit a hospital immediately,,,,reviewed
+ankylosing spondylitis,강직성 척추염,M45,01,,01:80%|05:8%|12:3%,65759,,,,,,,,reviewed
+anxiety,불안 장애,F41,03,,03:79%|01:11%|02:3%,782111,,,,,,,,reviewed
+aortic valve disease,대동맥판막 질환,I35,01,07,01:74%|07:23%|23:1%,55502,,,,,,,,reviewed
+aphthous ulcer,아프타 구내염,K12,13,49,13:45%|49:35%|11:9%,732557,,,,,,,,reviewed
+aplastic anemia,재생불량성 빈혈,D61,01,,01:82%|11:9%|24:3%,11460,,,,,,,,reviewed
+appendicitis,충수염(맹장염),K35|K37,04,01,04:74%|01:17%|24:5%,106340,,,,,,,,reviewed
+arrhythmia,부정맥,I49,01,,01:91%|11:3%|24:2%,173372,,,,,,,,reviewed
+arthritis of the hip,고관절 관절염,M16,05,,05:73%|09:7%|21:5%,82903,,,,,,,,reviewed
+asperger syndrome,아스퍼거 증후군,F84,03,,03:92%|11:4%|21:2%,42100,,,,,,,,reviewed
+asthma,천식,J45,01,11,01:58%|11:23%|13:12%,772158,,,,,,,,reviewed
+astigmatism,난시,H52,12,,12:99%|11:1%|23:0%,2597411,,,,,,,,reviewed
+atelectasis,무기폐,J98,01,24,01:78%|07:9%|23:5%,238000,,Y,acute respiratory failure,,,,,reviewed
+athlete's foot,무좀(족부 백선),B35,14,15,14:57%|15:19%|01:9%,1333745,,,,,,,,reviewed
+atonic bladder,무긴장성 방광,N31,15,,15:79%|01:9%|10:6%,581588,,,,,,,,reviewed
+atrial fibrillation,심방세동,I48,01,,01:95%|24:2%|23:1%,326833,,,,,,,,reviewed
+atrial flutter,심방조동,I48,01,,01:95%|24:2%|23:1%,326833,,,,,,,,reviewed
+atrophic skin condition,위축성 피부 질환,L90,14,08,14:42%|08:40%|04:8%,34066,,,,,,,,reviewed
+atrophic vaginitis,위축성 질염,N95,10,,10:89%|01:6%|23:2%,666406,,,,,,,,reviewed
+attention deficit hyperactivity disorder (adhd),주의력결핍 과잉행동장애(ADHD),F90,03,,03:98%|11:1%|02:0%,318036,,,,,,,,reviewed
+autism,자폐 스펙트럼 장애,F84,03,,03:92%|11:4%|21:2%,42100,,,,,,,,reviewed
+balanitis,귀두염,N48,15,11,15:74%|11:21%|01:1%,99557,,,,,,,,reviewed
+bell palsy,안면 신경마비(벨 마비),G51,02,06,02:53%|06:17%|13:8%,125938,,,,,,,,reviewed
+benign kidney cyst,단순 신장 낭종,N28,01,15,01:51%|15:44%|23:2%,89908,,,,,,,,reviewed
+benign paroxysmal positional vertical (bppv),양성 돌발성 두위 현훈(이석증),H81,13,02,13:60%|02:20%|01:11%,1211358,,,,,,,,reviewed
+benign prostatic hyperplasia (bph),전립선 비대증,N40,15,,15:88%|01:7%|23:2%,1581654,,,,,,,,reviewed
+benign vaginal discharge (leukorrhea),생리적 질 분비물(냉),N89,10,,10:95%|11:2%|24:1%,6241,,,,,,,,reviewed
+bipolar disorder,양극성 장애,F31,03,,03:94%|01:2%|02:1%,144414,,,,,,,,reviewed
+bladder cancer,방광암,C67,15,01|24,15:73%|01:17%|24:3%,67194,,Y,malignancy,,,,Y,reviewed
+bladder disorder,방광 질환,N32,15,,15:76%|01:11%|10:8%,89400,,,,,,,,reviewed
+bladder obstruction,방광 출구 폐색,N32,15,,15:76%|01:11%|10:8%,89400,,,,,,,,reviewed
+blepharitis,안검염,H01,12,,12:89%|14:4%|11:3%,627285,,,,,,,,reviewed
+bone cancer,골암,C40|C41,05,01|24,05:38%|01:16%|06:10%,7469,top_share_below_40,Y,malignancy,,,,Y,reviewed
+bone disorder,뼈 질환,M89,05,11,05:49%|11:21%|01:11%,12421,,,,,,,,reviewed
+brachial neuritis,상완 신경염,G54,02,05|06,02:40%|05:17%|06:15%,32971,top_share_below_40,,,,,,,reviewed
+brain cancer,뇌암,C71,06,01|24,06:45%|01:15%|21:8%,21146,,Y,malignancy,,,,Y,reviewed
+breast infection (mastitis),유선염,N61|O91,04,10,04:56%|10:36%|01:3%,21878,,,,,,,,reviewed
+broken tooth,치아 파절,S02|K03,49,,49:97%|08:1%|13:1%,3074545,,,,,,,,reviewed
+burn,화상,T30|T20|T21|T22|T23|T24|T25,04,14|24,04:33%|14:28%|24:10%,476142,top_share_below_40,Y,burn severity,looks second-degree or worse: go to the emergency room,,burn_severity,,reviewed
+bursitis,점액낭염,M70|M71,05,,05:75%|09:9%|06:6%,261573,,,,,,,,reviewed
+callus,굳은살·티눈,L84,14,,14:66%|15:12%|05:10%,216317,,,,,,,,reviewed
+carbon monoxide poisoning,일산화탄소 중독,T58,24,,24:72%|01:10%|02:6%,4206,,,,,,,,reviewed
+cardiac arrest,심정지,I46,24,01,24:70%|01:25%|04:1%,25423,,,,,,,,reviewed
+cardiomyopathy,심근병증,I42,01,,01:93%|11:2%|07:1%,62749,,,,,,,,reviewed
+carpal tunnel syndrome,손목터널 증후군,G56,05,02,05:48%|02:16%|21:11%,225445,,,,,,,,reviewed
+cataract,백내장,H25|H26,12,,12:99%|01:0%|23:0%,1653101,,,,,,,,reviewed
+celiac disease,셀리악병,K90,23,01,23:48%|01:34%|11:8%,1945,,,,,,,,reviewed
+cellulitis or abscess of mouth,구강 봉와직염·농양,K12,13,49,13:45%|49:35%|11:9%,732557,,,,,,,,reviewed
+central retinal artery or vein occlusion,망막 동맥·정맥 폐쇄,H34,12,,12:96%|02:2%|01:1%,97715,,,,,,,,reviewed
+cerebral edema,뇌부종,G93,02,06|01,02:28%|06:21%|01:16%,36243,top_share_below_40,,,,,,,reviewed
+cerebral palsy,뇌성마비,G80,21,05,21:62%|05:22%|11:5%,12698,,,,,,,,reviewed
+cervical cancer,자궁경부암,C53,10,24,10:70%|01:12%|04:3%,32528,,Y,malignancy,,,,Y,reviewed
+cervicitis,자궁경부염,N72,10,,10:98%|01:1%|05:0%,856344,,,,,,,,reviewed
+chalazion,콩다래끼(산립종),H00,12,,12:95%|11:3%|01:1%,1505890,,,,,,,,reviewed
+chickenpox,수두,B01,11,,11:68%|14:15%|01:9%,28218,,,,,,,,reviewed
+chlamydia,클라미디아 감염,A56,10,15,10:54%|15:45%|01:1%,19496,,,,,,,,reviewed
+cholecystitis,담낭염,K81,04,01,04:53%|01:36%|24:8%,66953,,,,,,,,reviewed
+choledocholithiasis,총담관 결석,K80,01,04,01:55%|04:39%|24:3%,318285,,,,,,,,reviewed
+chondromalacia of the patella,슬개골 연골연화증,M22,05,,05:86%|09:7%|21:4%,83833,,,,,,,,reviewed
+chorioretinitis,맥락망막염,H30,12,,12:98%|01:1%|14:0%,10262,,,,,,,,reviewed
+chronic back pain,만성 요통,M54,05,09|06,05:39%|09:21%|06:16%,5158828,top_share_below_40,,,,,,,reviewed
+chronic constipation,만성 변비,K59,01,,01:68%|11:14%|04:6%,1605961,,,,,,,,reviewed
+chronic glaucoma,만성 녹내장,H40,12,,12:99%|01:0%|23:0%,1328531,,,,,,,,reviewed
+chronic knee pain,만성 무릎 통증,M25|M17,05,,05:64%|09:12%|06:7%,4716236,,,,,,,,reviewed
+chronic obstructive pulmonary disease (copd),만성 폐쇄성 폐질환(COPD),J44,01,,01:92%|23:2%|24:1%,189717,,,,,,,,reviewed
+chronic otitis media,만성 중이염,H66,11,13,11:53%|13:43%|01:2%,1059478,,,,,,,,reviewed
+chronic pain disorder,만성 통증 장애,R52|F45,01,03,01:31%|03:17%|05:12%,303452,top_share_below_40,,,,,,,reviewed
+chronic pancreatitis,만성 췌장염,K86,01,,01:92%|04:4%|23:1%,172170,,,,,,,,reviewed
+chronic rheumatic fever,만성 류마티스열(류마티스 심질환),I09|I05,01,07,01:67%|07:30%|11:1%,14922,,,,,,,,reviewed
+chronic sinusitis,만성 부비동염,J32,13,,13:85%|11:9%|01:4%,2134682,,,,,,,,reviewed
+cirrhosis,간경변,K74,01,,01:93%|04:3%|24:2%,109319,,,,,,,,reviewed
+coagulation (bleeding) disorder,혈액 응고 장애,D68,01,,01:70%|11:9%|02:7%,9641,,,,,,,,reviewed
+cold sore,입술 헤르페스,B00,14,01,14:30%|01:17%|11:13%,647339,top_share_below_40,,,,,,,reviewed
+colonic polyp,대장 용종,K63|D12,01,,01:86%|04:9%|23:4%,1921171,,,,,,,,reviewed
+common cold,감기,J00,01,11|13,01:42%|11:24%|13:22%,3292416,,,,,,,,reviewed
+complex regional pain syndrome,복합부위 통증 증후군,G90|M89,02,,02:38%|05:12%|01:11%,62743,top_share_below_40,,,,,,,reviewed
+concussion,뇌진탕,S06,06,24,06:51%|24:30%|05:5%,298738,,,,,,,,reviewed
+conduct disorder,품행 장애,F91,03,,03:93%|11:2%|01:1%,4145,,,,,,,,reviewed
+conductive hearing loss,전음성 난청,H90,13,,13:99%|12:0%|02:0%,543081,,,,,,,,reviewed
+conjunctivitis,결막염,H10,12,,12:88%|11:7%|13:3%,4103038,,,,,,,,reviewed
+conjunctivitis due to allergy,알레르기성 결막염,H10,12,,12:88%|11:7%|13:3%,4103038,,,,,,,,reviewed
+conjunctivitis due to bacteria,세균성 결막염,H10,12,,12:88%|11:7%|13:3%,4103038,,,,,,,,reviewed
+conjunctivitis due to virus,바이러스성 결막염,B30,12,,12:91%|11:6%|13:2%,150493,,,,,,,,reviewed
+contact dermatitis,접촉 피부염,L23|L24|L25,14,,14:66%|15:15%|11:6%,4346052,,,,,,,,reviewed
+cornea infection,각막염(감염),H16,12,,12:98%|11:1%|13:1%,1326490,,,,,,,,reviewed
+corneal abrasion,각막 찰과상,S05,12,,12:92%|24:3%|05:2%,132594,,,,,,,,reviewed
+corneal disorder,각막 질환,H18,12,,12:98%|13:1%|24:0%,64458,,,,,,,,reviewed
+coronary atherosclerosis,관상동맥 경화증,I25,01,,01:94%|07:2%|23:2%,300888,,,,,,,,reviewed
+cranial nerve palsy,뇌신경 마비,G52|H49,12,02,12:44%|02:33%|06:8%,31579,,,,,,,,reviewed
+crohn disease,크론병,K50,01,,01:70%|11:11%|04:10%,40249,,,,,,,,reviewed
+croup,크루프,J05,11,13,11:69%|13:20%|24:7%,76544,,,,,,,,reviewed
+crushing injury,압궤 손상,T14|S47|S67|S77|S87|S97,14,05,14:24%|05:22%|24:15%,464193,top_share_below_40,,,,,,,reviewed
+cystitis,방광염,N30,10,15|01,10:36%|15:32%|01:20%,1490752,top_share_below_40,,,,,,,reviewed
+de quervain disease,드퀘르벵 건초염,M65,05,,05:79%|09:8%|06:5%,1754007,,,,,,,,reviewed
+deep vein thrombosis (dvt),심부정맥 혈전증,I80,04,01|07,04:35%|01:29%|07:16%,32392,top_share_below_40,,,,,,,reviewed
+degenerative disc disease,퇴행성 추간판 질환,M51,05,06,05:40%|06:37%|09:11%,1896678,,,,,,,,reviewed
+delirium,섬망,F05,03,02,03:44%|02:37%|01:7%,11267,,,,,,,,reviewed
+dementia,치매,F03|F01,02,01,02:47%|01:16%|03:14%,87032,,,,,,,,reviewed
+dental caries,충치(치아 우식증),K02,49,,49:100%|11:0%|01:0%,6254126,,,,,,,,reviewed
+depression,우울증,F32|F33,03,,03:94%|01:2%|02:2%,1100634,,,,,,,,reviewed
+dermatitis due to sun exposure,햇빛 피부염,L55|L56,14,,14:74%|11:11%|15:4%,25715,,,,,,,,reviewed
+developmental disability,발달 장애,F88|F89,03,11,03:58%|11:27%|21:9%,1098,,,,,,,,reviewed
+deviated nasal septum,비중격 만곡증,J34,13,,13:97%|08:1%|11:1%,1269404,,,,,,,,reviewed
+diabetic ketoacidosis,당뇨병성 케톤산증,E10|E11,01,,01:89%|23:5%|04:1%,3515078,,,,,,,,reviewed
+diabetic peripheral neuropathy,당뇨병성 말초신경병증,E11|G63,01,,01:89%|23:5%|04:1%,3504428,,,,,,,,reviewed
+diabetic retinopathy,당뇨병성 망막병증,H36|E11,01,,01:79%|12:12%|23:5%,3931935,,,,,,,,reviewed
+diaper rash,기저귀 피부염,L22,11,,11:85%|10:7%|23:2%,14238,,,,,,,,reviewed
+dislocation of the elbow,팔꿈치 탈구,S53,05,,05:70%|09:11%|21:6%,291516,,,,,,,,reviewed
+dislocation of the shoulder,어깨 탈구,S43,05,,05:68%|09:12%|21:6%,582361,,,,,,,,reviewed
+dissociative disorder,해리 장애,F44,03,,03:72%|02:9%|13:7%,1504,,,,,,,,reviewed
+diverticulitis,게실염,K57,01,04,01:60%|04:30%|24:7%,71674,,,,,,,,reviewed
+diverticulosis,게실증,K57,01,04,01:60%|04:30%|24:7%,71674,,,,,,,,reviewed
+down syndrome,다운 증후군,Q90,11,21,11:44%|21:19%|12:12%,3815,,,,,,,,reviewed
+drug abuse,약물 남용,F19,03,24,03:44%|24:40%|01:8%,2934,,,,,,,,reviewed
+drug abuse (barbiturates),약물 남용(진정제),F13,24,03|01,24:51%|03:24%|01:16%,2218,,,,,,,,reviewed
+drug abuse (cocaine),약물 남용(코카인),F14,03,,03:82%|04:5%|10:5%,22,few_patients,,,,,,,reviewed
+drug abuse (methamphetamine),약물 남용(메스암페타민),F15,03,,03:87%|24:9%|01:2%,762,,,,,,,,reviewed
+drug abuse (opioids),약물 남용(아편계),F11,03,,03:75%|24:9%|06:6%,260,,,,,,,,reviewed
+drug poisoning due to medication,약물 중독,T50,24,,24:73%|01:11%|11:9%,7289,,,,,,,,reviewed
+drug reaction,약물 부작용,T88|L27,14,01,14:45%|01:31%|24:7%,52177,,,,,,,,reviewed
+drug withdrawal,약물 금단,F19,03,24,03:44%|24:40%|01:8%,2934,,,,,,,,reviewed
+dry eye of unknown cause,안구 건조증,H04,12,,12:97%|01:1%|23:1%,2551766,,,,,,,,reviewed
+dyshidrosis,한포진,L30,14,11,14:60%|11:15%|15:9%,1262428,,,,,,,,reviewed
+dysthymic disorder,지속성 우울 장애,F34,03,,03:96%|01:1%|02:1%,83456,,,,,,,,reviewed
+ear drum damage,고막 손상,H72|S09,13,24,13:42%|24:19%|08:14%,55921,,,,,,,,reviewed
+ear wax impaction,귀지 막힘,H61,13,,13:96%|11:4%|23:0%,782200,,,,,,,,reviewed
+eating disorder,섭식 장애,F50,03,01,03:51%|01:22%|23:7%,9697,,,,,,,,reviewed
+ectopic pregnancy,자궁외 임신,O00,10,,10:96%|24:3%|01:1%,8894,,,,,,,,reviewed
+eczema,습진,L20|L30,14,11,14:57%|11:20%|15:7%,2072199,,,,,,,,reviewed
+encephalitis,뇌염,G04,02,24,02:59%|11:12%|21:11%,5654,,Y,brain damage,,,,,reviewed
+endocarditis,심내막염,I33,01,07|24,01:47%|07:45%|11:2%,3318,,Y,heart attack,,,,,reviewed
+endometrial cancer,자궁내막암,C54,10,24,10:73%|01:12%|04:3%,36174,,Y,malignancy,,,,Y,reviewed
+endometriosis,자궁내막증,N80,10,,10:97%|01:1%|04:1%,208986,,,,,,,,reviewed
+endophthalmitis,안내염,H44,12,,12:96%|01:1%|24:1%,24013,,,,,,,,reviewed
+envenomation from spider or animal bite,독거미·동물 교상 중독,T63,24,14|04,24:45%|14:16%|04:16%,50399,,,,,,,,reviewed
+epididymitis,부고환염,N45,15,,15:95%|24:1%|01:1%,63206,,,,,,,,reviewed
+epilepsy,뇌전증,G40,02,11|24,02:62%|11:22%|06:5%,161019,,Y,seizure,,,seizure_first_aid,,reviewed
+erectile dysfunction,발기 부전,N48|F52,15,11,15:74%|11:20%|01:1%,103346,,,,,,,,reviewed
+esophagitis,식도염,K20,01,,01:88%|23:4%|13:3%,42198,,,,,,,,reviewed
+essential tremor,본태성 떨림,G25,02,,02:70%|06:11%|01:7%,139303,,,,,,,,reviewed
+eustachian tube dysfunction (ear disorder),이관 기능 장애,H68|H69,13,,13:98%|11:1%|01:0%,257395,,,,,,,,reviewed
+extrapyramidal effect of drugs,약물 유발 추체외로 증상,G21|G24,02,,02:57%|12:13%|06:12%,50777,,,,,,,,reviewed
+eye alignment disorder,사시,H50,12,,12:98%|11:1%|09:1%,171762,,,,,,,,reviewed
+female genitalia infection,여성 생식기 감염,N76|N77,10,,10:97%|01:1%|11:1%,1005439,,,,,,,,reviewed
+fibroadenoma,섬유선종,D24,04,,04:88%|10:7%|01:4%,380442,,,,,,,,reviewed
+fibromyalgia,섬유근육통,M79,01,05,01:33%|05:23%|13:9%,2309297,top_share_below_40,,,,,,,reviewed
+flu,독감(인플루엔자),J10|J11,11,13|01,11:37%|13:28%|01:25%,3513347,top_share_below_40,,,,,,,reviewed
+fluid overload,체액 과다,E87,01,,01:69%|24:9%|11:7%,65138,,,,,,,,reviewed
+food allergy,음식 알레르기,T78,24,01|11,24:36%|01:24%|11:19%,171703,top_share_below_40,,,,,,,reviewed
+foreign body in the eye,눈 이물,T15,12,,12:98%|24:1%|13:0%,377589,,,,,,,,reviewed
+foreign body in the gastrointestinal tract,위장관 이물,T18,24,01|11,24:26%|01:23%|11:20%,22913,top_share_below_40,,,,,,,reviewed
+foreign body in the throat,목 이물,T17,13,,13:86%|24:7%|11:4%,117373,,,,,,,,reviewed
+fracture of the ankle,발목 골절,S82,05,,05:86%|24:5%|21:3%,288176,,,,,,,,reviewed
+fracture of the arm,팔 골절,S42|S52,05,,05:84%|24:8%|21:2%,454930,,,,,,,,reviewed
+fracture of the facial bones,안면골 골절,S02,04,05,49:90%|08:3%|13:2%,893558,,,,,,,,reviewed
+fracture of the hand,손 골절,S62,05,,05:85%|24:5%|21:2%,393338,,,,,,,,reviewed
+fracture of the jaw,턱 골절,S02,04,05,49:90%|08:3%|13:2%,893558,,,,,,,,reviewed
+fracture of the leg,다리 골절,S72|S82,05,,05:82%|21:5%|24:5%,432572,,,,,,,,reviewed
+fracture of the neck,목뼈 골절,S12,06,05,06:48%|05:30%|24:7%,5388,,,,,,,,reviewed
+fracture of the patella,슬개골 골절,S82,05,,05:86%|24:5%|21:3%,288176,,,,,,,,reviewed
+fracture of the pelvis,골반 골절,S32,05,06,05:50%|06:37%|09:3%,271734,,,,,,,,reviewed
+fracture of the rib,갈비뼈 골절,S22,05,06,05:58%|06:15%|04:8%,473495,,,,,,,,reviewed
+fracture of the shoulder,어깨 골절,S42,05,,05:83%|24:8%|21:2%,148988,,,,,,,,reviewed
+fracture of the vertebra,척추 골절,S22|S32,05,06,05:55%|06:23%|04:6%,745229,,,,,,,,reviewed
+fungal infection of the hair,두부 백선,B35,14,15,14:57%|15:19%|01:9%,1333745,,,,,,,,reviewed
+fungal infection of the skin,피부 진균 감염,B35|B36,14,15,14:57%|15:18%|01:9%,1393442,,,,,,,,reviewed
+gallstone,담석증,K80,01,04,01:55%|04:39%|24:3%,318285,,,,,,,,reviewed
+ganglion cyst,결절종,M67,05,,05:82%|09:4%|04:4%,231883,,,,,,,,reviewed
+gastritis,위염,K29,01,,01:72%|13:7%|11:6%,4158766,,,,,,,,reviewed
+gastroduodenal ulcer,위·십이지장 궤양,K25|K26|K27,01,,01:85%|23:7%|11:3%,720811,,,,,,,,reviewed
+gastroesophageal reflux disease (gerd),위식도역류질환,K21,01,,01:78%|13:11%|23:4%,4110462,,,,,,,,reviewed
+gastrointestinal hemorrhage,위장관 출혈,K92,01,24,01:73%|24:17%|04:4%,177327,,,,,,,,reviewed
+gastroparesis,위 마비,K31,01,,01:85%|23:8%|11:2%,184520,,,,,,,,reviewed
+genital herpes,생식기 헤르페스,A60,10,15,10:49%|15:36%|14:7%,129777,,,,,,,,reviewed
+glaucoma,녹내장,H40,12,,12:99%|01:0%|23:0%,1328531,,,,,,,,reviewed
+gonorrhea,임질,A54,15,10,15:72%|10:24%|01:2%,5411,,,,,,,,reviewed
+gout,통풍,M10,01,05,01:42%|05:42%|23:3%,548896,,,,,,,,reviewed
+graves disease,그레이브스병,E05,01,,01:85%|04:7%|23:3%,259471,,,,,,,,reviewed
+gum disease,잇몸 질환(치주 질환),K05,49,,49:100%|01:0%|13:0%,20887675,,,,,,,,reviewed
+gynecomastia,여성형 유방,N62,04,,04:65%|08:14%|11:9%,25397,,,,,,,,reviewed
+head and neck cancer,두경부암,C10|C32|C76,13,01|24,13:59%|01:22%|05:3%,16081,,Y,malignancy,,,,Y,reviewed
+head injury,머리 손상,S09|S06|S00,06,24|05,06:28%|24:22%|05:16%,669705,top_share_below_40,,,,,,,reviewed
+headache after lumbar puncture,요추 천자 후 두통,G97,02,06|09,02:39%|06:21%|09:18%,580,top_share_below_40,,,,,,,reviewed
+heart attack,심근경색,I21,24,01,01:91%|21:3%|07:3%,153765,,Y,heart attack,,,,,reviewed
+heart block,방실 차단,I44,01,,01:94%|24:2%|23:1%,28547,,,,,,,,reviewed
+heart failure,심부전,I50,01,24,01:92%|24:3%|23:2%,192311,,Y,,,,,,reviewed
+heat exhaustion,열탈진,T67,01,24,01:57%|24:15%|23:9%,20008,,,,,,,,reviewed
+hemangioma,혈관종,D18,01,14,01:51%|14:16%|04:6%,96039,,,,,,,,reviewed
+hemiplegia,편마비,G81,21,24,21:50%|23:9%|02:9%,56476,,Y,brain damage,with another brain damage symptom,,,,reviewed
+hemorrhoids,치핵(치질),K64,04,,04:92%|01:6%|23:1%,590138,,,,,,,,reviewed
+hepatitis due to a toxin,독성 간염,K71,01,,01:88%|23:6%|04:2%,33894,,,,,,,,reviewed
+herniated disk,추간판 탈출증(디스크),M51|M50,05,06,05:43%|06:35%|09:11%,2855858,,,,,,,,reviewed
+herpangina,헤르판지나,B08,11,,11:87%|14:6%|13:2%,365176,,,,,,,,reviewed
+hiatal hernia,열공 탈장,K44,01,04,01:58%|04:24%|07:11%,3679,,,,,,,,reviewed
+hidradenitis suppurativa,화농성 한선염,L73,14,,14:87%|15:8%|04:3%,201030,,,,,,,,reviewed
+hydrocele of the testicle,음낭 수종,N43,15,,15:81%|11:8%|04:8%,16430,,,,,,,,reviewed
+hydrocephalus,수두증,G91,06,02,06:52%|02:30%|21:7%,16641,,,,,,,,reviewed
+hydronephrosis,수신증,N13,15,01,15:64%|01:17%|11:10%,44785,,,,,,,,reviewed
+hyperemesis gravidarum,임신 오조(심한 입덧),O21,10,,10:95%|01:2%|11:1%,30520,,,,,,,,reviewed
+hyperkalemia,고칼륨혈증,E87,01,,01:69%|24:9%|11:7%,65138,,,,,,,,reviewed
+hyperopia,원시,H52,12,,12:99%|11:1%|23:0%,2597411,,,,,,,,reviewed
+hypertension of pregnancy,임신성 고혈압,O13|O16,10,01,10:62%|01:36%|23:1%,6575,,,,,,,,reviewed
+hypertensive heart disease,고혈압성 심장병,I11,01,,01:92%|23:5%|04:1%,280709,,,,,,,,reviewed
+hypoglycemia,저혈당,E16,01,24,01:39%|24:39%|11:14%,20041,top_share_below_40,,,,,,,reviewed
+hypokalemia,저칼륨혈증,E87,01,,01:69%|24:9%|11:7%,65138,,,,,,,,reviewed
+hyponatremia,저나트륨혈증,E87,01,,01:69%|24:9%|11:7%,65138,,,,,,,,reviewed
+hypothyroidism,갑상선 기능저하증,E03,01,,01:82%|04:7%|23:4%,633021,,,,,,,,reviewed
+hypovolemia,저혈량,E86,01,11,01:40%|11:35%|23:8%,119144,top_share_below_40,,,,,,,reviewed
+idiopathic absence of menstruation,무월경,N91,10,,10:98%|01:1%|11:0%,438863,,,,,,,,reviewed
+idiopathic excessive menstruation,월경 과다,N92,10,,10:98%|01:1%|15:0%,384844,,,,,,,,reviewed
+idiopathic irregular menstrual cycle,불규칙 월경,N92,10,,10:98%|01:1%|15:0%,384844,,,,,,,,reviewed
+idiopathic nonmenstrual bleeding,비정상 자궁 출혈,N93,10,,10:98%|24:1%|01:1%,591052,,,,,,,,reviewed
+idiopathic painful menstruation,월경통,N94,10,,10:77%|01:11%|11:5%,287338,,,,,,,,reviewed
+ileus,장폐색(장마비),K56,01,04|24,01:37%|04:33%|24:19%,61659,top_share_below_40,,,,,,,reviewed
+impetigo,농가진,L01,11,14,11:52%|14:23%|13:9%,218168,,,,,,,,reviewed
+impulse control disorder,충동 조절 장애,F63,03,,03:94%|14:4%|11:0%,10066,,,,,,,,reviewed
+indigestion,소화불량,K30,01,,01:66%|11:12%|23:6%,588662,,,,,,,,reviewed
+induced abortion,인공 임신중절,O04,10,,10:99%|24:1%|01:0%,700,,,,,,,,reviewed
+infectious gastroenteritis,감염성 위장염,A09|A08,01,11,01:50%|11:34%|24:7%,4611844,,,,,,,,reviewed
+ingrown toe nail,내성 발톱,L60,05,14,05:41%|14:38%|04:9%,215640,,,,,,,,reviewed
+inguinal hernia,서혜부 탈장,K40,04,,04:80%|15:7%|01:5%,65559,,,,,,,,reviewed
+injury of the ankle,발목 손상,S93|S90,05,,05:78%|09:6%|21:5%,2343889,,,,,,,,reviewed
+injury to internal organ,내부 장기 손상,S36|S27,04,07,04:43%|07:34%|24:9%,6722,,,,,,,,reviewed
+injury to the arm,팔 손상,S40|S41|S50|S51,05,,05:66%|24:12%|04:6%,271258,,,,,,,,reviewed
+injury to the face,얼굴 손상,S00|S01,05,24|08,05:21%|24:18%|08:17%,840404,top_share_below_40,,,,,,,reviewed
+injury to the hand,손 손상,S60|S61|S63,05,,05:71%|24:8%|09:5%,2577746,,,,,,,,reviewed
+injury to the knee,무릎 손상,S83|S80,05,,05:76%|09:7%|21:5%,1252439,,,,,,,,reviewed
+injury to the leg,다리 손상,S70|S80|S81,05,,05:71%|24:8%|04:5%,619731,,,,,,,,reviewed
+injury to the shoulder,어깨 손상,S43|S40,05,,05:68%|09:11%|21:6%,648940,,,,,,,,reviewed
+injury to the trunk,몸통 손상,S20|S30,05,,05:64%|04:9%|24:8%,286934,,,,,,,,reviewed
+insect bite,벌레 물림,T63|T14,14,24|05,14:25%|24:19%|05:16%,473079,top_share_below_40,,,,,,,reviewed
+interstitial lung disease,간질성 폐질환,J84,01,,01:93%|07:2%|24:1%,60667,,,,,,,,reviewed
+intertrigo (skin condition),간찰진,L30,14,11,14:60%|11:15%|15:9%,1262428,,,,,,,,reviewed
+intestinal disease,장 질환,K63,01,,01:87%|04:7%|23:4%,1401744,,,,,,,,reviewed
+intestinal malabsorption,장 흡수 장애,K90,23,01,23:48%|01:34%|11:8%,1945,,,,,,,,reviewed
+intestinal obstruction,장폐색,K56,01,04|24,01:37%|04:33%|24:19%,61659,top_share_below_40,,,,,,,reviewed
+intracerebral hemorrhage,뇌내출혈,I61,06,21|24,06:51%|21:23%|02:11%,73140,,Y,brain infarction,,,,,reviewed
+intracranial hemorrhage,두개내 출혈,I62|S06,06,24,06:51%|24:29%|05:5%,310740,,,,,,,,reviewed
+iridocyclitis,홍채섬모체염,H20,12,,12:97%|01:2%|11:0%,81532,,,,,,,,reviewed
+iron deficiency anemia,철결핍성 빈혈,D50,01,,01:70%|11:12%|10:7%,289212,,,,,,,,reviewed
+irritable bowel syndrome,과민성 장증후군,K58,01,,01:86%|04:7%|23:4%,1130473,,,,,,,,reviewed
+ischemia of the bowel,허혈성 장질환,K55,01,04|24,01:69%|04:23%|24:4%,14256,,Y,necrosis,,,,,reviewed
+ischemic heart disease,허혈성 심장질환,I25,01,24,01:94%|07:2%|23:2%,300888,,Y,heart attack,,,,,reviewed
+itching of unknown cause,원인 불명 가려움증,L29,14,10,14:27%|10:19%|01:12%,294955,top_share_below_40,,,,,,,reviewed
+jaw disorder,턱 질환,K10,49,,49:96%|13:1%|01:1%,52738,,,,,,,,reviewed
+joint effusion,관절 삼출,M25,05,,05:57%|09:13%|01:10%,1376037,,,,,,,,reviewed
+kidney cancer,신장암,C64,15,01|24,15:71%|01:20%|04:2%,61438,,Y,malignancy,,,,Y,reviewed
+kidney failure,신부전,N18|N19,01,,01:82%|04:8%|07:2%,487730,,,,,,,,reviewed
+kidney stone,요로 결석,N20,15,24,15:72%|24:18%|01:7%,372597,,,,,,,,reviewed
+knee ligament or meniscus tear,무릎 인대·반월상연골 파열,S83|M23,05,,05:80%|09:7%|21:5%,1167769,,,,,,,,reviewed
+labyrinthitis,미로염,H83,13,,13:84%|02:8%|01:5%,11679,,,,,,,,reviewed
+lactose intolerance,유당 불내증,E73,11,,11:87%|10:5%|01:4%,1890,,,,,,,,reviewed
+laryngitis,후두염,J04|J37,13,,13:77%|01:13%|11:6%,2939405,,,,,,,,reviewed
+lateral epicondylitis (tennis elbow),외측 상과염(테니스 엘보),M77,05,,05:70%|09:13%|06:7%,1430352,,,,,,,,reviewed
+lewy body dementia,루이소체 치매,G31,01,,01:48%|02:12%|23:9%,163165,,,,,,,,reviewed
+lipoma,지방종,D17,04,05,04:37%|05:21%|15:11%,152727,top_share_below_40,,,,,,,reviewed
+liver disease,간질환,K76,01,,01:90%|23:4%|04:2%,636736,,,,,,,,reviewed
+lumbago,요통,M54,05,09|06,05:39%|09:21%|06:16%,5158828,top_share_below_40,,,,,,,reviewed
+lung cancer,폐암,C34,01,07|24,01:50%|07:30%|23:5%,205738,,Y,malignancy,,,,Y,reviewed
+lyme disease,라임병,A69,13,01|11,13:47%|01:20%|11:16%,13854,,,,,,,,reviewed
+lymphadenitis,림프절염,I88|L04,13,,13:67%|01:14%|11:10%,519000,,,,,,,,reviewed
+lymphedema,림프부종,I89,01,21|05,01:28%|21:18%|05:15%,36419,top_share_below_40,,,,,,,reviewed
+lymphoma,림프종,C83|C85|C81,01,24,01:67%|04:7%|13:6%,43063,,Y,malignancy,,,,Y,reviewed
+macular degeneration,황반변성,H35,12,,12:100%|01:0%|11:0%,1625679,,,,,,,,reviewed
+male genitalia infection,남성 생식기 감염,N49,15,,15:80%|10:13%|04:3%,10848,,,,,,,,reviewed
+malignant hypertension,악성 고혈압,I10,01,,01:83%|23:7%|04:2%,6112091,,,,,,,,reviewed
+marijuana abuse,대마 남용,F12,03,,03:98%|11:1%|01:0%,255,,,,,,,,reviewed
+mastoiditis,유양돌기염,H70,13,,13:81%|11:6%|01:4%,2166,,,,,,,,reviewed
+melanoma,흑색종,C43,01,14|24,01:33%|14:23%|08:12%,8509,top_share_below_40,Y,malignancy,,,,Y,reviewed
+meniere disease,메니에르병,H81,13,02,13:60%|02:20%|01:11%,1211358,,,,,,,,reviewed
+meningitis,수막염,G03|G00|A87,02,11,02:45%|11:28%|01:13%,6353,,,,,,,,reviewed
+menopause,폐경기 증상,N95,10,,10:89%|01:6%|23:2%,666406,,,,,,,,reviewed
+migraine,편두통,G43,02,01,02:44%|01:29%|06:8%,515332,,,,,,,,reviewed
+missed abortion,계류 유산,O02,10,,10:100%|24:0%|01:0%,41766,,,,,,,,reviewed
+mitral valve disease,승모판막 질환,I34,01,07,01:66%|07:27%|11:5%,24472,,,,,,,,reviewed
+mittelschmerz,배란통,N94,10,,10:77%|01:11%|11:5%,287338,,,,,,,,reviewed
+molluscum contagiosum,물사마귀(전염성 연속종),B08,11,,11:87%|14:6%|13:2%,365176,,,,,,,,reviewed
+mononeuritis,단신경염,G58,09,05|02,09:27%|05:19%|02:16%,37818,top_share_below_40,,,,,,,reviewed
+mononucleosis,전염성 단핵구증,B27,11,01|13,11:47%|01:25%|13:20%,2826,,,,,,,,reviewed
+mucositis,점막염,K12,13,49,13:45%|49:35%|11:9%,732557,,,,,,,,reviewed
+multiple sclerosis,다발성 경화증,G35,02,,02:74%|01:7%|12:5%,3560,,,,,,,,reviewed
+muscle spasm,근육 경련,M62,05,01,05:42%|01:16%|09:14%,326696,,,,,,,,reviewed
+myasthenia gravis,중증 근무력증,G70,02,24,02:76%|01:7%|12:6%,13272,,Y,respiratory failure,,,,,reviewed
+myopia,근시,H52,12,,12:99%|11:1%|23:0%,2597411,,,,,,,,reviewed
+myositis,근염,M60,05,01,05:46%|01:16%|23:7%,49892,,,,,,,,reviewed
+narcolepsy,기면증,G47,01,13|02,01:38%|13:20%|02:17%,747234,top_share_below_40,,,,,,,reviewed
+nasal polyp,비용종,J33,13,,13:96%|08:2%|01:1%,74392,,,,,,,,reviewed
+nerve impingement near the shoulder,어깨 신경 압박,M75|G54,05,09,05:65%|09:16%|21:7%,2413701,,,,,,,,reviewed
+neuralgia,신경통,M79,01,05,01:33%|05:23%|13:9%,2309297,top_share_below_40,,,,,,,reviewed
+neurosis,신경증,F48,01,03,01:42%|03:24%|23:6%,56123,,,,,,,,reviewed
+noninfectious gastroenteritis,비감염성 위장염,K52,01,,01:72%|11:11%|23:7%,794544,,,,,,,,reviewed
+nose disorder,코 질환,J34,13,,13:97%|08:1%|11:1%,1269404,,,,,,,,reviewed
+obsessive compulsive disorder (ocd),강박 장애,F42,03,,03:99%|01:0%|02:0%,44148,,,,,,,,reviewed
+obstructive sleep apnea (osa),폐쇄성 수면무호흡,G47,01,13|02,01:38%|13:20%|02:17%,747234,top_share_below_40,,,,,,,reviewed
+onychomycosis,손발톱 무좀,B35,14,15,14:57%|15:19%|01:9%,1333745,,,,,,,,reviewed
+open wound of the foot,발 열린 상처,S91,05,,05:64%|24:12%|04:9%,176623,,,,,,,,reviewed
+open wound of the mouth,입 열린 상처,S01,08,24|05,08:24%|24:20%|05:18%,508222,top_share_below_40,,,,,,,reviewed
+oppositional disorder,적대적 반항 장애,F91,03,,03:93%|11:2%|01:1%,4145,,,,,,,,reviewed
+oral mucosal lesion,구강 점막 병변,K13,14,13|49,14:41%|13:25%|49:21%,63411,,,,,,,,reviewed
+oral thrush (yeast infection),구강 칸디다증,B37,10,,10:87%|11:5%|01:2%,576207,,,,,,,,reviewed
+orbital cellulitis,안와 봉와직염,H05,12,,12:74%|11:8%|01:5%,15050,,,,,,,,reviewed
+orthostatic hypotension,기립성 저혈압,I95,01,02,01:44%|02:28%|24:9%,41961,,,,,,,,reviewed
+osteoarthritis,골관절염,M17|M19|M15,05,,05:65%|09:10%|01:8%,4624624,,,,,,,,reviewed
+osteochondroma,골연골종,D16,05,49,05:50%|49:28%|06:9%,29278,,,,,,,,reviewed
+osteochondrosis,골연골증,M92|M93,05,,05:90%|21:4%|09:3%,40853,,,,,,,,reviewed
+osteomyelitis,골수염,M86,05,,05:70%|01:9%|49:7%,14722,,,,,,,,reviewed
+osteoporosis,골다공증,M81|M80,01,05,01:45%|05:33%|06:7%,1164547,,,,,,,,reviewed
+otitis externa (swimmer's ear),외이도염,H60,13,,13:94%|11:3%|01:1%,1516350,,,,,,,,reviewed
+otitis media,중이염,H66|H65,13,11,13:55%|11:41%|01:2%,1554335,,,,,,,,reviewed
+ovarian cyst,난소 낭종,N83,10,,10:93%|24:3%|01:2%,127191,,,,,,,,reviewed
+ovarian torsion,난소 염전,N83,10,,10:93%|24:3%|01:2%,127191,,,,,,,,reviewed
+overflow incontinence,일류성 요실금,N39,01,15|11,01:30%|15:28%|11:17%,386231,top_share_below_40,,,,,,,reviewed
+pain after an operation,수술 후 통증,T81|G89,04,05,04:29%|05:18%|10:10%,28444,top_share_below_40,,,,,,,reviewed
+pain disorder affecting the neck,목 통증,M54,05,09|06,05:39%|09:21%|06:16%,5158828,top_share_below_40,,,,,,,reviewed
+pancreatic cancer,췌장암,C25,01,04|24,01:50%|04:26%|23:7%,56509,,Y,malignancy,,,,Y,reviewed
+panic attack,공황 발작,F41,03,,03:79%|01:11%|02:3%,782111,,,,,,,,reviewed
+panic disorder,공황 장애,F41,03,,03:79%|01:11%|02:3%,782111,,,,,,,,reviewed
+parasitic disease,기생충 질환,B89|B82,01,,01:77%|11:9%|23:5%,789,,,,,,,,reviewed
+parkinson disease,파킨슨병,G20,02,,02:68%|01:8%|21:6%,168004,,,,,,,,reviewed
+paronychia,조갑 주위염,L03,05,14,05:26%|14:17%|01:14%,902591,top_share_below_40,,,,,,,reviewed
+paroxysmal supraventricular tachycardia,발작성 상심실성 빈맥,I47,01,24,01:83%|24:10%|11:4%,63206,,Y,heart attack,,,,,reviewed
+paroxysmal ventricular tachycardia,발작성 심실 빈맥,I47,01,24,01:83%|24:10%|11:4%,63206,,Y,heart attack,,,,,reviewed
+pelvic inflammatory disease,골반 염증성 질환,N73|N70,10,,10:94%|01:3%|24:1%,105028,,,,,,,,reviewed
+pelvic organ prolapse,골반 장기 탈출증,N81,10,,10:83%|04:7%|15:6%,33112,,,,,,,,reviewed
+pericarditis,심낭염,I30|I31,01,,01:86%|07:7%|24:4%,11838,,,,,,,,reviewed
+peripheral arterial disease,말초동맥 질환,I73|I70,01,,01:55%|13:8%|04:8%,312404,,,,,,,,reviewed
+peripheral arterial embolism,말초동맥 색전증,I74,01,04|07,01:37%|04:25%|07:16%,6570,top_share_below_40,,,,,,,reviewed
+peripheral nerve disorder,말초신경 질환,G62|G64,02,,02:56%|05:12%|06:11%,91172,,,,,,,,reviewed
+perirectal infection,항문 주위 농양,K61,04,,04:94%|01:1%|11:1%,67821,,,,,,,,reviewed
+peritonitis,복막염,K65,04,01|24,04:48%|01:32%|24:12%,12840,,Y,necrosis,,,,,reviewed
+peritonsillar abscess,편도 주위 농양,J36,13,01|11,13:42%|01:26%|11:22%,399777,,,,,,,,reviewed
+persistent vomiting of unknown cause,원인 불명 구토,R11,01,11,01:40%|11:37%|24:12%,463059,top_share_below_40,,,,,,,reviewed
+personality disorder,성격 장애,F60,03,,03:96%|01:1%|02:0%,3536,,,,,,,,reviewed
+phimosis,포경,N47,15,,15:95%|11:2%|24:1%,11322,,,,,,,,reviewed
+pilonidal cyst,모소낭,L05,14,04|11,14:27%|04:23%|11:16%,28351,top_share_below_40,,,,,,,reviewed
+pinworm infection,요충 감염,B80,11,,11:82%|01:12%|10:3%,224,,,,,,,,reviewed
+pityriasis rosea,장미색 비강진,L42,14,,14:92%|15:4%|11:2%,26837,,,,,,,,reviewed
+plantar fasciitis,족저근막염,M72,05,,05:71%|09:10%|06:6%,360997,,,,,,,,reviewed
+pleural effusion,흉막 삼출,J90|J91,01,,01:74%|24:9%|07:8%,23681,,,,,,,,reviewed
+pneumonia,폐렴,J18|J15|J12,11,01,11:45%|01:36%|13:9%,1122464,,,,,,,,reviewed
+pneumothorax,기흉,J93,07,01|24,07:58%|01:21%|04:8%,22193,,Y,tension pneumothorax,,,,,reviewed
+poisoning due to analgesics,진통제 중독,T39,24,01,24:61%|01:22%|11:12%,1064,,,,,,,,reviewed
+poisoning due to antimicrobial drugs,항생제 중독,T36|T37,12,24|11,12:28%|24:28%|11:19%,64,few_patients|top_share_below_40,,,,,,,reviewed
+poisoning due to gas,가스 중독,T59,24,01,24:73%|01:19%|09:2%,866,,,,,,,,reviewed
+poisoning due to sedatives,진정제 중독,T42,24,01,24:67%|01:25%|02:4%,4521,,,,,,,,reviewed
+polycystic kidney disease,다낭성 신장병,Q61,01,,01:76%|15:12%|11:8%,21336,,,,,,,,reviewed
+polycystic ovarian syndrome (pcos),다낭성 난소 증후군,E28,10,,10:96%|01:3%|23:1%,86912,,,,,,,,reviewed
+polymyalgia rheumatica,류마티스성 다발근통,M35,01,12,01:71%|12:16%|13:3%,91626,,,,,,,,reviewed
+post-traumatic stress disorder (ptsd),외상 후 스트레스 장애,F43,03,,03:95%|01:2%|02:1%,232686,,,,,,,,reviewed
+postoperative infection,수술 후 감염,T81,04,05,04:29%|05:18%|10:10%,28444,top_share_below_40,,,,,,,reviewed
+postpartum depression,산후 우울증,F53,03,,03:94%|10:3%|01:1%,608,,,,,,,,reviewed
+preeclampsia,전자간증,O14,10,,10:92%|01:6%|24:1%,3514,,,,,,,,reviewed
+premature atrial contractions (pacs),심방 조기 수축,I49,01,,01:91%|11:3%|24:2%,173372,,,,,,,,reviewed
+premature ventricular contractions (pvcs),심실 조기 수축,I49,01,24,01:91%|11:3%|24:2%,173372,,Y,heart attack,,,,,reviewed
+premenstrual tension syndrome,월경 전 증후군,N94,10,,10:77%|01:11%|11:5%,287338,,,,,,,,reviewed
+presbyacusis,노인성 난청,H91,13,,13:98%|11:0%|02:0%,344065,,,,,,,,reviewed
+presbyopia,노안,H52,12,,12:99%|11:1%|23:0%,2597411,,,,,,,,reviewed
+primary insomnia,불면증,G47|F51,01,03,01:32%|03:25%|13:14%,1104602,top_share_below_40,,,,,,,reviewed
+problem during pregnancy,임신 중 문제,O26|O99,10,,10:90%|01:5%|09:1%,38489,,,,,,,,reviewed
+prostate cancer,전립선암,C61,15,24,15:79%|01:13%|23:1%,201470,,Y,malignancy,,,,Y,reviewed
+prostatitis,전립선염,N41,15,,15:96%|01:2%|14:0%,222547,,,,,,,,reviewed
+psoriasis,건선,L40,14,,14:81%|15:9%|01:4%,129384,,,,,,,,reviewed
+psychosexual disorder,정신성적 장애,F52|F65|F66,15,,15:61%|03:15%|01:7%,4512,,,,,,,,reviewed
+psychotic disorder,정신병적 장애,F23|F29,03,,03:97%|01:1%|24:1%,22054,,,,,,,,reviewed
+pterygium,익상편,H11,12,,12:97%|01:1%|23:0%,586161,,,,,,,,reviewed
+pulmonary congestion,폐울혈,J81,01,,01:76%|24:13%|23:3%,5812,,,,,,,,reviewed
+pulmonary embolism,폐색전증,I26,01,24,01:86%|07:6%|24:3%,21387,,Y,respiratory failure,,,,,reviewed
+pulmonary eosinophilia,호산구성 폐질환,J82,01,,01:97%|11:1%|13:1%,10299,,,,,,,,reviewed
+pulmonary fibrosis,폐섬유증,J84,01,,01:93%|07:2%|24:1%,60667,,,,,,,,reviewed
+pulmonary hypertension,폐동맥 고혈압,I27,01,,01:83%|11:7%|07:2%,5004,,,,,,,,reviewed
+pyelonephritis,신우신염,N10,01,,01:66%|15:14%|11:6%,141674,,,,,,,,reviewed
+pyogenic skin infection,화농성 피부 감염,L08|L02,14,,14:59%|15:10%|04:7%,1424688,,,,,,,,reviewed
+rectal disorder,직장 질환,K62,04,01,04:71%|01:26%|24:1%,119604,,,,,,,,reviewed
+restless leg syndrome,하지불안 증후군,G25,02,,02:70%|06:11%|01:7%,139303,,,,,,,,reviewed
+retinal detachment,망막 박리,H33,12,,12:99%|24:0%|01:0%,165412,,,,,,,,reviewed
+retinopathy due to high blood pressure,고혈압성 망막병증,H35,12,,12:100%|01:0%|11:0%,1625679,,,,,,,,reviewed
+rheumatoid arthritis,류마티스 관절염,M05|M06,01,,01:82%|05:11%|12:1%,262089,,,,,,,,reviewed
+rosacea,주사(딸기코),L71,14,,14:83%|15:9%|23:2%,32870,,,,,,,,reviewed
+rotator cuff injury,회전근개 손상,M75|S46,05,09,05:66%|09:16%|21:7%,2520310,,,,,,,,reviewed
+sarcoidosis,사르코이드증,D86,01,,01:83%|12:7%|14:4%,4449,,,,,,,,reviewed
+scabies,옴,B86,14,,14:71%|15:11%|01:6%,39427,,,,,,,,reviewed
+scar,흉터,L90,14,08,14:42%|08:40%|04:8%,34066,,,,,,,,reviewed
+scarlet fever,성홍열,A38,11,,11:96%|01:1%|13:1%,11951,,,,,,,,reviewed
+schizophrenia,조현병,F20,03,,03:97%|01:1%|02:1%,108945,,,,,,,,reviewed
+sciatica,좌골신경통,M54,05,09|06,05:39%|09:21%|06:16%,5158828,top_share_below_40,,,,,,,reviewed
+scleroderma,경피증,M34,01,,01:86%|14:4%|12:2%,7350,,,,,,,,reviewed
+scoliosis,척추측만증,M41,05,06,05:63%|06:16%|21:12%,78055,,,,,,,,reviewed
+seasonal allergies (hay fever),알레르기 비염(꽃가루),J30,13,11|01,13:48%|11:27%|01:19%,6523756,,,,,,,,reviewed
+sebaceous cyst,피지낭종,L72,04,14,04:46%|14:25%|08:9%,281419,,,,,,,,reviewed
+seborrheic dermatitis,지루 피부염,L21,14,,14:71%|15:15%|11:4%,562345,,,,,,,,reviewed
+seborrheic keratosis,지루 각화증(검버섯),L82,14,,14:79%|15:8%|10:4%,30805,,,,,,,,reviewed
+sensorineural hearing loss,감각신경성 난청,H90,13,,13:99%|12:0%|02:0%,543081,,,,,,,,reviewed
+sepsis,패혈증,A41,01,23|24,01:41%|23:17%|04:9%,73049,,Y,shock and multi-organ failure,,,,,reviewed
+septic arthritis,화농성 관절염,M00,05,,05:79%|01:9%|24:3%,18522,,,,,,,,reviewed
+shingles (herpes zoster),대상포진,B02,01,14,01:31%|14:27%|15:7%,666730,top_share_below_40,,,,,,,reviewed
+sialoadenitis,침샘염,K11,13,,13:71%|49:11%|11:7%,116302,,,,,,,,reviewed
+sick sinus syndrome,동기능 부전 증후군,I49,01,,01:91%|11:3%|24:2%,173372,,,,,,,,reviewed
+sickle cell anemia,겸상 적혈구 빈혈,D57,01,,01:62%|10:12%|11:12%,8,few_patients,,,,,,,reviewed
+sickle cell crisis,겸상 적혈구 위기,D57,01,,01:62%|10:12%|11:12%,8,few_patients,,,,,,,reviewed
+sinus bradycardia,동서맥,R00|I49,01,,01:86%|24:5%|23:3%,470573,,,,,,,,reviewed
+sjogren syndrome,쇼그렌 증후군,M35,01,12,01:71%|12:16%|13:3%,91626,,,,,,,,reviewed
+skin cancer,피부암,C44,14,08|24,14:42%|08:25%|01:13%,34332,,Y,malignancy,,,,Y,reviewed
+skin disorder,피부 질환,L98,14,,14:62%|08:10%|11:8%,45555,,,,,,,,reviewed
+skin pigmentation disorder,피부 색소 이상,L81,14,,14:74%|15:7%|04:5%,46600,,,,,,,,reviewed
+skin polyp,피부 쥐젖,L91|D23,14,,14:68%|04:12%|15:8%,620376,,,,,,,,reviewed
+smoking or tobacco addiction,니코틴 의존,F17,23,01,23:43%|01:39%|03:10%,1425,,,,,,,,reviewed
+social phobia,사회 불안 장애,F40,03,,03:93%|01:3%|23:1%,57894,,,,,,,,reviewed
+soft tissue sarcoma,연부조직 육종,C49,05,01|24,05:31%|01:28%|04:10%,15184,top_share_below_40,Y,malignancy,,,,Y,reviewed
+somatization disorder,신체화 장애,F45,03,01,03:66%|01:17%|49:4%,78814,,,,,,,,reviewed
+spermatocele,정액류,N43,15,,15:81%|11:8%|04:8%,16430,,,,,,,,reviewed
+spina bifida,이분 척추,Q05,15,06|05,15:30%|06:24%|05:20%,5354,top_share_below_40,,,,,,,reviewed
+spinal stenosis,척추관 협착증,M48,05,06,05:48%|06:26%|09:15%,1960030,,,,,,,,reviewed
+spondylitis,척추염,M46,05,06|01,05:29%|06:26%|01:20%,46238,top_share_below_40,,,,,,,reviewed
+spondylolisthesis,척추 전방전위증,M43,06,05,06:42%|05:34%|21:10%,264714,,,,,,,,reviewed
+spondylosis,척추증,M47,05,09|06,05:44%|09:21%|06:18%,1049103,,,,,,,,reviewed
+spontaneous abortion,자연 유산,O03,10,,10:99%|24:1%|01:0%,9032,,,,,,,,reviewed
+sprain or strain,염좌,S93|S83|S63|S13|T14,05,,05:71%|09:8%|06:5%,5556106,,,,,,,,reviewed
+stenosis of the tear duct,눈물길 협착,H04,12,,12:97%|01:1%|23:1%,2551766,,,,,,,,reviewed
+stomach cancer,위암,C16,01,04|24,01:56%|04:36%|23:4%,233741,,Y,malignancy,,,,Y,reviewed
+strep throat,연쇄상구균 인두염,J02,13,11|01,13:42%|11:29%|01:22%,3642621,,,,,,,,reviewed
+stress incontinence,복압성 요실금,N39,01,15|11,01:30%|15:28%|11:17%,386231,top_share_below_40,,,,,,,reviewed
+stricture of the esophagus,식도 협착,K22,01,,01:83%|13:5%|24:4%,20671,,,,,,,,reviewed
+stroke,뇌졸중,I63|I64,02,24,02:66%|06:15%|21:7%,626654,,Y,acute coma,,,,,reviewed
+stye,다래끼,H00,12,,12:95%|11:3%|01:1%,1505890,,,,,,,,reviewed
+subarachnoid hemorrhage,지주막하 출혈,I60,06,,06:78%|21:9%|24:4%,42865,,,,,,,,reviewed
+subconjunctival hemorrhage,결막하 출혈,H11,12,,12:97%|01:1%|23:0%,586161,,,,,,,,reviewed
+subdural hemorrhage,경막하 출혈,I62|S06,06,24,06:51%|24:29%|05:5%,310740,,,,,,,,reviewed
+substance-related mental disorder,물질 관련 정신 장애,F19,03,24,03:44%|24:40%|01:8%,2934,,,,,,,,reviewed
+systemic lupus erythematosis (sle),전신 홍반 루푸스,M32,01,,01:80%|12:10%|11:2%,39717,,,,,,,,reviewed
+teething syndrome,이앓이,K00,49,,49:100%|11:0%|09:0%,1873997,,,,,,,,reviewed
+temporary or benign blood in urine,일시적 혈뇨,R31,15,01,15:52%|01:31%|11:7%,297148,,,,,,,,reviewed
+temporomandibular joint disorder,턱관절 장애,K07,49,,49:97%|13:1%|05:1%,1374857,,,,,,,,reviewed
+tendinitis,건염,M77|M76|M65,05,,05:75%|09:10%|06:6%,3514205,,,,,,,,reviewed
+tension headache,긴장성 두통,G44,02,01|06,02:49%|01:17%|06:16%,437367,,,,,,,,reviewed
+testicular torsion,고환 염전,N44,15,,15:77%|04:10%|24:7%,2616,,,,,,,,reviewed
+thoracic aortic aneurysm,흉부 대동맥류,I71,07,01|04|24,07:46%|01:33%|04:15%,53019,,Y,heart attack,,,,,reviewed
+thoracic outlet syndrome,흉곽출구 증후군,G54,02,05|06,02:40%|05:17%|06:15%,32971,top_share_below_40,,,,,,,reviewed
+threatened pregnancy,절박 유산,O20,10,,10:98%|24:2%|01:0%,38580,,,,,,,,reviewed
+thrombocytopenia,혈소판 감소증,D69,01,14,01:56%|14:21%|11:13%,64114,,,,,,,,reviewed
+thrombophlebitis,혈전 정맥염,I80,04,01|07,04:35%|01:29%|07:16%,32392,top_share_below_40,,,,,,,reviewed
+thyroid nodule,갑상선 결절,E04,01,04,01:56%|04:36%|13:5%,513956,,,,,,,,reviewed
+tic (movement) disorder,틱 장애,F95,03,,03:92%|11:5%|02:1%,26631,,,,,,,,reviewed
+tietze syndrome,티체 증후군(늑연골염),M94,05,01,05:60%|01:17%|24:6%,54219,,,,,,,,reviewed
+tinnitus of unknown cause,이명,H93,13,,13:92%|02:4%|01:1%,410597,,,,,,,,reviewed
+tonsillar hypertrophy,편도 비대,J35,13,,13:91%|11:4%|01:3%,420770,,,,,,,,reviewed
+tonsillitis,편도염,J03,13,11|01,13:46%|11:28%|01:19%,3423197,,,,,,,,reviewed
+tooth abscess,치아 농양,K04,49,,49:100%|01:0%|13:0%,3163082,,,,,,,,reviewed
+tooth disorder,치아 질환,K08,49,,49:99%|24:0%|01:0%,1560173,,,,,,,,reviewed
+torticollis,사경,M43,06,05,06:42%|05:34%|21:10%,264714,,,,,,,,reviewed
+toxic multinodular goiter,독성 다결절성 갑상선종,E05,01,,01:85%|04:7%|23:3%,259471,,,,,,,,reviewed
+tracheitis,기관염,J04,13,,13:75%|01:14%|11:7%,2564328,,,,,,,,reviewed
+transient ischemic attack,일과성 허혈 발작,G45,02,24,02:73%|06:14%|24:6%,124896,,Y,brain infarction,,,,,reviewed
+trichomonas infection,트리코모나스 감염,A59,10,,10:91%|15:6%|11:1%,43466,,,,,,,,reviewed
+trigeminal neuralgia,삼차신경통,G50,02,13|06,02:37%|13:21%|06:17%,86425,top_share_below_40,,,,,,,reviewed
+trigger finger (finger disorder),방아쇠 손가락,M65,05,,05:79%|09:8%|06:5%,1754007,,,,,,,,reviewed
+ulcerative colitis,궤양성 대장염,K51,01,,01:85%|04:11%|11:2%,72190,,,,,,,,reviewed
+urethral disorder,요도 질환,N36,15,,15:78%|10:13%|07:4%,5514,,,,,,,,reviewed
+urethral stricture,요도 협착,N35,15,,15:91%|01:3%|24:3%,5219,,,,,,,,reviewed
+urethritis,요도염,N34,15,,15:88%|10:7%|01:2%,439000,,,,,,,,reviewed
+urge incontinence,절박성 요실금,N39|N32,15,01,15:37%|01:27%|11:14%,475631,top_share_below_40,,,,,,,reviewed
+urinary tract infection,요로 감염,N39,01,15|11,01:30%|15:28%|11:17%,386231,top_share_below_40,,,,,,,reviewed
+urinary tract obstruction,요로 폐색,N13,15,01,15:64%|01:17%|11:10%,44785,,,,,,,,reviewed
+uterine atony,자궁 무력증,O72,10,,10:98%|24:1%|01:1%,3444,,,,,,,,reviewed
+uterine fibroids,자궁근종,D25,10,,10:98%|01:1%|04:0%,603479,,,,,,,,reviewed
+vaginal cyst,질 낭종,N89,10,,10:95%|11:2%|24:1%,6241,,,,,,,,reviewed
+vaginal yeast infection,질 칸디다증,B37,10,,10:87%|11:5%|01:2%,576207,,,,,,,,reviewed
+vaginismus,질경련,N94|F52,10,,10:76%|01:11%|11:5%,291127,,,,,,,,reviewed
+vaginitis,질염,N76,10,,10:97%|01:1%|11:1%,961485,,,,,,,,reviewed
+varicocele of the testicles,정계정맥류,I86,15,,15:77%|01:8%|04:7%,22408,,,,,,,,reviewed
+varicose veins,하지 정맥류,I83,04,07,04:51%|07:36%|01:5%,206342,,,,,,,,reviewed
+vasculitis,혈관염,M31|I77,01,,01:54%|04:15%|07:8%,20803,,,,,,,,reviewed
+venous insufficiency,정맥 부전,I87,01,04,01:29%|04:27%|05:13%,135048,top_share_below_40,,,,,,,reviewed
+viral exanthem,바이러스 발진,B09,11,14,11:61%|14:31%|01:2%,21242,,,,,,,,reviewed
+viral hepatitis,바이러스 간염,B15|B16|B17|B18|B19,01,,01:96%|23:2%|11:1%,470134,,,,,,,,reviewed
+viral warts,사마귀,B07,14,,14:87%|15:8%|04:1%,364073,,,,,,,,reviewed
+vitamin b12 deficiency,비타민 B12 결핍,E53|D51,01,,01:64%|23:9%|13:7%,11825,,,,,,,,reviewed
+vitreous degeneration,유리체 변성(비문증),H43,12,,12:100%|24:0%|01:0%,314579,,,,,,,,reviewed
+vitreous hemorrhage,유리체 출혈,H43,12,,12:100%|24:0%|01:0%,314579,,,,,,,,reviewed
+vocal cord polyp,성대 용종,J38,13,,13:99%|01:0%|11:0%,690702,,,,,,,,reviewed
+vulvar disorder,외음부 질환,N90,10,,10:90%|11:6%|15:1%,5834,,,,,,,,reviewed
+vulvodynia,외음부 통증,N94,10,,10:77%|01:11%|11:5%,287338,,,,,,,,reviewed
+white blood cell disease,백혈구 질환,D72,01,,01:89%|23:4%|11:3%,19327,,,,,,,,reviewed
+yeast infection,칸디다 감염,B37,10,,10:87%|11:5%|01:2%,576207,,,,,,,,reviewed

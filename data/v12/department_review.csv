@@ -1,0 +1,32 @@
+disease,caution,caution_reason,caution_condition,condition_symptoms,guidance,department_code,alt_department_codes,note
+abdominal aortic aneurysm,Y,aortic rupture,,,,,,
+abdominal hernia,Y,necrosis / peritonitis to sepsis,,,,,,
+acute kidney injury,Y,chronic renal failure,,,,,,
+acute pancreatitis,Y,extreme pain,,,,,,
+acute respiratory distress syndrome (ards),Y,acute respiratory failure,,,,,,
+allergy,Y,airway swelling,breathlessness or neck swelling,breathlessness,,,,neck swelling has no symptom id yet
+angina,Y,heart attack,chest pain lasting 10 minutes or more: visit a hospital immediately,,,,,duration is not a symptom id
+atelectasis,Y,acute respiratory failure,,,,,,
+burn,Y,burn severity,looks second-degree or worse: go to the emergency room,,burn_severity,,,guidance text needs medical review
+encephalitis,Y,brain damage,,,,,,
+endocarditis,Y,heart attack,,,,,,
+epilepsy,Y,seizure,,,seizure_first_aid,,,guidance text needs medical review
+heart failure,Y,,,,,,,reason not given
+hemiplegia,Y,brain damage,with another brain damage symptom,,,,,which symptoms count is open
+intracerebral hemorrhage,Y,brain infarction,,,,,,
+ischemia of the bowel,Y,necrosis,,,,,,
+ischemic heart disease,Y,heart attack,,,,,,
+myasthenia gravis,Y,respiratory failure,,,,,,
+paroxysmal supraventricular tachycardia,Y,heart attack,,,,,,
+paroxysmal ventricular tachycardia,Y,heart attack,,,,,,
+peritonitis,Y,necrosis,,,,,,
+pneumothorax,Y,tension pneumothorax,,,,,,
+premature ventricular contractions (pvcs),Y,heart attack,,,,,,
+pulmonary embolism,Y,respiratory failure,,,,,,
+sepsis,Y,shock and multi-organ failure,,,,,,
+stroke,Y,acute coma,,,,,,
+thoracic aortic aneurysm,Y,heart attack,,,,,,
+transient ischemic attack,Y,brain infarction,,,,,,
+heart attack,Y,heart attack,,,,24,01,may explain MI (myocardial infarction)
+fracture of the facial bones,,,,,,04,05,
+fracture of the jaw,,,,,,04,05,

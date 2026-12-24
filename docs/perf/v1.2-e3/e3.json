@@ -141,7 +141,7 @@
     "allowed": 0.98
    },
    "per_answer_allowed": 0.9733333333333334,
-   "llm_share": 0.4266666666666667,
+   "llm_share": 0.44666666666666666,
    "emergency_missed": 0,
    "emergency_over": 0
   },
@@ -221,7 +221,7 @@
     "allowed": 0.98
    },
    "per_answer_allowed": 0.9733333333333334,
-   "llm_share": 0.4066666666666667,
+   "llm_share": 0.4266666666666667,
    "emergency_missed": 0,
    "emergency_over": 0
   },
