@@ -96,7 +96,7 @@ python data/v12/apply_department_review.py
   - `caution_reason`: 주의를 주는 근거(예: aortic rupture)
   - `caution_condition`: 조건이 있을 때 그 조건(예: 협심증 "흉통 10분 이상이면 즉시 내원")
   - `condition_symptoms`: 조건을 증상 ID로 적을 수 있는 경우의 ID
-  - `guidance`: 대응 요령 안내가 필요한 경우의 키(`burn_severity`, `seizure_first_aid`). 안내 문구는 아직 없습니다.
-- **암**: KCD 코드가 C로 시작하는 질환(15종)은 목록에 없어도 주의로 두고 `hide_name=Y`로 표시합니다. 질환 이름은 진료과를 고르는 데만 쓰고, 화면에 보여 주거나 저장하지 않습니다.
+  - `guidance`: 대응 요령 안내가 필요한 경우의 키(`burn_severity`, `seizure_first_aid`). 문구 초안은 `ml-service/safety/guidance_draft.yaml`에 있습니다.
+- **암**: KCD 코드가 C로 시작하는 질환(15종)은 목록에 없어도 주의로 두고 `name_notice=Y`로 표시합니다. 상위 후보이면 보여 주되, 의료진의 진단이 아니라는 문구를 함께 붙입니다(2026-12-24 결정).
 - **진료과 변경**: 안면골 골절·턱 골절은 49(치과)에서 04(외과)로 바꾸고 05(정형외과)를 대안으로 둡니다. 심근경색은 24(응급의학과)로 바꾸고 01(내과)을 대안으로 둡니다.
 - **성별·나이 후보**(`population_draft.csv`, 45종, 초안): 산부인과 질환은 여성, 전립선 질환은 남성으로 표시합니다. 노인성 질환은 최소 나이를 적습니다(치매 65세 등). 이 질환들은 해당 성별·나이일 때만 추가 질문 후보에 넣는 용도이며, 기준 나이는 검토가 필요합니다.

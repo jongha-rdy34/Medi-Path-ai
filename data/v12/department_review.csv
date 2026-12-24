@@ -4,15 +4,15 @@ abdominal hernia,Y,necrosis / peritonitis to sepsis,,,,,,
 acute kidney injury,Y,chronic renal failure,,,,,,
 acute pancreatitis,Y,extreme pain,,,,,,
 acute respiratory distress syndrome (ards),Y,acute respiratory failure,,,,,,
-allergy,Y,airway swelling,breathlessness or neck swelling,breathlessness,,,,neck swelling has no symptom id yet
-angina,Y,heart attack,chest pain lasting 10 minutes or more: visit a hospital immediately,,,,,duration is not a symptom id
+allergy,Y,anaphylaxis,neck/throat swelling with breathing trouble (anaphylaxis respiratory symptoms),throat_swelling|throat_feels_tight|breathlessness|wheezing,,,,
+angina,Y,heart attack,"chest pain lasting 15 minutes or more, or not relieved by NTG when already taking it: visit a hospital immediately",,,,,duration and NTG are follow-up questions
 atelectasis,Y,acute respiratory failure,,,,,,
 burn,Y,burn severity,looks second-degree or worse: go to the emergency room,,burn_severity,,,guidance text needs medical review
 encephalitis,Y,brain damage,,,,,,
 endocarditis,Y,heart attack,,,,,,
 epilepsy,Y,seizure,,,seizure_first_aid,,,guidance text needs medical review
-heart failure,Y,,,,,,,reason not given
-hemiplegia,Y,brain damage,with another brain damage symptom,,,,,which symptoms count is open
+heart failure,Y,heart attack,,,,,,
+hemiplegia,Y,brain damage,with stroke symptoms,weakness_of_one_body_side|slurred_speech,,,,these also hit the stroke_signs emergency rule
 intracerebral hemorrhage,Y,brain infarction,,,,,,
 ischemia of the bowel,Y,necrosis,,,,,,
 ischemic heart disease,Y,heart attack,,,,,,
