@@ -177,6 +177,9 @@ LIKELIHOOD_MEDIUM = float(os.environ.get("LIKELIHOOD_MEDIUM", "0.2"))
 # stays). Ranks 2-3 near zero are otherwise filled by unrelated diseases. 2026-12-08,
 # docs/perf/display-floor.md.
 MIN_DISPLAY_PROB = float(os.environ.get("MIN_DISPLAY_PROB", "0.02"))
+# Caution tier (v1.2, user decision 2026-12-24): a screen candidate in caution.csv turns the
+# caution notice on only if its model probability is at least this floor.
+CAUTION_MIN_PROB = float(os.environ.get("CAUTION_MIN_PROB", "0.2"))
 
 # ml-service (contracts/ml-service.openapi.yaml). "stub" only for tests (config/test_settings.py).
 ML_SERVICE_URL = os.environ.get("ML_SERVICE_URL", "http://localhost:8001")
