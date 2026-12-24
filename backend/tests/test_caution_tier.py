@@ -38,7 +38,8 @@ def row(**kw):
                                   "name_notice": False, **kw})  # fmt: skip
 
 
-def test_real_data_turns_caution_on_for_a_screen_candidate_above_the_floor(monkeypatch):
+def test_real_data_turns_caution_on_for_a_screen_candidate_above_the_floor(monkeypatch, settings):
+    settings.CAUTION_MIN_PROB = 0.2
     result = result_for(monkeypatch, RANKED, ["breathlessness", "skin_rash"])
 
     assert result["caution"] is True
@@ -50,7 +51,8 @@ def test_real_data_turns_caution_on_for_a_screen_candidate_above_the_floor(monke
     validate(result, "TriageResult")
 
 
-def test_condition_symptoms_must_be_present(monkeypatch):
+def test_condition_symptoms_must_be_present(monkeypatch, settings):
+    settings.CAUTION_MIN_PROB = 0.2  # heart_attack (0.15, no condition) stays under the floor
     result = result_for(monkeypatch, RANKED, ["skin_rash"])  # allergy needs breathing trouble
 
     assert result["caution"] is False and result["caution_notice"] is None
@@ -118,3 +120,9 @@ def test_soon_alone_uses_the_soon_text(monkeypatch, settings):
 def test_real_table_levels_are_read():
     table = mappings.caution()
     assert table["heart_attack"].level == "urgent" and table["allergy"].level == "soon"
+
+
+def test_default_floor_is_the_user_decision():
+    from config import settings as config
+
+    assert config.CAUTION_MIN_PROB == 0.05  # user decision 2026-12-24 (docs/perf/v1.2-caution)
