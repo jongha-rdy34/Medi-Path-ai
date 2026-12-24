@@ -448,11 +448,16 @@ def caution_notice(visible: list[tuple[str, float]], ids: list[str]) -> dict | N
     ]
     if not hits:
         return None
+    # urgent wins: only its text is shown, and its reasons come first (user decision 2026-12-24)
+    level = "urgent" if any(row.level == "urgent" for _, row in hits) else "soon"
+    hits.sort(key=lambda h: h[1].level != "urgent")  # stable: screen order within a level
     texts = mappings.caution_texts()
+    common = texts["common"]["caution_urgent" if level == "urgent" else "caution"]
     keys = [row.guidance for _, row in hits if row.guidance]
     return {
-        "title": texts["common"]["caution"]["title_ko"],
-        "message": texts["common"]["caution"]["body_ko"],
+        "level": level,
+        "title": common["title_ko"],
+        "message": common["body_ko"],
         "reasons": [
             {"disease_id": d, "reason": row.reason_ko, "advice": row.advice_ko or None}
             for d, row in hits

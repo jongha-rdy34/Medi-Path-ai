@@ -47,3 +47,32 @@ describe('CautionBanner (contract 0.11.0)', () => {
     expect(items[1]!.find('[data-test="name-notice"]').exists()).toBe(false)
   })
 })
+
+describe('caution levels (contract 0.12.0)', () => {
+  const urgent: TriageResult = {
+    ...caution,
+    caution_notice: { ...caution.caution_notice!, level: 'urgent', title: '지금 바로 확인이 필요할 수 있습니다' },
+  }
+
+  it('urgent: stronger banner and the nearby ER finder before the department card', async () => {
+    const { default: NearbyEmergencyRooms } = await import('../../features/hospitals/NearbyEmergencyRooms.vue')
+    const w = mount(ResultView, { props: { result: urgent } })
+    const banner = w.find('[data-test="caution-banner"]')
+    expect(banner.attributes('data-level')).toBe('urgent')
+    expect(banner.attributes('role')).toBe('alert')
+    const er = w.findComponent(NearbyEmergencyRooms)
+    expect(er.exists()).toBe(true)
+    const html = w.html()
+    expect(html.indexOf('caution-banner')).toBeLessThan(html.indexOf('권장 진료과'))
+    // the department card and the hospital finder stay (the department score is unchanged)
+    expect(w.text()).toContain('권장 진료과')
+    expect(w.find('[data-test="hospital-finder"]').exists()).toBe(true)
+  })
+
+  it('soon: the yellow banner only, no ER finder', async () => {
+    const { default: NearbyEmergencyRooms } = await import('../../features/hospitals/NearbyEmergencyRooms.vue')
+    const w = mount(ResultView, { props: { result: caution } })
+    expect(w.find('[data-test="caution-banner"]').attributes('data-level')).toBe('soon')
+    expect(w.findComponent(NearbyEmergencyRooms).exists()).toBe(false)
+  })
+})

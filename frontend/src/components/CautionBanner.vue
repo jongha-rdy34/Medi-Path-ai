@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import type { CautionNotice } from '../api/types'
 
-// Caution tier (contract 0.11.0, user decisions 2026-12-24): weaker than the emergency banner.
+// Caution tier (contract 0.11.0/0.12.0, user decisions 2026-12-24): weaker than the emergency
+// banner. urgent (check now) is red-bordered and announced; soon stays the yellow notice.
 defineProps<{ notice: CautionNotice }>()
 </script>
 
 <template>
-  <section class="caution" role="status" data-test="caution-banner">
+  <section
+    :class="['caution', notice.level]"
+    :role="notice.level === 'urgent' ? 'alert' : 'status'"
+    :data-level="notice.level"
+    data-test="caution-banner"
+  >
     <p class="title"><strong>{{ notice.title }}</strong></p>
     <p class="message">{{ notice.message }}</p>
     <ul class="reasons">
@@ -32,6 +38,14 @@ defineProps<{ notice: CautionNotice }>()
   color: var(--mp-color-notice-text);
   padding: var(--mp-space-4);
   border-radius: var(--mp-radius-lg);
+}
+.caution.urgent {
+  background: var(--mp-color-surface);
+  border: 2px solid var(--mp-color-danger);
+  color: var(--mp-color-text);
+}
+.caution.urgent .title {
+  color: var(--mp-color-danger-strong);
 }
 .title {
   margin: 0;

@@ -33,11 +33,13 @@ def result_for(monkeypatch, ranked, symptoms, emergency=False, caution=None):
 
 
 def row(**kw):
-    return mappings.CautionRow(**{"reason_ko": "이유", "advice_ko": "", "condition_symptoms":
-                                  frozenset(), "guidance": "", "name_notice": False, **kw})  # fmt: skip
+    return mappings.CautionRow(**{"level": "soon", "reason_ko": "이유", "advice_ko": "",
+                                  "condition_symptoms": frozenset(), "guidance": "",
+                                  "name_notice": False, **kw})  # fmt: skip
 
 
-def test_real_data_turns_caution_on_for_a_screen_candidate_above_the_floor(monkeypatch):
+def test_real_data_turns_caution_on_for_a_screen_candidate_above_the_floor(monkeypatch, settings):
+    settings.CAUTION_MIN_PROB = 0.2
     result = result_for(monkeypatch, RANKED, ["breathlessness", "skin_rash"])
 
     assert result["caution"] is True
@@ -49,7 +51,8 @@ def test_real_data_turns_caution_on_for_a_screen_candidate_above_the_floor(monke
     validate(result, "TriageResult")
 
 
-def test_condition_symptoms_must_be_present(monkeypatch):
+def test_condition_symptoms_must_be_present(monkeypatch, settings):
+    settings.CAUTION_MIN_PROB = 0.2  # heart_attack (0.15, no condition) stays under the floor
     result = result_for(monkeypatch, RANKED, ["skin_rash"])  # allergy needs breathing trouble
 
     assert result["caution"] is False and result["caution_notice"] is None
@@ -87,3 +90,39 @@ def test_other_result_kinds_carry_no_caution(monkeypatch):
     result = service.no_symptom_result(session)
     assert result["caution"] is False and result["caution_notice"] is None
     validate(result, "TriageResult")
+
+
+def test_urgent_wins_over_soon_and_uses_the_urgent_text(monkeypatch, settings):
+    settings.CAUTION_MIN_PROB = 0.1
+    texts = mappings.caution_texts()["common"]
+    caution = {"allergy": row(level="soon"), "heart_attack": row(level="urgent")}
+    result = result_for(monkeypatch, RANKED, ["skin_rash"], caution=caution)
+
+    notice = result["caution_notice"]
+    assert notice["level"] == "urgent"
+    assert notice["title"] == texts["caution_urgent"]["title_ko"]
+    assert notice["message"] == texts["caution_urgent"]["body_ko"]
+    # urgent reasons first, soon reasons still listed
+    assert [r["disease_id"] for r in notice["reasons"]] == ["heart_attack", "allergy"]
+    validate(result, "TriageResult")
+
+
+def test_soon_alone_uses_the_soon_text(monkeypatch, settings):
+    settings.CAUTION_MIN_PROB = 0.1
+    texts = mappings.caution_texts()["common"]
+    result = result_for(monkeypatch, RANKED, ["skin_rash"], caution={"allergy": row(level="soon")})
+
+    notice = result["caution_notice"]
+    assert (notice["level"], notice["title"]) == ("soon", texts["caution"]["title_ko"])
+    validate(result, "TriageResult")
+
+
+def test_real_table_levels_are_read():
+    table = mappings.caution()
+    assert table["heart_attack"].level == "urgent" and table["allergy"].level == "soon"
+
+
+def test_default_floor_is_the_user_decision():
+    from config import settings as config
+
+    assert config.CAUTION_MIN_PROB == 0.05  # user decision 2026-12-24 (docs/perf/v1.2-caution)

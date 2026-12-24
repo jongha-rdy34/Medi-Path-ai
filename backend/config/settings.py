@@ -179,7 +179,7 @@ LIKELIHOOD_MEDIUM = float(os.environ.get("LIKELIHOOD_MEDIUM", "0.2"))
 MIN_DISPLAY_PROB = float(os.environ.get("MIN_DISPLAY_PROB", "0.02"))
 # Caution tier (v1.2, user decision 2026-12-24): a screen candidate in caution.csv turns the
 # caution notice on only if its model probability is at least this floor.
-CAUTION_MIN_PROB = float(os.environ.get("CAUTION_MIN_PROB", "0.2"))
+CAUTION_MIN_PROB = float(os.environ.get("CAUTION_MIN_PROB", "0.05"))  # user decision 2026-12-24
 
 # ml-service (contracts/ml-service.openapi.yaml). "stub" only for tests (config/test_settings.py).
 ML_SERVICE_URL = os.environ.get("ML_SERVICE_URL", "http://localhost:8001")

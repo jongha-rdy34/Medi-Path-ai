@@ -102,6 +102,7 @@ def symptom_departments() -> dict[str, SymptomDepartment]:
 
 @dataclass(frozen=True)
 class CautionRow:
+    level: str  # urgent (check now) or soon (see a doctor soon), user decision 2026-12-24
     reason_ko: str
     advice_ko: str
     condition_symptoms: frozenset[str]  # empty: always; else one of these must be present
@@ -114,6 +115,7 @@ def caution() -> dict[str, CautionRow]:
     """Caution tier (caution.csv, built by data/v12/build_caution.py, user decisions 2026-12-24)."""
     return {
         r["disease_id"]: CautionRow(
+            level=r["caution_level"],
             reason_ko=r["reason_ko"],
             advice_ko=r["advice_ko"],
             condition_symptoms=_ids(r["condition_symptoms"]),

@@ -22,6 +22,7 @@ const department = props.result.recommended_departments[0]
 const summary = props.result.department_summary
 const reason = summary?.reason ?? department?.reason ?? ''
 const basis = summary?.symptoms.map((s) => s.name_ko) ?? []
+const caution = !props.result.emergency && props.result.caution ? props.result.caution_notice ?? null : null
 </script>
 
 <template>
@@ -30,8 +31,10 @@ const basis = summary?.symptoms.map((s) => s.name_ko) ?? []
     <!-- Emergency (design 2026-12-21): 119 first, then the nearby ER finder; the diseases are only
          a folded reference below, since the action now is 119 or the ER, not a department visit. -->
     <NearbyEmergencyRooms v-if="result.emergency" />
-    <!-- Caution tier (contract 0.11.0): never with an emergency; above the department card. -->
-    <CautionBanner v-if="!result.emergency && result.caution && result.caution_notice" :notice="result.caution_notice" />
+    <!-- Caution tier (contract 0.11.0): never with an emergency; above the department card.
+         urgent (0.12.0): the nearby ER finder comes next, before the department card. -->
+    <CautionBanner v-if="caution" :notice="caution" />
+    <NearbyEmergencyRooms v-if="caution?.level === 'urgent'" />
     <details v-if="result.emergency && (result.predictions.length || result.explanation)" class="mp-card reference" data-test="emergency-reference">
       <summary>참고: 가능성 있는 질환과 설명 보기</summary>
       <ul v-if="result.predictions.length" class="predictions">
