@@ -92,9 +92,10 @@ python data/v12/apply_department_review.py
 ```
 
 - `disease_department_draft.csv`(심평원 통계로 만든 초안)는 그대로 두고, 검수 내용은 `department_review.csv`에 적습니다. 위 명령이 둘을 합쳐 **`disease_department_reviewed.csv`**(512행, 모두 `reviewed`)를 만듭니다. 학습·평가(`ml-service/triage/train_v12.py`)는 이 파일을 씁니다.
-- **주의 단계**(`caution=Y`, 44종): 지금은 응급이 아닐 수 있으나 응급으로 발전할 수 있어 빨리 진료를 받아야 하는 질환입니다. 검수 목록 29종에 암 15종을 더한 수입니다. 주의 질환은 대안 진료과에 24(응급의학과)를 넣습니다.
+- **주의 단계**(`caution=Y`, 56종): 지금은 응급이 아닐 수 있으나 응급으로 발전할 수 있어 빨리 진료를 받아야 하는 질환입니다. 검수 목록 41종(2026-12-24에 12종 추가)에 암 15종을 더한 수입니다.
+  - `caution_level`: **urgent**(즉시 확인, 26종)와 **soon**(빠른 진료, 30종, 암 포함)으로 나눕니다. 둘 다 해당하면 urgent 문구만 보여 줍니다. 주의 질환은 대안 진료과에 24(응급의학과)를 넣습니다.
   - `caution_reason`: 주의를 주는 근거(예: aortic rupture)
-  - `caution_condition`: 조건이 있을 때 그 조건(예: 협심증 "흉통 10분 이상이면 즉시 내원")
+  - `caution_condition`: 조건이 있을 때 그 조건(예: 협심증 "흉통 15분 이상이면 즉시 내원")
   - `condition_symptoms`: 조건을 증상 ID로 적을 수 있는 경우의 ID
   - `guidance`: 대응 요령 안내가 필요한 경우의 키(`burn_severity`, `seizure_first_aid`). 문구 초안은 `ml-service/safety/guidance_draft.yaml`에 있습니다.
 - **암**: KCD 코드가 C로 시작하는 질환(15종)은 목록에 없어도 주의로 두고 `name_notice=Y`로 표시합니다. 상위 후보이면 보여 주되, 의료진의 진단이 아니라는 문구를 함께 붙입니다(2026-12-24 결정).
@@ -113,3 +114,11 @@ python data/v12/apply_department_review.py
 | 유당 불내증 (lactose intolerance) | 11 / - | **01 / 11** | 성인에게 흔합니다 |
 | 전염성 단핵구증 (mononucleosis) | 11 / 01·13 | **01 / 11·13** | 청소년·젊은 성인에게 흔합니다 |
 | 급성 세기관지염, 수두, 크루프, 기저귀 피부염, 다운 증후군, 헤르판지나, 물사마귀, 요충 감염, 성홍열, 바이러스 발진 | 11 / … | 그대로 | 대부분 소아에게 생기는 질환입니다 |
+
+## 민감 질환 숨김 목록 초안 (512종 기준, draft)
+
+`sensitive_diseases_draft.csv`에 있습니다. 지금 운영 목록(`data/mappings/sensitive_diseases.csv`)은 41종 ID 기준입니다(aids, hepatitis_b·c·d). 512종에는 HIV와 매독이 없습니다.
+
+- **숨김 제안(hide)**: 바이러스 간염, 클라미디아, 임질, 생식기 헤르페스, 트리코모나스. 바이러스 간염은 B·C·D형을 포함해 한 질환으로 묶여 있습니다(A·E형도 함께 숨겨짐).
+- **검토 필요(review)**: 골반 염증성 질환, 요도염, 자궁경부염, 부고환염, 물사마귀. 성매개 감염이 원인인 경우가 있지만 아닌 경우도 많습니다.
+- 숨긴 질환도 진료과 점수에는 들어갑니다(운영과 같은 원칙).

@@ -1,34 +1,46 @@
-disease,caution,caution_reason,caution_condition,condition_symptoms,guidance,department_code,alt_department_codes,note
-abdominal aortic aneurysm,Y,aortic rupture,,,,,,
-abdominal hernia,Y,necrosis / peritonitis to sepsis,,,,,,
-acute kidney injury,Y,chronic renal failure,,,,,,
-acute pancreatitis,Y,extreme pain,,,,,,
-acute respiratory distress syndrome (ards),Y,acute respiratory failure,,,,,,
-allergy,Y,anaphylaxis,neck/throat swelling with breathing trouble (anaphylaxis respiratory symptoms),throat_swelling|throat_feels_tight|breathlessness|wheezing,,,,
-angina,Y,heart attack,"chest pain lasting 15 minutes or more, or not relieved by NTG when already taking it: visit a hospital immediately",,,,,duration and NTG are follow-up questions
-atelectasis,Y,acute respiratory failure,,,,,,
-burn,Y,burn severity,looks second-degree or worse: go to the emergency room,,burn_severity,,,guidance text needs medical review
-encephalitis,Y,brain damage,,,,,,
-endocarditis,Y,heart attack,,,,,,
-epilepsy,Y,seizure,,,seizure_first_aid,,,guidance text needs medical review
-heart failure,Y,heart attack,,,,,,
-hemiplegia,Y,brain damage,with stroke symptoms,weakness_of_one_body_side|slurred_speech,,,,these also hit the stroke_signs emergency rule
-intracerebral hemorrhage,Y,brain infarction,,,,,,
-ischemia of the bowel,Y,necrosis,,,,,,
-ischemic heart disease,Y,heart attack,,,,,,
-myasthenia gravis,Y,respiratory failure,,,,,,
-paroxysmal supraventricular tachycardia,Y,heart attack,,,,,,
-paroxysmal ventricular tachycardia,Y,heart attack,,,,,,
-peritonitis,Y,necrosis,,,,,,
-pneumothorax,Y,tension pneumothorax,,,,,,
-premature ventricular contractions (pvcs),Y,heart attack,,,,,,
-pulmonary embolism,Y,respiratory failure,,,,,,
-sepsis,Y,shock and multi-organ failure,,,,,,
-stroke,Y,acute coma,,,,,,
-thoracic aortic aneurysm,Y,heart attack,,,,,,
-transient ischemic attack,Y,brain infarction,,,,,,
-heart attack,Y,heart attack,,,,24,01,may explain MI (myocardial infarction)
-fracture of the facial bones,,,,,,04,05,
-fracture of the jaw,,,,,,04,05,
-flu,,,,,,01,11|13,age unknown: adult first (user 2026-12-24)
-pneumonia,,,,,,01,11,age unknown: adult first (user 2026-12-24)
+disease,caution,caution_level,caution_reason,caution_condition,condition_symptoms,guidance,department_code,alt_department_codes,note
+abdominal aortic aneurysm,Y,urgent,aortic rupture,,,,,,
+abdominal hernia,Y,soon,necrosis / peritonitis to sepsis,,,,,,
+acute kidney injury,Y,soon,chronic renal failure,,,,,,
+acute pancreatitis,Y,soon,extreme pain,,,,,,
+acute respiratory distress syndrome (ards),Y,urgent,acute respiratory failure,,,,,,
+allergy,Y,soon,anaphylaxis,neck/throat swelling with breathing trouble (anaphylaxis respiratory symptoms),throat_swelling|throat_feels_tight|breathlessness|wheezing,,,,
+angina,Y,soon,heart attack,"chest pain lasting 15 minutes or more, or not relieved by NTG when already taking it: visit a hospital immediately",,,,,duration and NTG are follow-up questions
+atelectasis,Y,soon,acute respiratory failure,,,,,,
+burn,Y,soon,burn severity,looks second-degree or worse: go to the emergency room,,burn_severity,,,guidance text needs medical review
+encephalitis,Y,urgent,brain damage,,,,,,
+endocarditis,Y,soon,heart attack,,,,,,
+epilepsy,Y,soon,seizure,,,seizure_first_aid,,,guidance text needs medical review
+heart failure,Y,soon,heart attack,,,,,,
+hemiplegia,Y,soon,brain damage,with stroke symptoms,weakness_of_one_body_side|slurred_speech,,,,these also hit the stroke_signs emergency rule
+intracerebral hemorrhage,Y,urgent,brain infarction,,,,,,
+ischemia of the bowel,Y,urgent,necrosis,,,,,,
+ischemic heart disease,Y,soon,heart attack,,,,,,
+myasthenia gravis,Y,soon,respiratory failure,,,,,,
+paroxysmal supraventricular tachycardia,Y,soon,heart attack,,,,,,
+paroxysmal ventricular tachycardia,Y,urgent,heart attack,,,,,,
+peritonitis,Y,urgent,necrosis,,,,,,
+pneumothorax,Y,urgent,tension pneumothorax,,,,,,
+premature ventricular contractions (pvcs),Y,soon,heart attack,,,,,,
+pulmonary embolism,Y,urgent,respiratory failure,,,,,,
+sepsis,Y,urgent,shock and multi-organ failure,,,,,,
+stroke,Y,urgent,acute coma,,,,,,
+thoracic aortic aneurysm,Y,urgent,heart attack,,,,,,
+transient ischemic attack,Y,urgent,brain infarction,,,,,,
+heart attack,Y,urgent,heart attack,,,,24,01,may explain MI (myocardial infarction)
+fracture of the facial bones,,,,,,,04,05,
+fracture of the jaw,,,,,,,04,05,
+flu,,,,,,,01,11|13,age unknown: adult first (user 2026-12-24)
+pneumonia,,,,,,,01,11,age unknown: adult first (user 2026-12-24)
+subarachnoid hemorrhage,Y,urgent,brain damage,,,,,,added 2026-12-24
+subdural hemorrhage,Y,urgent,increased intracranial pressure,,,,,,added 2026-12-24
+meningitis,Y,urgent,sepsis / brain damage,,,,,,added 2026-12-24
+diabetic ketoacidosis,Y,urgent,coma,,,,,,added 2026-12-24
+gastrointestinal hemorrhage,Y,urgent,hypovolemic shock,,,,,,added 2026-12-24
+appendicitis,Y,urgent,perforation / peritonitis,,,,,,added 2026-12-24
+ectopic pregnancy,Y,urgent,rupture / hemorrhagic shock,,,,,,added 2026-12-24
+ovarian torsion,Y,urgent,ovarian necrosis,,,,,,added 2026-12-24
+testicular torsion,Y,urgent,testicular necrosis,,,,,,added 2026-12-24
+preeclampsia,Y,urgent,eclampsia (seizure),,,,,,added 2026-12-24
+acute glaucoma,Y,urgent,permanent vision loss,,,,,,added 2026-12-24
+cardiac arrest,Y,urgent,sudden death,,,,,,added 2026-12-24

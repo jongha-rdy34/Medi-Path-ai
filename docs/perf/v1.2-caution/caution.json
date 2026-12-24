@@ -1,0 +1,168 @@
+{
+ "k30": [
+  {
+   "floor": 0.05,
+   "level": "urgent",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 6,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.05,
+   "level": "soon",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 6,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.05,
+   "level": "any",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 12,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.1,
+   "level": "urgent",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.1,
+   "level": "soon",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 3,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.1,
+   "level": "any",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 3,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.2,
+   "level": "urgent",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.2,
+   "level": "soon",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.2,
+   "level": "any",
+   "answers": 150,
+   "emergency_answers": 16,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  }
+ ],
+ "k50": [
+  {
+   "floor": 0.05,
+   "level": "urgent",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 6,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.05,
+   "level": "soon",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 6,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.05,
+   "level": "any",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 12,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.1,
+   "level": "urgent",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.1,
+   "level": "soon",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 3,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.1,
+   "level": "any",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 3,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.2,
+   "level": "urgent",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.2,
+   "level": "soon",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  },
+  {
+   "floor": 0.2,
+   "level": "any",
+   "answers": 150,
+   "emergency_answers": 15,
+   "on": 0,
+   "unrelated": 0,
+   "emergency_case": 0
+  }
+ ]
+}
