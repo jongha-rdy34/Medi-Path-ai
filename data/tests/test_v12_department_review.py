@@ -41,7 +41,7 @@ def test_caution_adds_the_emergency_department_and_overrides_win():
     assert {r["review_status"] for r in out.values()} == {"reviewed"}
 
 
-def test_every_cancer_is_caution_and_hidden_even_if_not_listed():
+def test_every_cancer_is_caution_with_a_name_notice_even_if_not_listed():
     rows = draft(
         ["lung cancer", "폐암", "C34", "01", "07", "", "1", "", "draft"],
         ["lymphoma", "림프종", "C83|C85", "01", "", "", "1", "", "draft"],
@@ -50,10 +50,10 @@ def test_every_cancer_is_caution_and_hidden_even_if_not_listed():
     )
     out = {r["disease"]: r for r in ar.apply(rows, [])}
     for d in ("lung cancer", "lymphoma"):
-        assert (out[d]["caution"], out[d]["hide_name"]) == ("Y", "Y")
+        assert (out[d]["caution"], out[d]["name_notice"]) == ("Y", "Y")
         assert out[d]["caution_reason"] == "malignancy" and "24" in out[d]["alt_department_codes"]
     for d in ("malignant hypertension", "osteochondroma"):
-        assert (out[d]["caution"], out[d]["hide_name"]) == ("", "")
+        assert (out[d]["caution"], out[d]["name_notice"]) == ("", "")
 
 
 def test_unknown_disease_in_the_review_fails():

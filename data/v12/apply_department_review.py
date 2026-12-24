@@ -5,8 +5,9 @@
 - department_review.csv: per-disease overrides (department_code, alt_department_codes) and the
   caution tier ("주의": not an emergency now, may become one; see a doctor soon).
 - A caution disease also lists 24 (응급의학과) among its alternatives.
-- Every cancer (a KCD code starting with C) is caution and hide_name=Y even if not listed: the
-  name is used only to choose a department and is never shown or stored (AGENTS.md 4).
+- Every cancer (a KCD code starting with C) is caution and name_notice=Y even if not listed:
+  when it is a top candidate it is shown with a notice that this is not a doctor's judgment
+  (user decision 2026-12-24, replacing the earlier "never shown").
 The draft stays as built from the HIRA statistics, so it can be rebuilt without losing the review.
 """
 
@@ -23,7 +24,7 @@ EMERGENCY = "24"
 REVIEW_FIELDS = ("disease", "caution", "caution_reason", "caution_condition", "condition_symptoms",
                  "guidance", "department_code", "alt_department_codes", "note")  # fmt: skip
 ADDED = ("caution", "caution_reason", "caution_condition", "condition_symptoms", "guidance",
-         "hide_name")  # fmt: skip
+         "name_notice")  # fmt: skip
 
 
 def is_cancer(kcd3: str) -> bool:
@@ -44,9 +45,9 @@ def apply(draft: list[dict], review: list[dict]) -> list[dict]:
             new["alt_department_codes"] = rv.get("alt_department_codes", "")
         for k in ADDED[:-1]:
             new[k] = rv.get(k, "")
-        new["hide_name"] = ""
+        new["name_notice"] = ""
         if is_cancer(row["kcd3"]):
-            new["caution"], new["hide_name"] = "Y", "Y"
+            new["caution"], new["name_notice"] = "Y", "Y"
             new["caution_reason"] = new["caution_reason"] or "malignancy"
         alts = [c for c in new["alt_department_codes"].split("|") if c]
         if new["caution"] == "Y" and EMERGENCY not in (new["department_code"], *alts):
@@ -69,8 +70,8 @@ def main() -> int:
         w.writeheader()
         w.writerows(rows)
     caution = sum(r["caution"] == "Y" for r in rows)
-    hidden = sum(r["hide_name"] == "Y" for r in rows)
-    print(f"wrote {OUT.name}: {len(rows)} diseases, caution {caution}, hidden names {hidden}")
+    notice = sum(r["name_notice"] == "Y" for r in rows)
+    print(f"wrote {OUT.name}: {len(rows)} diseases, caution {caution}, name notices {notice}")
     return 0
 
 
