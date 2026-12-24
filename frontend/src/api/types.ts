@@ -64,10 +64,21 @@ export interface DepartmentSummary {
   symptoms: SymptomRef[]
 }
 
+/** 0.11.0: caution tier — not an emergency now, but may become one; see a doctor soon. */
+export interface CautionNotice {
+  title: string
+  message: string
+  reasons: { disease_id: string; reason: string; advice: string | null }[]
+  guidance: { key: 'burn_severity' | 'seizure_first_aid'; title: string; steps: string[]; go_er: string }[]
+}
+
 export interface TriageResult {
   session_id: string
   emergency: boolean
   emergency_notice: EmergencyNotice | null
+  /** 0.11.0: never true together with `emergency`. */
+  caution?: boolean
+  caution_notice?: CautionNotice | null
   /**
    * Screen order. `probability` is for evaluation only and is never shown; the screen shows
    * `likelihood` (contract 0.4.0). `note`: only for a disease rare in Korea (0.3.0).
@@ -78,6 +89,8 @@ export interface TriageResult {
     probability: number
     likelihood?: Likelihood
     note?: string
+    /** 0.11.0: shown under the name (e.g. cancers): not a doctor's judgment. */
+    name_notice?: string
     /** 0.10.0: the user's symptoms that back this disease (names only, no percentage). */
     supporting_symptoms?: SymptomRef[]
   }[]

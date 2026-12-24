@@ -1,6 +1,7 @@
 """Read-only lookups from data/mappings (data-foundation, T11)."""
 
 import csv
+import json
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -97,3 +98,33 @@ def symptom_departments() -> dict[str, SymptomDepartment]:
         )
         for r in _rows("symptom_department.csv")
     }
+
+
+@dataclass(frozen=True)
+class CautionRow:
+    reason_ko: str
+    advice_ko: str
+    condition_symptoms: frozenset[str]  # empty: always; else one of these must be present
+    guidance: str
+    name_notice: bool
+
+
+@cache
+def caution() -> dict[str, CautionRow]:
+    """Caution tier (caution.csv, built by data/v12/build_caution.py, user decisions 2026-12-24)."""
+    return {
+        r["disease_id"]: CautionRow(
+            reason_ko=r["reason_ko"],
+            advice_ko=r["advice_ko"],
+            condition_symptoms=_ids(r["condition_symptoms"]),
+            guidance=r["guidance"],
+            name_notice=r["name_notice"] == "Y",
+        )
+        for r in _rows("caution.csv")
+    }
+
+
+@cache
+def caution_texts() -> dict:
+    """Caution, name-notice and guidance texts (caution_guidance.json)."""
+    return json.loads(_path("caution_guidance.json").read_text(encoding="utf-8"))

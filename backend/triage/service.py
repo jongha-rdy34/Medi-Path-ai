@@ -430,10 +430,51 @@ def alternative_departments(ranked: list[tuple[str, float]], primary: str) -> li
     return [c for c in others if scores[c] >= ALT_DEPARTMENT_MIN][:2]
 
 
+EMERGENCY_DEPARTMENT = "24"
+
+
+def caution_notice(visible: list[tuple[str, float]], ids: list[str]) -> dict | None:
+    """Caution tier (v1.2, user decisions 2026-12-24): screen candidates in caution.csv whose
+    probability is at least CAUTION_MIN_PROB and whose condition symptoms (if any) are present.
+    Never called for an emergency: the emergency notice comes first and alone."""
+    table = mappings.caution()
+    present = set(ids)
+    hits = [
+        (d, table[d])
+        for d, p in visible
+        if d in table
+        and p >= settings.CAUTION_MIN_PROB
+        and (not table[d].condition_symptoms or table[d].condition_symptoms & present)
+    ]
+    if not hits:
+        return None
+    texts = mappings.caution_texts()
+    keys = [row.guidance for _, row in hits if row.guidance]
+    return {
+        "title": texts["common"]["caution"]["title_ko"],
+        "message": texts["common"]["caution"]["body_ko"],
+        "reasons": [
+            {"disease_id": d, "reason": row.reason_ko, "advice": row.advice_ko or None}
+            for d, row in hits
+        ],
+        "guidance": [
+            {
+                "key": key,
+                "title": texts["guidance"][key]["title_ko"],
+                "steps": texts["guidance"][key]["steps_ko"],
+                "go_er": texts["guidance"][key]["go_er_ko"],
+            }
+            for key in dict.fromkeys(keys)
+        ],
+    }
+
+
 def _result(session: TriageSession, **fields) -> dict:
     fields.setdefault(
         "department_summary", department_summary(fields["recommended_departments"][0])
     )
+    fields.setdefault("caution", False)
+    fields.setdefault("caution_notice", None)
     return {
         "session_id": str(session.id),
         "emergency": session.emergency,
@@ -613,6 +654,12 @@ def build_result(session: TriageSession) -> dict:
         | ({"note": RARE_NOTES[rare[d]]} if d in rare else {})
         for d, p in visible
     ]
+    caution = None if session.emergency else caution_notice(visible, ids)
+    texts = mappings.caution_texts()
+    table = mappings.caution()
+    for p in predictions:
+        if p["disease_id"] in table and table[p["disease_id"]].name_notice:
+            p["name_notice"] = texts["common"]["name_notice"]["body_ko"]
     if session.emergency:
         departments = [emergency_department(session)]
         summary = department_summary(departments[0])
@@ -635,10 +682,11 @@ def build_result(session: TriageSession) -> dict:
             for s in p["supporting_symptoms"]
         ]
         lead = [main[0]] if main else []
+        alternatives = [c for c in dict.fromkeys(others) if c not in (primary, "24")][:2]
+        if caution and primary != EMERGENCY_DEPARTMENT:  # caution: the ER is always an option
+            alternatives = [*alternatives[:1], EMERGENCY_DEPARTMENT]
         summary = department_summary(
-            departments[0],
-            symptom_evidence([*lead, *backing] or ids),
-            [c for c in dict.fromkeys(others) if c not in (primary, "24")][:2],
+            departments[0], symptom_evidence([*lead, *backing] or ids), alternatives
         )
     if not predictions:  # nothing left to explain by disease: say where to go instead
         explanation = (
@@ -661,4 +709,6 @@ def build_result(session: TriageSession) -> dict:
         department_summary=summary,
         explanation=explanation,
         model_version=version,
+        caution=caution is not None,
+        caution_notice=caution,
     )

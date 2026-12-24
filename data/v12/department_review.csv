@@ -5,7 +5,7 @@ acute kidney injury,Y,chronic renal failure,,,,,,
 acute pancreatitis,Y,extreme pain,,,,,,
 acute respiratory distress syndrome (ards),Y,acute respiratory failure,,,,,,
 allergy,Y,anaphylaxis,neck/throat swelling with breathing trouble (anaphylaxis respiratory symptoms),throat_swelling|throat_feels_tight|breathlessness|wheezing,,,,
-angina,Y,heart attack,"chest pain lasting 15 minutes or more, or not relieved by NTG when already taking it: visit a hospital immediately",,,,,duration and NTG are follow-up questions
+angina,Y,heart attack,"chest pain lasting 15 minutes or more, continuing at rest, with cold sweat or breathlessness, or not relieved by NTG when already taking it: visit a hospital immediately",,,,,"shown as advice; duration, rest and NTG are not asked yet"
 atelectasis,Y,acute respiratory failure,,,,,,
 burn,Y,burn severity,looks second-degree or worse: go to the emergency room,,burn_severity,,,guidance text needs medical review
 encephalitis,Y,brain damage,,,,,,

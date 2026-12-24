@@ -291,6 +291,104 @@
       "disclaimer": "이 결과는 의학적 진단이 아니며 참고용 안내입니다. 정확한 진단과 치료는 의료진에게 받으세요.",
       "model_version": "baseline-2026.11.0",
       "created_at": "2026-11-18T09:05:10+09:00"
+    },
+    "caution": {
+      "session_id": "5d8a1e2c-3b4f-4a6d-9e7c-1f2a3b4c5d6e",
+      "emergency": false,
+      "emergency_notice": null,
+      "caution": true,
+      "caution_notice": {
+        "title": "빠른 진료가 필요할 수 있습니다",
+        "message": "지금은 응급 상황이 아닐 수 있지만, 증상이 악화되면 응급으로 이어질 수 있습니다. 가능한 빨리 병원에 내원해서 진료를 받으시길 바랍니다. 증상이 갑자기 심해지면 바로 119에 연락하거나 응급실로 가세요.",
+        "reasons": [
+          {
+            "disease_id": "allergy",
+            "reason": "알레르기는 아나필락시스(심한 알레르기 반응)로 진행할 수 있어 빠른 진료가 필요합니다.",
+            "advice": "목이 붓거나 숨쉬기 힘들면 바로 119에 연락하세요."
+          }
+        ],
+        "guidance": []
+      },
+      "predictions": [
+        {
+          "disease_id": "allergy",
+          "disease_name_ko": "알레르기",
+          "probability": 0.55,
+          "likelihood": "medium",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "skin_rash",
+              "name_ko": "피부 발진"
+            },
+            {
+              "symptom_id": "breathlessness",
+              "name_ko": "호흡곤란"
+            }
+          ]
+        },
+        {
+          "disease_id": "bronchial_asthma",
+          "disease_name_ko": "기관지 천식",
+          "probability": 0.21,
+          "likelihood": "medium",
+          "supporting_symptoms": [
+            {
+              "symptom_id": "breathlessness",
+              "name_ko": "호흡곤란"
+            }
+          ]
+        }
+      ],
+      "order_adjusted": false,
+      "recommended_departments": [
+        {
+          "code": "13",
+          "name_ko": "이비인후과",
+          "reason": "재채기·콧물 같은 코 증상이 중심이면 이비인후과에서 진료합니다."
+        }
+      ],
+      "department_summary": {
+        "primary": {
+          "code": "13",
+          "name_ko": "이비인후과"
+        },
+        "alternatives": [
+          {
+            "code": "01",
+            "name_ko": "내과"
+          },
+          {
+            "code": "24",
+            "name_ko": "응급의학과"
+          }
+        ],
+        "reason": "피부 발진·호흡곤란 증상은 이비인후과 진료가 적합합니다.",
+        "symptoms": [
+          {
+            "symptom_id": "skin_rash",
+            "name_ko": "피부 발진"
+          },
+          {
+            "symptom_id": "breathlessness",
+            "name_ko": "호흡곤란"
+          }
+        ]
+      },
+      "explanation": "입력하신 피부 발진과 호흡곤란은 알레르기 반응에서 나타날 수 있습니다.",
+      "structured_symptoms": {
+        "symptoms": [
+          {
+            "symptom_id": "skin_rash"
+          },
+          {
+            "symptom_id": "breathlessness",
+            "severity": "mild"
+          }
+        ]
+      },
+      "disclaimer": "이 결과는 의학적 진단이 아니며 참고용 안내입니다. 정확한 진단과 치료는 의료진에게 받으세요.",
+      "model_version": "dropout-2026.11.0",
+      "created_at": "2026-12-24T09:10:00+09:00"
     }
   },
   "resultNotReady": {
