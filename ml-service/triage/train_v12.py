@@ -9,7 +9,7 @@ Usage (from ml-service/, after the data/v12 steps; the raw CSV is in data/raw/):
 - Split per disease over unique combinations: test_frac to test (diseases with fewer than
   MIN_FOR_TEST combinations stay in training only). Training rows are capped per disease so the
   big diseases do not swamp the small ones, then get one symptom-dropout copy each (T30 C-2).
-- Department: the summed probability per department of data/v12/disease_department_draft.csv.
+- Department: the summed probability per department of data/v12/disease_department_reviewed.csv (user-reviewed).
 Same seed -> same model. The model is a draft for evaluation; production keeps dropout-2026.11.0.
 """
 
@@ -43,7 +43,7 @@ RAW = (
 MAP_CSV = V12 / "kaggle773_symptom_map.csv"
 KEPT_CSV = V12 / "diseases_kept.csv"
 DRAFT_CSV = V12 / "symptoms_draft.csv"
-DEPT_CSV = V12 / "disease_department_draft.csv"
+DEPT_CSV = V12 / "disease_department_reviewed.csv"
 MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 VERSION = "v12-773-draft"
 TEST_FRAC = 0.1

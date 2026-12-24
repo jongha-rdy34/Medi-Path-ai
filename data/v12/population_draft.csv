@@ -1,0 +1,46 @@
+disease,name_ko,sex,min_age,basis,review_status
+atrophic vaginitis,위축성 질염,F,,산부인과 질환,draft
+benign vaginal discharge (leukorrhea),생리적 질 분비물(냉),F,,산부인과 질환,draft
+cervical cancer,자궁경부암,F,,산부인과 질환,draft
+cervicitis,자궁경부염,F,,산부인과 질환,draft
+ectopic pregnancy,자궁외 임신,F,,산부인과 질환,draft
+endometrial cancer,자궁내막암,F,,산부인과 질환,draft
+endometriosis,자궁내막증,F,,산부인과 질환,draft
+female genitalia infection,여성 생식기 감염,F,,산부인과 질환,draft
+hyperemesis gravidarum,임신 오조(심한 입덧),F,,산부인과 질환,draft
+hypertension of pregnancy,임신성 고혈압,F,,산부인과 질환,draft
+idiopathic absence of menstruation,무월경,F,,산부인과 질환,draft
+idiopathic excessive menstruation,월경 과다,F,,산부인과 질환,draft
+idiopathic irregular menstrual cycle,불규칙 월경,F,,산부인과 질환,draft
+idiopathic nonmenstrual bleeding,비정상 자궁 출혈,F,,산부인과 질환,draft
+idiopathic painful menstruation,월경통,F,,산부인과 질환,draft
+induced abortion,인공 임신중절,F,,산부인과 질환,draft
+menopause,폐경기 증상,F,,산부인과 질환,draft
+missed abortion,계류 유산,F,,산부인과 질환,draft
+mittelschmerz,배란통,F,,산부인과 질환,draft
+ovarian cyst,난소 낭종,F,,산부인과 질환,draft
+ovarian torsion,난소 염전,F,,산부인과 질환,draft
+pelvic inflammatory disease,골반 염증성 질환,F,,산부인과 질환,draft
+pelvic organ prolapse,골반 장기 탈출증,F,,산부인과 질환,draft
+polycystic ovarian syndrome (pcos),다낭성 난소 증후군,F,,산부인과 질환,draft
+preeclampsia,전자간증,F,,산부인과 질환,draft
+premenstrual tension syndrome,월경 전 증후군,F,,산부인과 질환,draft
+problem during pregnancy,임신 중 문제,F,,산부인과 질환,draft
+spontaneous abortion,자연 유산,F,,산부인과 질환,draft
+threatened pregnancy,절박 유산,F,,산부인과 질환,draft
+uterine atony,자궁 무력증,F,,산부인과 질환,draft
+uterine fibroids,자궁근종,F,,산부인과 질환,draft
+vaginal cyst,질 낭종,F,,산부인과 질환,draft
+vaginal yeast infection,질 칸디다증,F,,산부인과 질환,draft
+vaginismus,질경련,F,,산부인과 질환,draft
+vaginitis,질염,F,,산부인과 질환,draft
+vulvar disorder,외음부 질환,F,,산부인과 질환,draft
+vulvodynia,외음부 통증,F,,산부인과 질환,draft
+prostate cancer,전립선암,M,,남성 생식기,draft
+benign prostatic hyperplasia (bph),전립선 비대증,M,,남성 생식기,draft
+alzheimer disease,알츠하이머병,,65,노인성 질환,draft
+dementia,치매,,65,노인성 질환,draft
+lewy body dementia,루이소체 치매,,65,노인성 질환,draft
+parkinson disease,파킨슨병,,60,노인성 질환,draft
+macular degeneration,황반변성,,60,노인성 질환,draft
+polymyalgia rheumatica,류마티스성 다발근통,,50,노인성 질환,draft
