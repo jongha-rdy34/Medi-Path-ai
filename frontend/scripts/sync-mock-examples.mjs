@@ -18,7 +18,7 @@ export function extractExamples(contractText) {
   return {
     session: json(paths['/api/triage/sessions'].post, '201').example,
     message: { needsMoreInfo: msg.needsMoreInfo.value, resultReady: msg.resultReady.value, emergency: msg.emergency.value },
-    result: { normal: result.normal.value, emergency: result.emergency.value },
+    result: { normal: result.normal.value, emergency: result.emergency.value, caution: result.caution.value },
     resultNotReady: json(paths['/api/triage/sessions/{session_id}/result'].get, '409').example,
     // 0.6.0: result feedback and the consent answer
     feedback: json(paths['/api/triage/sessions/{session_id}/feedback'].post, '200').example,

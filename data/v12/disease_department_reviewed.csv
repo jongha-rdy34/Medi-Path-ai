@@ -28,7 +28,7 @@ alzheimer disease,알츠하이머병,G30|F00,02,03,02:43%|03:17%|01:12%,833437,,
 anal fissure,치열,K60,04,,04:97%|11:1%|01:1%,132892,,,,,,,,,reviewed
 anemia,빈혈,D64,01,,01:78%|23:8%|11:5%,153329,,,,,,,,,reviewed
 anemia due to chronic kidney disease,만성 콩팥병 빈혈,D63|N18,01,,01:82%|04:9%|07:3%,463933,,,,,,,,,reviewed
-angina,협심증,I20,01,24,01:94%|24:2%|07:2%,713629,,Y,soon,heart attack,"chest pain lasting 15 minutes or more, or not relieved by NTG when already taking it: visit a hospital immediately",,,,reviewed
+angina,협심증,I20,01,24,01:94%|24:2%|07:2%,713629,,Y,soon,heart attack,"chest pain lasting 15 minutes or more, continuing at rest, with cold sweat or breathlessness, or not relieved by NTG when already taking it: visit a hospital immediately",,,,reviewed
 ankylosing spondylitis,강직성 척추염,M45,01,,01:80%|05:8%|12:3%,65759,,,,,,,,,reviewed
 anxiety,불안 장애,F41,03,,03:79%|01:11%|02:3%,782111,,,,,,,,,reviewed
 aortic valve disease,대동맥판막 질환,I35,01,07,01:74%|07:23%|23:1%,55502,,,,,,,,,reviewed

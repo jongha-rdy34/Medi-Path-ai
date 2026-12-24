@@ -1,0 +1,58 @@
+disease_id,name_ko,caution_level,reason_ko,advice_ko,condition_symptoms,guidance,name_notice
+abdominal_aortic_aneurysm,복부 대동맥류,urgent,복부 대동맥류는 대동맥이 파열될 수 있어 빠른 진료가 필요합니다.,,,,
+abdominal_hernia,복벽 탈장,soon,복벽 탈장은 장이 괴사하거나 복막염·패혈증으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+acute_glaucoma,급성 녹내장,urgent,급성 녹내장은 시력을 영구히 잃을 수 있어 빠른 진료가 필요합니다.,,,,
+acute_kidney_injury,급성 신손상,soon,급성 신손상은 만성 신부전으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+acute_pancreatitis,급성 췌장염,soon,급성 췌장염은 심한 통증과 합병증이 생길 수 있어 빠른 진료가 필요합니다.,,,,
+acute_respiratory_distress_syndrome_ards,급성 호흡곤란 증후군,urgent,급성 호흡곤란 증후군은 급성 호흡부전으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+allergy,알레르기,soon,알레르기는 아나필락시스(심한 알레르기 반응)로 진행할 수 있어 빠른 진료가 필요합니다.,목이 붓거나 숨쉬기 힘들면 바로 119에 연락하세요.,throat_swelling|throat_feels_tight|breathlessness|wheezing,,
+angina,협심증,soon,협심증은 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,"가슴 통증이 15분 이상 계속되거나, 가만히 있어도 계속되거나, 식은땀·호흡곤란이 함께 있거나, 평소 드시는 니트로글리세린(NTG)을 드셔도 나아지지 않으면 바로 119에 연락하세요.",,,
+appendicitis,충수염(맹장염),urgent,충수염(맹장염)은 터지거나 복막염으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+atelectasis,무기폐,soon,무기폐는 급성 호흡부전으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+bladder_cancer,방광암,soon,방광암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+bone_cancer,골암,soon,골암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+brain_cancer,뇌암,soon,뇌암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+burn,화상,soon,화상은 화상 정도에 따라 응급 치료가 필요할 수 있어 빠른 진료가 필요합니다.,물집이 생기는 등 2도 이상으로 보이면 응급실로 가세요.,,burn_severity,
+cardiac_arrest,심정지,urgent,심정지는 생명이 위험할 수 있어 빠른 진료가 필요합니다.,,,,
+cervical_cancer,자궁경부암,soon,자궁경부암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+diabetic_ketoacidosis,당뇨병성 케톤산증,urgent,당뇨병성 케톤산증은 의식을 잃을 수 있어 빠른 진료가 필요합니다.,,,,
+ectopic_pregnancy,자궁외 임신,urgent,자궁외 임신은 파열되어 출혈성 쇼크가 올 수 있어 빠른 진료가 필요합니다.,,,,
+encephalitis,뇌염,urgent,뇌염은 뇌 손상으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+endocarditis,심내막염,soon,심내막염은 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+endometrial_cancer,자궁내막암,soon,자궁내막암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+epilepsy,뇌전증,soon,뇌전증은 발작이 길어지거나 반복되면 위험할 수 있어 빠른 진료가 필요합니다.,,,seizure_first_aid,
+gastrointestinal_hemorrhage,위장관 출혈,urgent,위장관 출혈은 출혈로 쇼크가 올 수 있어 빠른 진료가 필요합니다.,,,,
+head_and_neck_cancer,두경부암,soon,두경부암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+heart_attack,심근경색,urgent,"심근경색은 심장 근육이 손상되는 응급 상황(심근경색, MI)으로 이어질 수 있어 빠른 진료가 필요합니다.",,,,
+heart_failure,심부전,soon,심부전은 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+hemiplegia,편마비,soon,편마비는 뇌 손상으로 이어질 수 있어 빠른 진료가 필요합니다.,한쪽 팔다리에 힘이 빠지거나 말이 어눌해지면 바로 119에 연락하세요.,weakness_of_one_body_side|slurred_speech,,
+intracerebral_hemorrhage,뇌내출혈,urgent,뇌내출혈은 뇌경색으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+ischemia_of_the_bowel,허혈성 장질환,urgent,허혈성 장질환은 조직 괴사로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+ischemic_heart_disease,허혈성 심장질환,soon,허혈성 심장질환은 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+kidney_cancer,신장암,soon,신장암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+lung_cancer,폐암,soon,폐암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+lymphoma,림프종,soon,림프종은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+melanoma,흑색종,soon,흑색종은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+meningitis,수막염,urgent,수막염은 패혈증이나 뇌 손상으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+myasthenia_gravis,중증 근무력증,soon,중증 근무력증은 호흡부전으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+ovarian_torsion,난소 염전,urgent,난소 염전은 난소가 괴사할 수 있어 빠른 진료가 필요합니다.,,,,
+pancreatic_cancer,췌장암,soon,췌장암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+paroxysmal_supraventricular_tachycardia,발작성 상심실성 빈맥,soon,발작성 상심실성 빈맥은 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+paroxysmal_ventricular_tachycardia,발작성 심실 빈맥,urgent,발작성 심실 빈맥은 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+peritonitis,복막염,urgent,복막염은 조직 괴사로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+pneumothorax,기흉,urgent,기흉은 긴장성 기흉으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+preeclampsia,전자간증,urgent,전자간증은 자간증(경련)으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+premature_ventricular_contractions_pvcs,심실 조기 수축,soon,심실 조기 수축은 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+prostate_cancer,전립선암,soon,전립선암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+pulmonary_embolism,폐색전증,urgent,폐색전증은 호흡부전으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+sepsis,패혈증,urgent,패혈증은 쇼크와 여러 장기 손상으로 진행할 수 있어 빠른 진료가 필요합니다.,,,,
+skin_cancer,피부암,soon,피부암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+soft_tissue_sarcoma,연부조직 육종,soon,연부조직 육종은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+stomach_cancer,위암,soon,위암은 정확한 확인을 위해 검사가 필요할 수 있어 빠른 진료가 필요합니다.,,,,Y
+stroke,뇌졸중,urgent,뇌졸중은 의식 저하로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+subarachnoid_hemorrhage,지주막하 출혈,urgent,지주막하 출혈은 뇌 손상으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+subdural_hemorrhage,경막하 출혈,urgent,경막하 출혈은 뇌압이 올라갈 수 있어 빠른 진료가 필요합니다.,,,,
+testicular_torsion,고환 염전,urgent,고환 염전은 고환이 괴사할 수 있어 빠른 진료가 필요합니다.,,,,
+thoracic_aortic_aneurysm,흉부 대동맥류,urgent,흉부 대동맥류는 심근경색 등 심장 응급으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+transient_ischemic_attack,일과성 허혈 발작,urgent,일과성 허혈 발작은 뇌경색으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,
+paralysis_brain_hemorrhage,뇌내출혈,urgent,뇌내출혈은 뇌경색으로 이어질 수 있어 빠른 진료가 필요합니다.,,,,

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care API
-  version: 0.10.0
+  version: 0.11.0
   summary: 증상 기반 진료과·병원 안내 서비스 공개 API (v0)
   description: |
     증상 기반 진료과·병원 안내 서비스의 공개 API 계약입니다.
@@ -12,6 +12,7 @@ info:
     - 사용자가 보낸 원문 증상(`text`)은 기본적으로 **저장하지 않습니다.** 서버는 구조화 증상(표준 증상 ID), 마스킹한 근거 조각(30자 이내), 시군구 코드만 저장합니다.
       (0.6.0) 결과가 도움이 안 됐다고 답한 사용자가 **동의할 때만** 그 세션의 입력 문장을 마스킹해 30일 보관합니다(`POST .../consent`). 동의 전에는 서버 세션 임시 저장소(30분)에만 있고 DB·로그·파일에 남지 않습니다.
     - 위급 신호가 감지되면 `emergency: true`와 `emergency_notice`가 함께 내려옵니다. 화면은 이를 다른 내용보다 먼저 보여 줘야 합니다.
+    - (0.11.0) 위급이 아니지만 화면 후보 질환 중 응급으로 발전할 수 있는 질환이 있으면 `caution: true`와 `caution_notice`가 내려옵니다(주의 단계). 위급과 함께 내려오지 않습니다.
 
     ## 공통 규칙
     - 로그인이 없습니다. 세션은 `session_id`(UUID)로만 식별합니다.
@@ -326,6 +327,58 @@ paths:
                     disclaimer: 이 결과는 의학적 진단이 아니며 참고용 안내입니다. 정확한 진단과 치료는 의료진에게 받으세요.
                     model_version: baseline-2026.11.0
                     created_at: '2026-11-18T09:05:10+09:00'
+                caution:
+                  summary: (0.11.0) 주의 단계 결과
+                  value:
+                    session_id: 5d8a1e2c-3b4f-4a6d-9e7c-1f2a3b4c5d6e
+                    emergency: false
+                    emergency_notice: null
+                    caution: true
+                    caution_notice:
+                      title: "빠른 진료가 필요할 수 있습니다"
+                      message: "지금은 응급 상황이 아닐 수 있지만, 증상이 악화되면 응급으로 이어질 수 있습니다. 가능한 빨리 병원에 내원해서 진료를 받으시길 바랍니다. 증상이 갑자기 심해지면 바로 119에 연락하거나 응급실로 가세요."
+                      reasons:
+                        - disease_id: allergy
+                          reason: "알레르기는 아나필락시스(심한 알레르기 반응)로 진행할 수 있어 빠른 진료가 필요합니다."
+                          advice: "목이 붓거나 숨쉬기 힘들면 바로 119에 연락하세요."
+                      guidance: []
+                    predictions:
+                      - disease_id: allergy
+                        disease_name_ko: 알레르기
+                        probability: 0.55
+                        likelihood: medium
+                        supporting_symptoms:
+                          - {symptom_id: skin_rash, name_ko: 피부 발진}
+                          - {symptom_id: breathlessness, name_ko: 호흡곤란}
+                      - disease_id: bronchial_asthma
+                        disease_name_ko: 기관지 천식
+                        probability: 0.21
+                        likelihood: medium
+                        supporting_symptoms:
+                          - {symptom_id: breathlessness, name_ko: 호흡곤란}
+                    order_adjusted: false
+                    recommended_departments:
+                      - code: '13'
+                        name_ko: 이비인후과
+                        reason: 재채기·콧물 같은 코 증상이 중심이면 이비인후과에서 진료합니다.
+                    department_summary:
+                      primary: {code: '13', name_ko: 이비인후과}
+                      alternatives:
+                        - {code: '01', name_ko: 내과}
+                        - {code: '24', name_ko: 응급의학과}
+                      reason: 피부 발진·호흡곤란 증상은 이비인후과 진료가 적합합니다.
+                      symptoms:
+                        - {symptom_id: skin_rash, name_ko: 피부 발진}
+                        - {symptom_id: breathlessness, name_ko: 호흡곤란}
+                    explanation: 입력하신 피부 발진과 호흡곤란은 알레르기 반응에서 나타날 수 있습니다.
+                    structured_symptoms:
+                      symptoms:
+                        - symptom_id: skin_rash
+                        - symptom_id: breathlessness
+                          severity: mild
+                    disclaimer: 이 결과는 의학적 진단이 아니며 참고용 안내입니다. 정확한 진단과 치료는 의료진에게 받으세요.
+                    model_version: dropout-2026.11.0
+                    created_at: '2026-12-24T09:10:00+09:00'
         '404':
           $ref: '#/components/responses/SessionNotFound'
         '409':
@@ -899,6 +952,51 @@ components:
           type: string
           enum: ['119']
 
+    CautionNotice:
+      type: object
+      description: >-
+        (0.11.0 추가) 주의 단계 안내. 화면은 결과 맨 위(위급 배너 자리)에 위급보다 약한 강조로 보여 줍니다.
+      required: [title, message, reasons, guidance]
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        reasons:
+          type: array
+          minItems: 1
+          description: 주의가 붙은 화면 후보 질환별 이유. 화면 순서와 같습니다.
+          items:
+            type: object
+            required: [disease_id, reason, advice]
+            properties:
+              disease_id:
+                $ref: '#/components/schemas/DiseaseId'
+              reason:
+                type: string
+              advice:
+                description: 바로 119·응급실로 가야 하는 경우. 없으면 null.
+                type: [string, 'null']
+        guidance:
+          type: array
+          description: 대응 요령(예 화상 정도 확인, 발작 시 대응). 없으면 빈 목록.
+          items:
+            type: object
+            required: [key, title, steps, go_er]
+            properties:
+              key:
+                type: string
+                enum: [burn_severity, seizure_first_aid]
+              title:
+                type: string
+              steps:
+                type: array
+                minItems: 1
+                items:
+                  type: string
+              go_er:
+                type: string
+
     CreateSessionRequest:
       type: object
       additionalProperties: false
@@ -1085,6 +1183,11 @@ components:
           description: >-
             국내에서 드문 질환일 때만 붙는 짧은 안내(예: 해외여행 이력 확인). 없으면 필드가 빠집니다.
             (2026-11-13 추가, 선택 필드라 하위 호환)
+        name_notice:
+          type: string
+          description: >-
+            (0.11.0 추가, 선택 필드) 암처럼 이름을 보여 줄 때 고지가 필요한 질환에만 붙는 문구
+            (의료진의 진단이 아니라는 안내). 화면은 질환 이름 바로 아래에 보여 줍니다.
         supporting_symptoms:
           type: array
           maxItems: 30
@@ -1190,6 +1293,16 @@ components:
           description: >-
             국내에서 드문 질환 때문에 화면 Top-3 순서가 바뀌었으면 true. 화면은 이때만 "국내 발생 빈도를 반영해
             순서를 조정했습니다."를 보여 줍니다. 민감 질환 숨김은 반영하지 않습니다. 2026-11-15 추가, 선택 필드.
+        caution:
+          type: boolean
+          description: >-
+            (0.11.0 추가, 선택 필드라 하위 호환) true이면 주의 단계입니다. 지금은 응급이 아닐 수 있지만 응급으로
+            발전할 수 있어 빠른 진료가 필요한 질환이 화면 후보에 있습니다. `emergency: true`이면 항상 false입니다.
+        caution_notice:
+          description: "(0.11.0 추가) `caution: true`일 때만 내려오고, 아니면 null이거나 빠집니다."
+          oneOf:
+            - $ref: '#/components/schemas/CautionNotice'
+            - type: 'null'
         recommended_departments:
           type: array
           minItems: 1

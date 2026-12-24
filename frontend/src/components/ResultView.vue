@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Likelihood, TriageResult } from '../api/types'
+import CautionBanner from './CautionBanner.vue'
 import DepartmentCard from './DepartmentCard.vue'
 import EmergencyBanner from './EmergencyBanner.vue'
 import HospitalFinder from '../features/hospitals/HospitalFinder.vue'
@@ -29,6 +30,8 @@ const basis = summary?.symptoms.map((s) => s.name_ko) ?? []
     <!-- Emergency (design 2026-12-21): 119 first, then the nearby ER finder; the diseases are only
          a folded reference below, since the action now is 119 or the ER, not a department visit. -->
     <NearbyEmergencyRooms v-if="result.emergency" />
+    <!-- Caution tier (contract 0.11.0): never with an emergency; above the department card. -->
+    <CautionBanner v-if="!result.emergency && result.caution && result.caution_notice" :notice="result.caution_notice" />
     <details v-if="result.emergency && (result.predictions.length || result.explanation)" class="mp-card reference" data-test="emergency-reference">
       <summary>참고: 가능성 있는 질환과 설명 보기</summary>
       <ul v-if="result.predictions.length" class="predictions">
@@ -64,6 +67,7 @@ const basis = summary?.symptoms.map((s) => s.name_ko) ?? []
           <span v-if="p.likelihood" :class="['likelihood', p.likelihood]" data-test="likelihood">
             {{ LABELS[p.likelihood] }}
           </span>
+          <p v-if="p.name_notice" class="note" data-test="name-notice">{{ p.name_notice }}</p>
           <p v-if="p.note" class="note" data-test="prediction-note">{{ p.note }}</p>
         </li>
       </ul>
