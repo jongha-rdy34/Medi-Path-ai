@@ -30,3 +30,5 @@ transient ischemic attack,Y,brain infarction,,,,,,
 heart attack,Y,heart attack,,,,24,01,may explain MI (myocardial infarction)
 fracture of the facial bones,,,,,,04,05,
 fracture of the jaw,,,,,,04,05,
+flu,,,,,,01,11|13,age unknown: adult first (user 2026-12-24)
+pneumonia,,,,,,01,11,age unknown: adult first (user 2026-12-24)

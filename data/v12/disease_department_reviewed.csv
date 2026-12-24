@@ -174,7 +174,7 @@ eye alignment disorder,사시,H50,12,,12:98%|11:1%|09:1%,171762,,,,,,,,reviewed
 female genitalia infection,여성 생식기 감염,N76|N77,10,,10:97%|01:1%|11:1%,1005439,,,,,,,,reviewed
 fibroadenoma,섬유선종,D24,04,,04:88%|10:7%|01:4%,380442,,,,,,,,reviewed
 fibromyalgia,섬유근육통,M79,01,05,01:33%|05:23%|13:9%,2309297,top_share_below_40,,,,,,,reviewed
-flu,독감(인플루엔자),J10|J11,11,13|01,11:37%|13:28%|01:25%,3513347,top_share_below_40,,,,,,,reviewed
+flu,독감(인플루엔자),J10|J11,01,11|13,11:37%|13:28%|01:25%,3513347,top_share_below_40,,,,,,,reviewed
 fluid overload,체액 과다,E87,01,,01:69%|24:9%|11:7%,65138,,,,,,,,reviewed
 food allergy,음식 알레르기,T78,24,01|11,24:36%|01:24%|11:19%,171703,top_share_below_40,,,,,,,reviewed
 foreign body in the eye,눈 이물,T15,12,,12:98%|24:1%|13:0%,377589,,,,,,,,reviewed
@@ -367,7 +367,7 @@ pinworm infection,요충 감염,B80,11,,11:82%|01:12%|10:3%,224,,,,,,,,reviewed
 pityriasis rosea,장미색 비강진,L42,14,,14:92%|15:4%|11:2%,26837,,,,,,,,reviewed
 plantar fasciitis,족저근막염,M72,05,,05:71%|09:10%|06:6%,360997,,,,,,,,reviewed
 pleural effusion,흉막 삼출,J90|J91,01,,01:74%|24:9%|07:8%,23681,,,,,,,,reviewed
-pneumonia,폐렴,J18|J15|J12,11,01,11:45%|01:36%|13:9%,1122464,,,,,,,,reviewed
+pneumonia,폐렴,J18|J15|J12,01,11,11:45%|01:36%|13:9%,1122464,,,,,,,,reviewed
 pneumothorax,기흉,J93,07,01|24,07:58%|01:21%|04:8%,22193,,Y,tension pneumothorax,,,,,reviewed
 poisoning due to analgesics,진통제 중독,T39,24,01,24:61%|01:22%|11:12%,1064,,,,,,,,reviewed
 poisoning due to antimicrobial drugs,항생제 중독,T36|T37,12,24|11,12:28%|24:28%|11:19%,64,few_patients|top_share_below_40,,,,,,,reviewed

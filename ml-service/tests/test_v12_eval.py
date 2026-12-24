@@ -102,7 +102,40 @@ def test_main_takes_a_private_case_file_and_run_folders(tmp_path):
     ])  # fmt: skip
     result = json.loads((out / "e3.json").read_text(encoding="utf-8"))
     assert list(result) == ["E3 g3 (확대 사전, 재학습)"]
-    model_only = result["E3 g3 (확대 사전, 재학습)"][0]
+    model_only = result["E3 g3 (확대 사전, 재학습)"]["table"][0]
     assert (model_only["id"], model_only["majority"]["strict"]) == ("model", 1.0)
     text = (out / "e3.md").read_text(encoding="utf-8")
     assert "비공개" in text
+
+
+def test_candidate_a_uses_e1_emergency_only_when_e1_was_called():
+    model = FakeModel({frozenset({"ear_pain"}): [("otitis", 0.9)]})
+    dept = {"otitis": "13"}
+    rows = [g3("A", r, ["ear_pain"]) for r in (1, 2, 3)]
+    # E1 says emergency, but confidence 0.9 >= 0.3: E1 is not called, so no emergency
+    e1 = {"A": [{"primary": "24", "emergency": True}] * 3}
+    table = {m["id"]: m for m in v12_eval.mix_table(CASES, v12_eval.answers(rows, model, dept), e1)}
+    a = table["model_or_e1_if_conf_lt_0.3"]
+    assert (a["majority"]["strict"], a["llm_share"], a["emergency_over"]) == (1.0, 0.0, 0)
+    ref = table["model_or_e1_if_conf_lt_0.3_ref_or_always"]
+    assert (ref["majority"]["strict"], ref["emergency_over"]) == (0.0, 1)
+    # when E1 is called (no symptom), its emergency counts
+    rows = [g3("B", r, []) for r in (1, 2, 3)]
+    e1 = {"B": [{"primary": "49", "emergency": True}] * 3}
+    table = {m["id"]: m for m in v12_eval.mix_table(CASES, v12_eval.answers(rows, model, dept), e1)}
+    assert table["model_or_e1_if_conf_lt_0.3"]["emergency_over"] == 1
+
+
+def test_coverage_counts_cases_and_repeats_and_warns():
+    model = FakeModel({frozenset({"ear_pain"}): [("otitis", 0.9)]})
+    rows = [g3("A", r, ["ear_pain"]) for r in (1, 2, 3)] + [g3("B", 1, ["ear_pain"])]
+    e1 = {"A": [{"primary": "13", "emergency": False}] * 3,
+          "B": [{"primary": "13", "emergency": False}] * 3}  # fmt: skip
+    cov = v12_eval.coverage(CASES, v12_eval.answers(rows, model, {"otitis": "13"}), e1, reps=3)
+    assert cov == {"cases": 3, "scored": 2, "missing": 1, "short": 1,
+                   "model_reps": {"0": 1, "1": 1, "3": 1}, "e1_reps": {"0": 1, "3": 2}}  # fmt: skip
+    text = v12_eval.render({"run": {"coverage": cov, "table": []}})
+    assert "채점 문장 2 / 3" in text and "경고" in text
+    ok = {"cases": 1, "scored": 1, "missing": 0, "short": 0, "model_reps": {"3": 1},
+          "e1_reps": {"3": 1}}  # fmt: skip
+    assert "경고" not in v12_eval.render({"run": {"coverage": ok, "table": []}})
