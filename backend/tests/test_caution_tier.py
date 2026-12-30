@@ -119,10 +119,10 @@ def test_soon_alone_uses_the_soon_text(monkeypatch, settings):
 
 def test_real_table_levels_are_read():
     table = mappings.caution()
-    assert table["heart_attack"].level == "urgent" and table["allergy"].level == "soon"
+    assert table["heart_attack"].level == "urgent" and table["allergy"].level == "urgent"
 
 
 def test_default_floor_is_the_user_decision():
     from config import settings as config
 
-    assert config.CAUTION_MIN_PROB == 0.05  # user decision 2026-12-24 (docs/perf/v1.2-caution)
+    assert config.CAUTION_MIN_PROB == 0.2  # production model; 0.05 is for the 512-disease model

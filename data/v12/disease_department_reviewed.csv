@@ -22,7 +22,7 @@ alcohol abuse,알코올 남용,F10,03,,03:88%|24:7%|01:2%,61190,,,,,,,,,reviewed
 alcohol intoxication,알코올 중독(급성),F10|T51,03,,03:86%|24:8%|01:2%,62305,,,,,,,,,reviewed
 alcohol withdrawal,알코올 금단,F10,03,,03:88%|24:7%|01:2%,61190,,,,,,,,,reviewed
 alcoholic liver disease,알코올성 간질환,K70,01,,01:89%|23:4%|24:3%,86295,,,,,,,,,reviewed
-allergy,알레르기,T78|J30,13,11|01|24,13:47%|11:27%|01:19%,6695459,,Y,soon,anaphylaxis,neck/throat swelling with breathing trouble (anaphylaxis respiratory symptoms),throat_swelling|throat_feels_tight|breathlessness|wheezing,,,reviewed
+allergy,알레르기,T78|J30,13,11|01|24,13:47%|11:27%|01:19%,6695459,,Y,urgent,anaphylaxis,neck/throat swelling with breathing trouble (anaphylaxis respiratory symptoms),throat_swelling|throat_feels_tight|breathlessness|wheezing,,,reviewed
 alopecia,탈모,L63|L64|L65,14,,14:81%|15:9%|01:3%,169085,,,,,,,,,reviewed
 alzheimer disease,알츠하이머병,G30|F00,02,03,02:43%|03:17%|01:12%,833437,,,,,,,,,reviewed
 anal fissure,치열,K60,04,,04:97%|11:1%|01:1%,132892,,,,,,,,,reviewed

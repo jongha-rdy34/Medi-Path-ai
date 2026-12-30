@@ -93,7 +93,7 @@ python data/v12/apply_department_review.py
 
 - `disease_department_draft.csv`(심평원 통계로 만든 초안)는 그대로 두고, 검수 내용은 `department_review.csv`에 적습니다. 위 명령이 둘을 합쳐 **`disease_department_reviewed.csv`**(512행, 모두 `reviewed`)를 만듭니다. 학습·평가(`ml-service/triage/train_v12.py`)는 이 파일을 씁니다.
 - **주의 단계**(`caution=Y`, 56종): 지금은 응급이 아닐 수 있으나 응급으로 발전할 수 있어 빨리 진료를 받아야 하는 질환입니다. 검수 목록 41종(2026-12-24에 12종 추가)에 암 15종을 더한 수입니다.
-  - `caution_level`: **urgent**(즉시 확인, 26종)와 **soon**(빠른 진료, 30종, 암 포함)으로 나눕니다. 둘 다 해당하면 urgent 문구만 보여 줍니다. 주의 질환은 대안 진료과에 24(응급의학과)를 넣습니다.
+  - `caution_level`: **urgent**(즉시 확인, 27종, 2026-12-30 알레르기 추가)와 **soon**(빠른 진료, 29종, 암 포함)으로 나눕니다. 둘 다 해당하면 urgent 문구만 보여 줍니다. 주의 질환은 대안 진료과에 24(응급의학과)를 넣습니다.
   - `caution_reason`: 주의를 주는 근거(예: aortic rupture)
   - `caution_condition`: 조건이 있을 때 그 조건(예: 협심증 "흉통 15분 이상이면 즉시 내원")
   - `condition_symptoms`: 조건을 증상 ID로 적을 수 있는 경우의 ID

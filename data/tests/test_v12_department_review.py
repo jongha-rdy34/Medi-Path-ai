@@ -107,12 +107,14 @@ def test_caution_level_is_urgent_or_soon_and_cancers_default_to_soon():
         ar.apply(rows, [review(disease="mi", caution="Y", caution_reason="x")])
 
 
-def test_committed_counts_56_caution_26_urgent_30_soon_and_24_listed():
+def test_committed_counts_56_caution_27_urgent_29_soon_and_24_listed():
     rows = read("disease_department_reviewed.csv")
     caution = [r for r in rows if r["caution"] == "Y"]
     assert len(caution) == 56
-    assert sum(r["caution_level"] == "urgent" for r in caution) == 26
-    assert sum(r["caution_level"] == "soon" for r in caution) == 30
+    assert (
+        sum(r["caution_level"] == "urgent" for r in caution) == 27
+    )  # allergy moved to urgent (review 2026-12-30)
+    assert sum(r["caution_level"] == "soon" for r in caution) == 29
     for r in caution:
         assert "24" in (r["department_code"], *r["alt_department_codes"].split("|"))
     assert {r["caution_level"] for r in rows if r["caution"] != "Y"} == {""}

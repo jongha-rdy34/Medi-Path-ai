@@ -7,7 +7,9 @@ disease id (snake_case name, the v12 model's class) and, for diseases the curren
 41 diseases) also has, under its v1.1 id (V11_ALIASES). Korean texts are built here:
 - reason_ko: why this needs a quick visit (from caution_reason)
 - advice_ko: when to call 119 at once (from caution_condition), shown under the reason
-- caution_level: urgent or soon (the backend does not read it yet; one text is shown today)
+- caution_level: urgent or soon. The backend shows the urgent text (common.caution_urgent) when
+  any urgent disease is on, else the soon text (common.caution); reason_ko ends to match
+- name_ko: the v1.2 name, or for a v1.1 alias row the v1.1 screen name
 - condition_symptoms: if set, the caution only turns on when one of these symptoms is present
 """
 
@@ -63,8 +65,22 @@ REASON_KO = {
 
 # A disease whose own name is the reason ("heart attack") gets its own sentence.
 REASON_BY_DISEASE = {
-    "heart attack": "심장 근육이 손상되는 응급 상황(심근경색, MI)으로 이어질 수 있어",
+    # review 2026-12-30
+    "heart attack": "시간이 지날수록 심장 근육이 손상될 수 있어",
+    "intracerebral hemorrhage": "뇌압이 올라가거나 뇌가 손상될 수 있어",
+    "thoracic aortic aneurysm": "대동맥이 찢어지거나 파열될 수 있어",
 }
+
+# reason_ko ending by caution_level (review 2026-12-30)
+ENDING = {"urgent": "지금 바로 확인이 필요합니다.", "soon": "빠른 진료가 필요합니다."}
+V11_NAMES_CSV = HERE.parent / "mappings" / "disease_department.csv"
+
+
+def v11_names() -> dict[str, str]:
+    """v1.1 disease id -> the name the screen shows (alias rows use it, review 2026-12-30)."""
+    with V11_NAMES_CSV.open(encoding="utf-8", newline="") as f:
+        return {r["disease_id"]: r["disease_name_ko"] for r in csv.DictReader(f)}
+
 
 ADVICE_KO = {
     "allergy": "목이 붓거나 숨쉬기 힘들면 바로 119에 연락하세요.",
@@ -99,15 +115,18 @@ def rows(reviewed: list[dict]) -> list[dict]:
         raise SystemExit(f"alias target not caution: {', '.join(sorted(missing))}")
     out = []
 
-    def row(disease_id: str, r: dict) -> dict:
+    names = v11_names()
+
+    def row(disease_id: str, r: dict, name_ko: str | None = None) -> dict:
         reason = REASON_BY_DISEASE.get(r["disease"]) or REASON_KO.get(r["caution_reason"])
         if reason is None:
             raise SystemExit(f"{r['disease']}: no Korean text for reason {r['caution_reason']!r}")
+        name_ko = name_ko or r["name_ko"]
         return {
             "disease_id": disease_id,
-            "name_ko": r["name_ko"],
+            "name_ko": name_ko,
             "caution_level": r["caution_level"],
-            "reason_ko": f"{topic(r['name_ko'])} {reason} 빠른 진료가 필요합니다.",
+            "reason_ko": f"{topic(name_ko)} {reason} {ENDING[r['caution_level']]}",
             "advice_ko": ADVICE_KO.get(r["disease"], ""),
             "condition_symptoms": r["condition_symptoms"],
             "guidance": r["guidance"],
@@ -118,7 +137,7 @@ def rows(reviewed: list[dict]) -> list[dict]:
         out.append(row(slug(disease), r))
     for v11, disease in sorted(V11_ALIASES.items()):
         if v11 not in {o["disease_id"] for o in out}:
-            out.append(row(v11, caution[disease]))
+            out.append(row(v11, caution[disease], names[v11]))
     return out
 
 
