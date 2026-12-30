@@ -66,6 +66,8 @@ export interface DepartmentSummary {
 
 /** 0.11.0: caution tier — not an emergency now, but may become one; see a doctor soon. */
 export interface CautionNotice {
+  /** 0.12.0: urgent = check now (ER / 119 advice), soon = see a doctor soon. urgent wins. */
+  level: 'urgent' | 'soon'
   title: string
   message: string
   reasons: { disease_id: string; reason: string; advice: string | null }[]

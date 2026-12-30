@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Symptom Care API
-  version: 0.11.0
+  version: 0.12.0
   summary: 증상 기반 진료과·병원 안내 서비스 공개 API (v0)
   description: |
     증상 기반 진료과·병원 안내 서비스의 공개 API 계약입니다.
@@ -335,6 +335,7 @@ paths:
                     emergency_notice: null
                     caution: true
                     caution_notice:
+                      level: soon
                       title: "빠른 진료가 필요할 수 있습니다"
                       message: "지금은 응급 상황이 아닐 수 있지만, 증상이 악화되면 응급으로 이어질 수 있습니다. 가능한 빨리 병원에 내원해서 진료를 받으시길 바랍니다. 증상이 갑자기 심해지면 바로 119에 연락하거나 응급실로 가세요."
                       reasons:
@@ -956,8 +957,15 @@ components:
       type: object
       description: >-
         (0.11.0 추가) 주의 단계 안내. 화면은 결과 맨 위(위급 배너 자리)에 위급보다 약한 강조로 보여 줍니다.
-      required: [title, message, reasons, guidance]
+      required: [level, title, message, reasons, guidance]
       properties:
+        level:
+          type: string
+          enum: [urgent, soon]
+          description: >-
+            (0.12.0 추가) urgent는 즉시 확인(지금 응급실로 가거나 119에 상담), soon은 빠른 진료입니다.
+            둘 다 해당하면 urgent이고 title·message도 urgent 문구입니다. urgent이면 화면은 권장 진료과보다
+            이 안내와 "가까운 응급실 찾기"를 먼저 보여 줍니다. 진료과 점수는 바꾸지 않습니다.
         title:
           type: string
         message:
@@ -965,7 +973,7 @@ components:
         reasons:
           type: array
           minItems: 1
-          description: 주의가 붙은 화면 후보 질환별 이유. 화면 순서와 같습니다.
+          description: 주의가 붙은 화면 후보 질환별 이유. urgent 질환이 먼저이고, 같은 단계 안에서는 화면 순서입니다.
           items:
             type: object
             required: [disease_id, reason, advice]
