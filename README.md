@@ -4,10 +4,17 @@
 
 증상을 평소 말하듯 입력하면 **어느 진료과로 가야 하는지**와 **지금 갈 수 있는 주변 병원**을 알려 주는 웹 서비스입니다. 위급해 보이면 119와 가까운 응급실을 먼저 안내합니다.
 
-**서비스: https://medi-path.duckdns.org** · 배포 버전 [v1.1.0](https://github.com/jongha-rdy34/Medi-Path-ai/releases/tag/v1.1.0) (2026-12-22) · 2인 포트폴리오 프로젝트
+**서비스: https://medi-path.duckdns.org** · 최신 릴리스 [v1.1.0](https://github.com/jongha-rdy34/Medi-Path-ai/releases/tag/v1.1.0) (2026-12-22)
 
 > **의료 고지**: MediPath의 결과는 의학적 진단이 아니며 참고용 안내입니다. 정확한 진단과 치료는 의료진에게 받으세요.
 > 가슴 통증, 호흡곤란, 의식 저하 같은 위급 증상이 있으면 바로 119에 전화하세요.
+
+## 프로젝트 단계
+
+| | 기간 | 만든 사람 | 코드와 기록 |
+|---|---|---|---|
+| **SSAFY 관통 프로젝트** | 2026-11 ~ 2026-12-24 발표 | 2인 팀 | 태그 [`v1.1.0`](https://github.com/jongha-rdy34/Medi-Path-ai/tree/v1.1.0) · [발표 버전 기록](docs/releases/v1.1.0-ssafy.md) |
+| **개인 프로젝트** | 발표 이후 | [@jongha-rdy34](https://github.com/jongha-rdy34) | `main` · 이 문서 |
 
 ## 화면
 
@@ -68,12 +75,19 @@ flowchart LR
 
 회귀 14건은 수정에 사용한 사례이므로 새로운 문장에 대한 성능을 뜻하지 않습니다.
 
+## v1.1.0 이후 개발
+
+`main`에 있고 **아직 릴리스하지 않은** 변경입니다.
+
+- **공개 피드백 반영**: 진료과를 직접 말한 경우, 아이의 외상, 머리 외상 등을 고쳤습니다. 회귀 20건 중 17건을 통과했습니다(수정 전 12건). → [v1.1.1 회귀](docs/perf/regression-v1.1.1/README.md)
+- **주의 단계**: 위급은 아니지만 빨리 진료받아야 하는 질환이 후보에 있으면 따로 안내합니다. "지금 확인"과 "빠른 진료" 두 단계입니다. → [설계](docs/review/v1.2-caution-tier.md)
+- **모델 확대 실험**: 질환을 41종에서 512종으로 늘린 모델을 만들어 비교하고 있습니다. 서비스에는 아직 쓰지 않습니다. → [재학습 결과](docs/perf/v1.2-e3/README.md)
+
 ## 알려진 한계와 다음 단계
 
-- **다루는 범위가 좁습니다.** 질환 41종, 증상 131개이며 안과·산부인과·정신건강의학과 질환이 없습니다. 분야를 고르게 섞은 개발용 50문장에서는 진료과 정확도가 54%였습니다(v1.1.1 코드 기준).
-- **구조를 다시 비교하고 있습니다.** 같은 50문장에서 Gemini에게 진료과를 바로 물은 방식은 50문장을 모두 맞혔습니다(허용 진료과 포함). 개발용 결과라서, 따로 보관한 100문장으로 확인한 뒤 결정합니다. → [v1.2 기준값](docs/perf/v1.2-baseline/README.md)
+- **다루는 범위가 좁습니다.** 서비스 모델은 질환 41종, 증상 131개이며 안과·산부인과·정신건강의학과 질환이 없습니다. 분야를 고르게 섞은 개발용 50문장에서는 진료과 정확도가 54%였습니다.
+- **구조를 다시 정하고 있습니다.** 같은 50문장에서 Gemini에게 진료과를 바로 물은 방식은 모두 맞혔습니다(허용 진료과 포함). 개발용 결과라서, 따로 보관한 100문장으로 확인한 뒤 정합니다. → [v1.2 기준값](docs/perf/v1.2-baseline/README.md)
 - **학습 데이터는 공개 합성 데이터입니다.** 실제 환자 기록으로 검증하지 않았습니다.
-- `main`에는 12/22 공개 피드백을 반영한 v1.1.1 수정이 있으며 아직 서버에 배포하지 않았습니다. → [v1.1.1 회귀](docs/perf/regression-v1.1.1/README.md)
 
 ## 개인정보
 
@@ -110,11 +124,12 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile core up --b
 | [`docs/deploy.md`](docs/deploy.md), [`docs/pipeline.md`](docs/pipeline.md) | 서버 배포, 데이터 파이프라인 |
 | [`docs/troubleshooting.md`](docs/troubleshooting.md) | 문제 해결 기록 |
 | [`docs/perf/`](docs/perf/) | 성능·품질 측정 기록 |
+| [`docs/releases/`](docs/releases/) | 발표 버전(v1.1.0) 기록 |
 | [`AGENTS.md`](AGENTS.md) | 사람과 AI 에이전트의 작업 규칙 |
 
-## 팀
+## 만든 사람
 
 | | 담당 |
 |---|---|
-| [@jongha-rdy34](https://github.com/jongha-rdy34) | 기획, 백엔드·AI, 데이터 파이프라인, 서버 배포·운영, 피드백 관리 |
-| [@ley-21](https://github.com/ley-21) | 병원 찾기, 실시간 응급실, 화면 디자인, BERT 비교 실험 |
+| [@jongha-rdy34](https://github.com/jongha-rdy34) | v1.1.0까지 기획, 백엔드·AI, 데이터 파이프라인, 서버 배포·운영, 피드백 관리. **발표 이후 전체** |
+| [@ley-21](https://github.com/ley-21) | v1.1.0까지 병원 찾기, 실시간 응급실, 화면 디자인, BERT 비교 실험 |
