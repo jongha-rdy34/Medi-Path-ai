@@ -7,37 +7,25 @@
 사용자가 증상을 자연어로 입력하면 가능성 높은 질환 Top-3, 권장 진료과, 주변 병원을 **안내**하는 웹 서비스입니다.
 스택: Django + DRF(backend), FastAPI(ml-service), Vue 3 + Vite + TS(frontend), PostgreSQL, docker compose. 병원 검색은 공공데이터 + 카카오맵. Elasticsearch·Logstash는 **제외**(2026-12-11, 카카오맵으로 충분).
 
-## 2. 모듈 경계: 자기 모듈 폴더만 수정합니다
+## 2. 모듈 경계: 변경을 작게 유지합니다
 
-| Module id | 폴더 | 담당 |
-|---|---|---|
-| `api-contract` | `contracts/` | A 작성, B 리뷰 (공동) |
-| `platform` | `infra/`, `.github/`, `docs/github-setup.md`, `docs/api-keys.md` | A |
-| `data-foundation` | `data/` | B |
-| `triage-model` | `ml-service/` (모델·추론) | B |
-| `llm-assistant` | `ml-service/llm/`, `ml-service/safety/` | B |
-| `hospital-search` | `prototypes/kakao-hospital-search/`, `backend/hospitals/`, `frontend/src/features/hospitals/` (NMC 공공데이터 + 카카오맵, T21) | **@ley-21** (hospital-search agent) |
-| `backend-api` | `backend/` | A |
-| `web-frontend` | `frontend/` | A |
-| `data-pipeline` | `pipeline/` (kafka·flink: A / spark·airflow: B) | A + B |
+v1.1.0(2026-12-24 발표)까지는 2인 팀이었고, 이후는 개인 프로젝트입니다.
 
-- **팀원 전용 폴더(@ley-21)**: `prototypes/kakao-hospital-search/`, `backend/hospitals/`, `frontend/src/features/hospitals/`.
-  **엔지니어링 agent와 hospital-search agent는 서로의 전용 폴더를 수정하지 않습니다.** 필요한 변경은 GitHub Issue로 요청합니다.
-- **위임(2026-12-09, [#30 결정](https://github.com/jongha-rdy34/Medi-Path-ai/issues/30#issuecomment-7540695354))**
-  | 범위 | 누가 고칠 수 있나 | 조건 |
-  |---|---|---|
-  | `pipeline/kafka/` (응급실 병상 producer, T60) | **@ley-21** | 이번 작업에 한함. 소비자·저장·`GET /api/emergency-rooms`는 `backend/hospitals/` |
-  | `data/aihub/build_symptom_texts.py`, `notebooks/aihub_02_*`, `ml-service/triage/bert_eval.py` (T50) | 엔지니어링 agent와 **@ley-21** 모두 | T50 범위만. 같은 폴더의 다른 파일은 기존 담당대로 |
-  | 응급실 병상 **새 DB 테이블** 추가, `contracts/openapi.yaml`에 `/api/emergency-rooms` **추가** | @ley-21 | 승인됨. 기존 테이블·계약 항목은 바꾸지 않음. 계약 PR은 @jongha-rdy34 리뷰 |
-- **연결 지점**
-  | 파일 | 담당 |
-  |---|---|
-  | `backend/config/settings.py`의 `INSTALLED_APPS` 한 줄, `backend/config/urls.py`의 `include` 한 줄 | 팀원(@ley-21). 이 두 줄만 고칩니다 |
-  | `.env.example`(`DATA_GO_KR_SERVICE_KEY`, `KAKAO_REST_API_KEY`, `VITE_KAKAO_MAP_JS_KEY`), `infra/docker-compose.yml`의 키 전달, `docs/api-keys.md` | 엔지니어링 agent. 팀원은 필요한 변경을 Issue로 요청합니다 |
-- **계약 변경 예고**: 팀원이 T21 PR 2에서 `contracts/openapi.yaml`의 `Hospital`·`HospitalSearchResponse`·`/api/hospitals`를 NMC 공공데이터 기준으로 바꿉니다(필드는 PR 2에서 확정). 그 PR이 머지되기 전에는 다른 사람이 이 스키마를 고치지 않습니다.
-- **병원 검색 접점(W2)**: 결과 화면(T20)에는 `<HospitalFinder :department="권장 진료과 코드" />` 자리만 둡니다. 컴포넌트가 아직 없으면 같은 props의 임시 컴포넌트를 `frontend/src/features/hospitals/` **밖**에 두고 나중에 import 경로만 바꿉니다. 백엔드(T22)도 병원 검색을 직접 구현하지 않고, stub은 `backend/hospitals/` 밖에 둡니다.
-- 태스크가 지정한 모듈 폴더 밖의 파일은 수정하지 않습니다. 꼭 필요하면 PR 설명에 이유를 적고 해당 담당자에게 리뷰를 받습니다.
-- **공동 소유 파일**: `contracts/*`, `infra/docker-compose.yml`. 바꾸는 PR은 반드시 상대방이 리뷰합니다.
+| Module id | 폴더 |
+|---|---|
+| `api-contract` | `contracts/` |
+| `platform` | `infra/`, `.github/`, `docs/github-setup.md`, `docs/api-keys.md` |
+| `data-foundation` | `data/` |
+| `triage-model` | `ml-service/` (모델·추론) |
+| `llm-assistant` | `ml-service/llm/`, `ml-service/safety/` |
+| `hospital-search` | `prototypes/kakao-hospital-search/`, `backend/hospitals/`, `frontend/src/features/hospitals/` (NMC 공공데이터 + 카카오맵) |
+| `backend-api` | `backend/` |
+| `web-frontend` | `frontend/` |
+| `data-pipeline` | `pipeline/` |
+
+- **모든 폴더는 사용자(@jongha-rdy34) 담당이며, 에이전트가 수정할 수 있습니다**(2026-12-30). 예전 팀원 전용 폴더·위임·연결 지점 구분은 없앴습니다. 예전 기록은 `tasks/`, `handoff/`에 남아 있습니다.
+- 태스크가 지정한 모듈 폴더 밖의 파일은 수정하지 않습니다. 꼭 필요하면 PR 설명에 이유를 적습니다.
+- `contracts/*`나 `infra/docker-compose.yml`을 바꾸는 PR은 본문에 **영향 범위**(어떤 모듈·화면·서비스가 바뀌는지)를 적습니다.
 - 다른 모듈은 `contracts/`의 계약만 보고 연동합니다. 상대 모듈 내부 구현에 의존하지 않습니다.
 
 ## 3. Git 규칙
