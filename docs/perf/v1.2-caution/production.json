@@ -1,0 +1,74 @@
+{
+ "\ud638\ud761\uace4\ub780 + 1\uac1c": {
+  "combos": 130,
+  "emergencies": 9,
+  "rows": [
+   {
+    "floor": 0.05,
+    "answers": 121,
+    "urgent": 107,
+    "soon": 0,
+    "diseases": {
+     "heart_attack": 106,
+     "allergy": 4
+    }
+   },
+   {
+    "floor": 0.1,
+    "answers": 121,
+    "urgent": 95,
+    "soon": 0,
+    "diseases": {
+     "heart_attack": 94,
+     "allergy": 4
+    }
+   },
+   {
+    "floor": 0.2,
+    "answers": 121,
+    "urgent": 3,
+    "soon": 0,
+    "diseases": {
+     "heart_attack": 2,
+     "allergy": 1
+    }
+   }
+  ]
+ },
+ "\ud638\ud761\uace4\ub780 + 2\uac1c": {
+  "combos": 8385,
+  "emergencies": 1128,
+  "rows": [
+   {
+    "floor": 0.05,
+    "answers": 7257,
+    "urgent": 4626,
+    "soon": 0,
+    "diseases": {
+     "heart_attack": 4363,
+     "allergy": 445
+    }
+   },
+   {
+    "floor": 0.1,
+    "answers": 7257,
+    "urgent": 3275,
+    "soon": 0,
+    "diseases": {
+     "heart_attack": 3023,
+     "allergy": 400
+    }
+   },
+   {
+    "floor": 0.2,
+    "answers": 7257,
+    "urgent": 243,
+    "soon": 0,
+    "diseases": {
+     "heart_attack": 233,
+     "allergy": 10
+    }
+   }
+  ]
+ }
+}

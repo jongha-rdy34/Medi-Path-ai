@@ -9,6 +9,12 @@ diseases are checked against disease_department_reviewed.csv: a caution disease 
 both levels are on (the screen shows only the urgent text), so "soon" counts answers that show
 the soon text.
 
+--production (review 2026-12-30) measures the production model (dropout-2026.11.0, 41 diseases)
+on symptom combinations instead: 호흡곤란 + every other symptom, and 호흡곤란 + every pair, with
+the rule emergencies left out. The screen filters and caution_notice() are the backend's own
+(backend/triage/caution_floor_eval.py, run with --backend-python), so the numbers are what the
+result screen shows.
+
 There is no caution label in the sentences. "unrelated" is a proxy for a wrong caution: the
 caution came only from diseases whose primary department is neither the sentence's answer nor an
 allowed department.
@@ -18,7 +24,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 import json
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 from llm.dept_eval import cases as cases_mod
@@ -124,13 +134,109 @@ def render(results: dict[str, list[dict]]) -> str:
     return "\n".join(lines)
 
 
+# --- production model on the backend's screen (review 2026-12-30) ---------------------------
+
+BACKEND = Path(__file__).resolve().parents[2] / "backend"
+PRODUCTION_MODEL = MODELS_DIR / "dropout-2026.11.0.joblib"
+ANCHOR = "breathlessness"
+BACKEND_TOP_K = 10  # backend ML_TOP_K
+PRODUCTION_FLOORS = (0.05, 0.1, 0.2)
+
+
+def anchor_combos(vocab: list[str], anchor: str, extra: int) -> list[list[str]]:
+    others = [v for v in vocab if v != anchor]
+    return [[anchor, *c] for c in itertools.combinations(others, extra)]
+
+
+def production_inputs(model, combos: list[list[str]]) -> tuple[list[dict], int]:
+    """Model output for each combination, as ml-service /predict gives it; rule emergencies are
+    left out (the emergency screen comes first and shows no caution)."""
+    inputs, emergencies = [], 0
+    for ids in combos:
+        if red_flags.check([red_flags.Observation(i) for i in ids]).is_emergency:
+            emergencies += 1
+            continue
+        ranked, _ = model.predict(ids, BACKEND_TOP_K)
+        inputs.append({
+            "ids": ids,
+            "ranked": [[d, p] for d, p in ranked],
+            "supporting": {d: s for d, _ in ranked if (s := model.supporting(ids, d))},
+        })  # fmt: skip
+    return inputs, emergencies
+
+
+def run_backend(inputs: list[dict], python: str, floors=PRODUCTION_FLOORS) -> list[dict]:
+    with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as f:
+        json.dump(inputs, f)
+    try:
+        done = subprocess.run(
+            [python, "-m", "triage.caution_floor_eval", f.name, "--floors", *map(str, floors)],
+            cwd=BACKEND, capture_output=True, text=True, check=True,
+        )  # fmt: skip
+    finally:
+        Path(f.name).unlink()
+    return json.loads(done.stdout)
+
+
+def render_production(results: dict[str, dict]) -> str:
+    lines = [
+        "# v1.2 주의 하한: 운영 모델(dropout-2026.11.0) + 백엔드 화면 필터",
+        "",
+        (
+            "증상 조합 단위입니다. 규칙 위급인 조합은 위급 화면이 먼저라 뺐습니다. 백엔드의 "
+            "plausible, hide_low, 민감·드문 질환 처리, drop_negligible, caution_notice를 그대로 씁니다. "
+            "urgent와 soon이 함께면 urgent로 셉니다."
+        ),
+        "",
+    ]
+    for name, r in results.items():
+        lines += [
+            f"## {name} (조합 {r['combos']}, 위급 제외 {r['emergencies']})",
+            "",
+            "| 하한 | urgent | soon | 켜진 질환 (이유 목록 기준) |",
+            "|---|---|---|---|",
+        ]
+        for row in r["rows"]:
+            n = row["answers"]
+            top = ", ".join(f"{d} {c}" for d, c in list(row["diseases"].items())[:5]) or "-"
+            lines.append(
+                f"| {row['floor']} | {row['urgent']} / {n} ({row['urgent'] / n:.1%}) "
+                f"| {row['soon']} / {n} ({row['soon'] / n:.1%}) | {top} |"
+            )
+        lines.append("")
+    return "\n".join(lines)
+
+
+def production(model_path: Path, python: str) -> dict[str, dict]:
+    model = TriageModel.load(model_path)
+    results = {}
+    for name, extra in (("호흡곤란 + 1개", 1), ("호흡곤란 + 2개", 2)):
+        combos = anchor_combos(model.vocab, ANCHOR, extra)
+        inputs, emergencies = production_inputs(model, combos)
+        results[name] = {"combos": len(combos), "emergencies": emergencies,
+                         "rows": run_backend(inputs, python)}  # fmt: skip
+    return results
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m triage.caution_eval")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cases", type=Path, default=cases_mod.DEV_CASES)
     parser.add_argument("--model", type=Path, default=MODELS_DIR / "v12-773-draft.joblib")
     parser.add_argument("--g3-runs", type=Path, nargs="+", default=[G3 / "k30", G3 / "k50"])
+    parser.add_argument("--production", action="store_true",
+                        help="production model on the backend's screen (writes production.*)")  # fmt: skip
+    parser.add_argument("--production-model", type=Path, default=PRODUCTION_MODEL)
+    parser.add_argument("--backend-python", default=sys.executable,
+                        help="python with the backend's requirements (Django)")  # fmt: skip
     args = parser.parse_args(argv)
+    if args.production:
+        results = production(args.production_model, args.backend_python)
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "production.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
+        (args.out / "production.md").write_text(render_production(results), encoding="utf-8")
+        print(render_production(results))
+        return 0
     cases = cases_mod.load(args.cases)
     model = TriageModel.load(args.model)
     table = load_table()

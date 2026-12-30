@@ -633,12 +633,11 @@ def main_symptom_department(
     return ids[0], rule
 
 
-def build_result(session: TriageSession) -> dict:
-    ids = [s["symptom_id"] for s in session.symptoms]
-    version, ranked = clients.ml_client.predict(ids, top_k=ML_TOP_K)
-    supporting = getattr(ranked, "supporting", {})  # before filtering: plausible() makes a list
-    ranked = plausible(ranked, session.symptoms)
-    known = mappings.diseases()
+def screen_candidates(
+    ranked: list[tuple[str, float]], supporting: dict[str, list[str]], ids: list[str]
+) -> tuple[list[tuple[str, float]], bool]:
+    """The diseases on screen (after plausible()) and whether the rare-disease order notice
+    shows. Also used by caution_floor_eval, so the floor is measured on the screen itself."""
     rare = mappings.rare_diseases()
     shown = [(d, p) for d, p in ranked if not hide_low(d, p, rare, supporting, ids)]
     top3 = screen_top3(shown)
@@ -647,7 +646,17 @@ def build_result(session: TriageSession) -> dict:
     order_adjusted = [d for d, _ in top3] != [d for d, _ in screen_top3(shown, weight=1.0)]
     visible = drop_negligible(top3)
     # No notice when the reordered rare disease is no longer on screen.
-    order_adjusted = order_adjusted and any(d in rare for d, _ in visible)
+    return visible, order_adjusted and any(d in rare for d, _ in visible)
+
+
+def build_result(session: TriageSession) -> dict:
+    ids = [s["symptom_id"] for s in session.symptoms]
+    version, ranked = clients.ml_client.predict(ids, top_k=ML_TOP_K)
+    supporting = getattr(ranked, "supporting", {})  # before filtering: plausible() makes a list
+    ranked = plausible(ranked, session.symptoms)
+    known = mappings.diseases()
+    rare = mappings.rare_diseases()
+    visible, order_adjusted = screen_candidates(ranked, supporting, ids)
     predictions = [
         {
             "disease_id": d,
