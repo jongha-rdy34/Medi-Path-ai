@@ -70,17 +70,17 @@ agent-skills 기준으로 이 요청은 독립적으로 테스트할 수 있는 
 
 | Module id | 책임 | 의존 | 담당 |
 |---|---|---|---|
-| `api-contract` | OpenAPI 명세(요청/응답 스키마). 모든 병렬 작업의 기준점 | — | A 초안 → B 리뷰 |
-| `platform` | docker compose, CI(GitHub Actions), 환경변수와 시크릿, 배포 | — | A |
-| `data-foundation` | 증상·질환·진료과 데이터 수집, 정제, EDA, 질환→진료과 매핑 테이블 | — | B |
-| `triage-model` | 증상→질환 분류 모델(베이스라인 → 파인튜닝), 추론 서비스(ml-service) | `data-foundation`, `api-contract` | B |
-| `llm-assistant` | 자연어 증상 구조화, 추가 질문 생성, 결과 설명문, 위급 신호 1차 감지 | `api-contract` | B |
-| `hospital-search` | MVP: 국립중앙의료원 병·의원 공공데이터 + 카카오맵(팀원 @ley-21, T21). Elasticsearch geo 검색은 **제외**(2026-12-11, 카카오맵으로 충분) | `api-contract` | @ley-21 |
-| `backend-api` | 위 모듈을 엮는 메인 API(세션, 오케스트레이션, 로깅) | `api-contract`, `triage-model`, `llm-assistant`, `hospital-search` | A |
-| `web-frontend` | Vue 3 UI(증상 입력/대화, 결과, 지도) | `api-contract` (개발 중에는 Mock 사용) | A |
-| `data-pipeline` | 실시간: Kafka 응급실 병상 수집(T60, @ley-21 위임). 배치: Airflow+Spark+HDFS 상담 기록 리포트(T54), 재학습(T53) | `data-foundation`, `hospital-search`, `triage-model` | A + B |
+| `api-contract` | OpenAPI 명세(요청/응답 스키마). 모든 병렬 작업의 기준점 | — | 사용자 |
+| `platform` | docker compose, CI(GitHub Actions), 환경변수와 시크릿, 배포 | — | 사용자 |
+| `data-foundation` | 증상·질환·진료과 데이터 수집, 정제, EDA, 질환→진료과 매핑 테이블 | — | 사용자 |
+| `triage-model` | 증상→질환 분류 모델(베이스라인 → 파인튜닝), 추론 서비스(ml-service) | `data-foundation`, `api-contract` | 사용자 |
+| `llm-assistant` | 자연어 증상 구조화, 추가 질문 생성, 결과 설명문, 위급 신호 1차 감지 | `api-contract` | 사용자 |
+| `hospital-search` | MVP: 국립중앙의료원 병·의원 공공데이터 + 카카오맵(T21, 팀원 @ley-21 구현). Elasticsearch geo 검색은 **제외**(2026-12-11, 카카오맵으로 충분) | `api-contract` | 사용자 |
+| `backend-api` | 위 모듈을 엮는 메인 API(세션, 오케스트레이션, 로깅) | `api-contract`, `triage-model`, `llm-assistant`, `hospital-search` | 사용자 |
+| `web-frontend` | Vue 3 UI(증상 입력/대화, 결과, 지도) | `api-contract` (개발 중에는 Mock 사용) | 사용자 |
+| `data-pipeline` | 실시간: Kafka 응급실 병상 수집(T60, 팀원 @ley-21 구현). 배치: Airflow+Spark+HDFS 상담 기록 리포트(T54), 재학습(T53) | `data-foundation`, `hospital-search`, `triage-model` | 사용자 |
 
-**역할 분담 원칙**: A는 "서비스 트랙"(백엔드, 프론트, 검색, 배포), B는 "데이터·AI 트랙"(데이터, 모델, LLM)을 맡습니다. 두 사람이 같이 손대는 곳은 `contracts/openapi.yaml`, `infra/docker-compose.yml` 둘뿐이고, 둘 다 상대방의 PR 리뷰를 거쳐야 바꿀 수 있습니다.
+**역할 분담 원칙**: v1.1.0(2026-12-24 발표)까지는 A(서비스 트랙: 백엔드, 프론트, 검색, 배포)와 B(데이터·AI 트랙: 데이터, 모델, LLM)로 나눴고, 이후는 개인 프로젝트라 모든 모듈을 사용자가 맡습니다. `contracts/openapi.yaml`, `infra/docker-compose.yml`을 바꾸는 PR은 본문에 영향 범위를 적습니다(AGENTS.md 2절).
 
 **빌드 순서**
 ```
@@ -240,7 +240,7 @@ symptom-care/
 - 트렁크 기반 개발: `main`은 항상 실행 가능한 상태로 유지하고, 작업 브랜치는 1~3일 안에 머지합니다.
 - 브랜치 이름: `feat/<module-id>/<짧은-설명>`. 예: `feat/hospital-search/es-geo-query`
 - 커밋 메시지: Conventional Commits(`feat:`, `fix:`, `docs:`...)를 쓰고, 한 커밋에는 한 가지 논리적 변경만 담습니다.
-- PR: 리뷰어 최소 1명 승인, CI 통과가 필수입니다. 경로별 담당자는 `CODEOWNERS`로 지정합니다.
+- PR: 필수 승인 0, `ci-ok` 통과가 필수입니다. 에이전트는 브랜치만 push하고, 사용자가 확인한 뒤 머지합니다(AGENTS.md 3절). `CODEOWNERS`는 사용자 한 사람입니다.
 - 작업 관리: GitHub Issues/Projects에 이슈 1개 = 태스크 1개로 등록하고, 라벨로 모듈 ID를 답니다.
 - 시크릿(API 키)은 `.env`에만 둡니다(커밋 금지). 저장소에는 `.env.example`만 커밋합니다.
 

@@ -36,9 +36,9 @@ gh api -X PUT repos/jongha-rdy34/Medi-Path-ai/collaborators/<팀원_ID> -f permi
 
 팀원은 메일 또는 https://github.com/notifications 에서 초대를 수락합니다.
 
-## 3단계. CODEOWNERS 담당자 · 완료(2026-12-10)
+## 3단계. CODEOWNERS 담당자 · 완료(2026-12-10, 2026-12-30 개인 프로젝트로 정리)
 
-`.github/CODEOWNERS`의 A(서비스)·B(데이터·AI) 트랙 담당자는 모두 `@jongha-rdy34`입니다. 팀원 전용·위임 경로는 `@ley-21`, 공동 소유 경로(`contracts/`, `infra/docker-compose.yml`, `SPEC.md`, `AGENTS.md`, `tasks/`)는 두 사람입니다. 예전 A·B 자리표시자는 2026-12-10에 실제 아이디로 바꿨습니다.
+`.github/CODEOWNERS`는 모든 경로를 `@jongha-rdy34` 한 사람으로 둡니다. v1.1.0(2026-12-24 발표)까지는 팀원 전용·위임 경로(`@ley-21`)와 공동 소유 경로가 있었고, 2026-12-30에 개인 프로젝트로 정리하며 없앴습니다.
 
 CODEOWNERS는 PR을 열면 **리뷰어를 자동으로 지정**만 합니다. `main` 룰셋은 `require_code_owner_review=false`, 필수 승인 0명이라 **머지 조건은 바뀌지 않습니다**(4단계).
 
@@ -51,7 +51,7 @@ gh api repos/jongha-rdy34/Medi-Path-ai/codeowners/errors --jq '.errors | length'
 ## 4단계. `main` 룰셋 (PR 필수, 승인 0명, `ci-ok` 필수)
 
 **운영 방식(2026-11-11)**: 에이전트는 브랜치만 push하고 보고합니다. 사용자가 변경을 확인한 뒤 PR을 만들어 머지합니다(`AGENTS.md` 3절).
-두 명 팀이라 본인 PR을 스스로 승인할 수 없으므로 **필수 승인 수는 0**으로 두고, 사용자 확인이 리뷰 역할을 합니다. 직접 push, 강제 push, 삭제는 룰셋이 막습니다.
+개인 프로젝트라 본인 PR을 스스로 승인할 수 없으므로 **필수 승인 수는 0**으로 두고, 사용자 확인이 리뷰 역할을 합니다. 직접 push, 강제 push, 삭제는 룰셋이 막습니다.
 
 웹: **Settings → Rules → Rulesets → New ruleset → New branch ruleset**
 - Ruleset name `main-protection`, Enforcement status **Active**
